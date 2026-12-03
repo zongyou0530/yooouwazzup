@@ -106,7 +106,7 @@
   card.addEventListener("pointerup",()=>{drag=false;if(moved)card.dataset.dragged="true";});
   card.addEventListener("pointercancel",()=>drag=false);
   card.addEventListener("pointerleave",()=>{if(!drag&&!sensorEnabled)resetTilt();});
-  function resetTilt(){rotX=0;rotY=0;card.style.setProperty("--tilt-x","0deg");card.style.setProperty("--tilt-y","0deg");}
+  function resetTilt(){rotX=0;rotY=0;card.style.setProperty("--tilt-x","0deg");card.style.setProperty("--tilt-y","0deg");scene.style.setProperty("--ambient-shift-x","0px");scene.style.setProperty("--ambient-shift-y","0px");}
   function light(e){const r=card.getBoundingClientRect();card.style.setProperty("--light-x",((e.clientX-r.left)/r.width*100)+"%");card.style.setProperty("--light-y",((e.clientY-r.top)/r.height*100)+"%");}
 
   // Device orientation: explicit opt-in, neutral-position calibration and a low-pass filter.
@@ -133,6 +133,9 @@
     filteredY+=(targetY-filteredY)*.72;
     card.style.setProperty("--tilt-x",filteredX.toFixed(2)+"deg");
     card.style.setProperty("--tilt-y",filteredY.toFixed(2)+"deg");
+    // Move the decorative background subtly in the opposite direction for depth.
+    scene.style.setProperty("--ambient-shift-x",(-filteredY*.65).toFixed(2)+"px");
+    scene.style.setProperty("--ambient-shift-y",(filteredX*.55).toFixed(2)+"px");
   }
   function stopSensor(){
     window.removeEventListener("deviceorientation",onOrientation);
