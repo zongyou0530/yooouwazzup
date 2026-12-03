@@ -129,8 +129,8 @@
     // A slightly stronger response makes small phone movements visible without feeling twitchy.
     const targetX=clamp(-(event.beta-sensorBaseline.beta)*2.0,-26,26);
     const targetY=clamp((event.gamma-sensorBaseline.gamma)*2.2,-26,26);
-    filteredX+=(targetX-filteredX)*.30;
-    filteredY+=(targetY-filteredY)*.30;
+    filteredX+=(targetX-filteredX)*.72;
+    filteredY+=(targetY-filteredY)*.72;
     card.style.setProperty("--tilt-x",filteredX.toFixed(2)+"deg");
     card.style.setProperty("--tilt-y",filteredY.toFixed(2)+"deg");
   }
