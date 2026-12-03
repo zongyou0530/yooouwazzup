@@ -49,7 +49,13 @@ async function getItems(env, token) {
   const text = decodeURIComponent(escape(source));
   const match = text.match(/window\.BACKGROUND_ITEMS\s*=\s*(\[[\s\S]*?\])\s*;/);
   if (!match) throw new Error("Background item list format is invalid");
-  return { items: JSON.parse(match[1]), sha: file.sha };
+  const normalized = match[1]
+    .replace(/([{,]\s*)([A-Za-z_$][\w$]*)(\s*:)/g, '$1"$2"$3')
+    .replace(/,\s*([}\]])/g, "$1");
+  let items;
+  try { items = JSON.parse(normalized); }
+  catch (error) { throw new Error("背景元素 JSON 格式錯誤：" + error.message); }
+  return { items, sha: file.sha };
 }
 async function saveItems(env, token, items, sha, message) {
   const content = `/* 背景元素清單：新增時不需設定座標，網站會自動排位。 */\nwindow.BACKGROUND_ITEMS = ${JSON.stringify(items, null, 2)};\n`;
