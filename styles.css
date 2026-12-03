@@ -111,3 +111,6 @@
 
 /* Live device tilt: remove transition lag while sensor values stream in. */
 .scene.sensor-active .card:not(.is-flipped){transition:filter .35s!important}
+
+/* Keep the 3D flip and the card's viewport expansion on the same timeline. */
+.card.is-flipped .card-inner{transition:transform 1.05s cubic-bezier(.24,.72,.16,1)!important}
