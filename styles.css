@@ -74,3 +74,20 @@
 .card.is-flipped .back-link{min-height:58px;padding:12px 16px;border-radius:12px}
 .card.is-flipped .link-copy b{font-size:16px}
 @media(max-width:760px){.card.is-flipped{width:min(340px,calc(100vw - 36px));height:min(390px,70svh);max-height:min(390px,70svh)}.card.is-flipped .card-back{padding:24px 20px}.card.is-flipped .back-links{max-width:100%;gap:8px}.card.is-flipped .back-link{min-height:54px;padding:11px 14px}}
+
+
+/* Optional mobile tilt control and balanced ambient-item layout. */
+.sensor-toggle{
+  appearance:none;position:relative;z-index:8;border:1px solid #bcae8055;
+  border-radius:999px;background:#ffffff08;color:#d7cfb6;padding:9px 13px;
+  font:9px/1.2 var(--mono);letter-spacing:.08em;cursor:pointer;
+  backdrop-filter:blur(10px);transition:background .2s,border-color .2s,color .2s;
+}
+.sensor-toggle:hover,.sensor-toggle.is-active{background:#c9b77b18;border-color:#c9b77b99;color:#eee5c9}
+.sensor-toggle:focus-visible{outline:2px solid #c9b77b;outline-offset:3px}
+.ambient-item{transition:left .55s cubic-bezier(.2,.7,.2,1),top .55s cubic-bezier(.2,.7,.2,1),filter .25s,scale .25s}
+@media(max-width:760px){
+  .sensor-toggle{padding:8px 10px;font-size:8px;max-width:142px}
+  .masthead{gap:12px}
+}
+@media(prefers-reduced-motion:reduce){.ambient-item{transition:none}}
