@@ -24,3 +24,24 @@
   .card-back .link-copy small{font-size:10px}
   .card-back .back-hint{position:relative;left:auto;bottom:auto;display:block;margin-top:16px;font-size:8px}
 }
+
+/* Expand the card while it flips; the reverse face becomes a readable, scrollable page. */
+.card{transition:width .72s cubic-bezier(.2,.76,.18,1),height .72s cubic-bezier(.2,.76,.18,1),transform .12s ease-out,filter .35s;transform-origin:center}
+.scene.card-open .ambient{opacity:0;visibility:hidden;pointer-events:none;filter:blur(5px);transition:opacity .45s ease,filter .45s ease,visibility .45s}
+.card.is-flipped{position:fixed;left:50%;top:50%;width:min(92vw,980px);height:min(88svh,900px);max-height:88svh;aspect-ratio:auto;z-index:20;transform:translate(-50%,-50%)!important;cursor:default;touch-action:pan-y}
+.card.is-flipped .card-inner{transform:rotateY(180deg)}
+.card.is-flipped .card-face{-webkit-backface-visibility:hidden;backface-visibility:hidden;clip-path:none;border-radius:20px}
+.card.is-flipped .card-back{overflow-y:auto;overscroll-behavior:contain;padding:clamp(24px,5vw,56px);scrollbar-width:thin}
+.card.is-flipped .back-top{position:relative;top:auto;left:auto;right:auto;font-size:10px}
+.card.is-flipped .back-title{position:relative;top:auto;left:auto;margin:28px 0 14px;font-size:clamp(28px,5vw,48px)}
+.card.is-flipped .back-intro{position:relative;top:auto;left:auto;right:auto;font-size:clamp(13px,1.5vw,17px);line-height:1.9;max-width:650px}
+.card.is-flipped .back-links{position:relative;top:auto;left:auto;right:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px;margin:26px 0 10px}
+.card.is-flipped .back-link{min-height:64px;padding:14px 16px}
+.card.is-flipped .link-copy b{font-size:15px}
+.card.is-flipped .link-copy small{font-size:11px}
+.card.is-flipped .back-hint{position:relative;left:auto;bottom:auto;display:block;margin-top:22px;font-size:9px}
+@media(max-width:760px){
+  .card.is-flipped{width:calc(100vw - 24px);height:calc(100svh - 24px);max-height:calc(100svh - 24px)}
+  .card.is-flipped .card-back{padding:24px 20px 32px;border-radius:18px}
+  .card.is-flipped .back-title{margin-top:22px}
+}
