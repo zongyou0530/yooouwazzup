@@ -13,7 +13,7 @@ window.SITE_CONTENT = {
       { id: "food", label: "好吃收藏", caption: "想記住的食物", symbol: "04" }
     ]
   },
-  hints: { interaction: "拖曳卡片旋轉 · 點擊翻面", footer: "MADE OF THINGS I LIKE", gameHub: "https://zongyou0530.github.io/game-hub/" },
+  hints: { footer: "MADE OF THINGS I LIKE", gameHub: "https://zongyou0530.github.io/game-hub/" },
   pages: {
     about: { eyebrow: "01 / ABOUT", title: "關於我", lead: "這是一個慢慢長大的個人角落。", paragraphs: ["嗨，我是 Zongyou。這裡用來收集我喜歡的事物、正在做的計畫，以及想和朋友分享的內容。", "首頁的卡片像一張小小的個人收藏卡；翻到背面，就能前往不同主題。"] },
     games: { eyebrow: "02 / PLAY TOGETHER", title: "一起玩", lead: "遊戲是很好的相遇方式。", paragraphs: ["這裡會放我的遊戲入口、好友資訊，以及一起玩的相關內容。", "遊戲入口會開啟另一個分頁，卡片本身則留在這個網站。"], links: [{ label: "打開 Game Hub", url: "https://zongyou0530.github.io/game-hub/", note: "我的遊戲入口網站" }] },
