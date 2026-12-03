@@ -27,12 +27,31 @@
     b.addEventListener("click",e=>{e.stopPropagation();if(item.id==="admin"){location.href="admin.html";return;}if(item.id==="gamehub"){window.open(item.url,"_blank","noopener,noreferrer");return;}openDetail(item.id);});
     backLinks.append(b);
   });
+  function animateCardLayout(beforeRect){
+    requestAnimationFrame(()=>{
+      const afterRect=card.getBoundingClientRect();
+      const dx=beforeRect.left-afterRect.left;
+      const dy=beforeRect.top-afterRect.top;
+      const sx=beforeRect.width/Math.max(1,afterRect.width);
+      const sy=beforeRect.height/Math.max(1,afterRect.height);
+      const endTransform=getComputedStyle(card).transform;
+      card.style.transition="none";
+      const animation=card.animate([
+        {transform:`translate(${dx}px,${dy}px) scale(${sx},${sy}) ${endTransform}`,width:beforeRect.width+"px",height:beforeRect.height+"px"},
+        {transform:endTransform,width:afterRect.width+"px",height:afterRect.height+"px"}
+      ],{duration:780,easing:"cubic-bezier(.2,.76,.18,1)"});
+      animation.onfinish=()=>{card.style.transition="";};
+      animation.oncancel=()=>{card.style.transition="";};
+    });
+  }
   card.addEventListener("click",()=>{
     if(card.dataset.dragged==="true"){card.dataset.dragged="false";return;}
+    const beforeRect=card.getBoundingClientRect();
     const flipped=card.classList.toggle("is-flipped");
     scene.classList.toggle("card-open",flipped);
     card.setAttribute("aria-pressed",String(flipped));
     if(flipped)resetTilt();
+    animateCardLayout(beforeRect);
   });
 
   let drag=false,downX=0,downY=0,rotX=0,rotY=0,moved=false;
@@ -64,7 +83,7 @@
   const sensorButton=document.createElement("button");
   sensorButton.type="button";sensorButton.className="sensor-toggle";sensorButton.textContent="啟用傾斜感應";
   sensorButton.setAttribute("aria-pressed","false");
-  document.querySelector(".masthead")?.append(sensorButton);
+  scene.append(sensorButton);
   function onOrientation(event){
     if(event.beta===null||event.gamma===null||!Number.isFinite(event.beta)||!Number.isFinite(event.gamma))return;
     sensorSeen=true;
