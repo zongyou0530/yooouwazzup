@@ -107,7 +107,8 @@
 
 
 /* JS animates the card's fixed viewport box; do not apply the old center-translate transform. */
-.card.is-flipped{transform:none!important}
+/* Keep this as a normal declaration so the WAAPI FLIP transform can animate above it. */
+.card.is-flipped{transform:none}
 
 /* Live device tilt: remove transition lag while sensor values stream in. */
 .scene.sensor-active .card:not(.is-flipped){transition:filter .35s!important}
