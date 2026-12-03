@@ -6,13 +6,13 @@ window.SITE_CONTENT = {
     stats: [],
     backKicker: "", backTitle: "", backIntro: "", backHint: "",
     links: [
-      { id: "about", label: "關於我", caption: "", symbol: "" },
+      { id: "about", label: "About ME", caption: "", symbol: "" },
       { id: "gamehub", label: "GAMEHUB", caption: "", symbol: "", url: "https://zongyou0530.github.io/game-hub/" },
       { id: "admin", label: "管理內容", caption: "", symbol: "" }
     ]
   },
   hints: { footer: "", gameHub: "https://zongyou0530.github.io/game-hub/" },
   pages: {
-    about: { eyebrow: "", title: "關於我", lead: "", paragraphs: ["嗨，我是 Zongyou。這裡是我的個人角落。"] }
+    about: { eyebrow: "", title: "About ME", lead: "", paragraphs: ["目前還沒用好...好難"] }
   }
 };
