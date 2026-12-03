@@ -17,5 +17,11 @@ window.BACKGROUND_ITEMS = [
     "title": "丹丹漢堡",
     "note": "固定五號餐 原味雞腿堡 玉米濃湯 奶茶",
     "image": "assets/background/item-07d86218.png"
+  },
+  {
+    "id": "mmbcu-eba0c299",
+    "title": "MMBCU",
+    "note": "曼巴 2026電推",
+    "image": "assets/background/mmbcu-eba0c299.png"
   }
 ];
