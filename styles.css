@@ -118,3 +118,15 @@
 /* Subtle parallax for floating background elements while the phone is tilted. */
 .ambient{will-change:transform;transform:translate3d(var(--ambient-shift-x,0px),var(--ambient-shift-y,0px),0);transition:transform .12s linear}
 .scene.sensor-active .ambient{transition:none}
+
+/* Gyroscope parallax is applied to each floating item, not the ambient wrapper. */
+.ambient{transform:none!important}
+.ambient-item{
+  transform:translate3d(
+    calc(-50% + var(--ambient-shift-x,0px)),
+    calc(-50% + var(--ambient-shift-y,0px)),
+    0
+  ) rotate(var(--rot))!important;
+  transition:transform .08s linear,filter .25s,scale .25s;
+}
+.scene.sensor-active .ambient-item{transition:none}
