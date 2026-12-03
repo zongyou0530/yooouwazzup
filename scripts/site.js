@@ -45,6 +45,8 @@
     cardMotion=animation;
     animation.onfinish=()=>{
       if(cardMotion!==animation)return;
+      card.style.left=targetRect.left+"px";card.style.top=targetRect.top+"px";
+      card.style.width=targetRect.width+"px";card.style.height=targetRect.height+"px";
       animation.cancel();cardMotion=null;
       if(!opening){
         card.style.position="";card.style.margin="";card.style.left="";card.style.top="";
