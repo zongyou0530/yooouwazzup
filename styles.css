@@ -53,3 +53,12 @@
 .card.is-flipped .link-symbol,.card.is-flipped .link-arrow{display:none}
 .card.is-flipped .link-copy b{font-size:clamp(16px,2vw,20px);letter-spacing:.04em}
 .card.is-flipped .link-copy small{display:none}
+
+/* Smoother simultaneous flip and expansion; keep the reverse card compact. */
+.card{transition:width 1.12s cubic-bezier(.2,.76,.18,1),height 1.12s cubic-bezier(.2,.76,.18,1),transform .12s ease-out,filter .35s}
+.card-inner{transition:transform 1.12s cubic-bezier(.24,.72,.16,1)}
+.card.is-flipped{width:min(560px,88vw);height:min(500px,78svh);max-height:78svh}
+.card.is-flipped .back-links{gap:10px}
+.card.is-flipped .back-link{min-height:68px;padding:14px 18px}
+.portrait-frame{left:23%;top:14%;width:54%}
+@media(max-width:760px){.card.is-flipped{width:calc(100vw - 32px);height:min(420px,68svh);max-height:min(420px,68svh)}}
