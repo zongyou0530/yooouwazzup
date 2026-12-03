@@ -45,3 +45,11 @@
   .card.is-flipped .card-back{padding:24px 20px 32px;border-radius:18px}
   .card.is-flipped .back-title{margin-top:22px}
 }
+
+.card.is-flipped .card-back{display:flex;align-items:center;justify-content:center}
+.card.is-flipped .back-links{position:relative;inset:auto;width:min(100%,620px);margin:auto;display:grid;grid-template-columns:1fr;gap:14px}
+.card.is-flipped .back-link{min-height:82px;padding:18px 22px;border:1px solid #d0bc8040;background:linear-gradient(120deg,#ffffff0c,#ffffff04);border-radius:14px}
+.card.is-flipped .back-link:hover{transform:translateY(-2px);background:#ffffff12}
+.card.is-flipped .link-symbol,.card.is-flipped .link-arrow{display:none}
+.card.is-flipped .link-copy b{font-size:clamp(16px,2vw,20px);letter-spacing:.04em}
+.card.is-flipped .link-copy small{display:none}
