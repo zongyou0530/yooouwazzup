@@ -10,7 +10,7 @@
 @media(max-width:760px){
   .ambient{z-index:5}
   .ambient-item{z-index:6}
-  .card.is-flipped{width:min(88vw,390px);height:min(78svh,680px);max-height:78svh;aspect-ratio:auto;transform:none!important;touch-action:pan-y}
+  .card.is-flipped{width:min(88vw,390px);height:min(78svh,680px);max-height:78svh;aspect-ratio:auto;touch-action:pan-y}
   .card.is-flipped .card-inner{transform:rotateY(180deg)}
   .card-face{-webkit-backface-visibility:hidden;backface-visibility:hidden}
   .card-front{transform:rotateY(0deg) translateZ(1px)}
@@ -28,7 +28,7 @@
 /* Expand the card while it flips; the reverse face becomes a readable, scrollable page. */
 .card{transition:width .72s cubic-bezier(.2,.76,.18,1),height .72s cubic-bezier(.2,.76,.18,1),transform .12s ease-out,filter .35s;transform-origin:center}
 .scene.card-open .ambient{opacity:0;visibility:hidden;pointer-events:none;filter:blur(5px);transition:opacity .45s ease,filter .45s ease,visibility .45s}
-.card.is-flipped{position:fixed;left:50%;top:50%;width:min(92vw,980px);height:min(88svh,900px);max-height:88svh;aspect-ratio:auto;z-index:20;transform:translate(-50%,-50%)!important;cursor:default;touch-action:pan-y}
+.card.is-flipped{position:fixed;left:50%;top:50%;width:min(92vw,980px);height:min(88svh,900px);max-height:88svh;aspect-ratio:auto;z-index:20;cursor:default;touch-action:pan-y}
 .card.is-flipped .card-inner{transform:rotateY(180deg)}
 .card.is-flipped .card-face{-webkit-backface-visibility:hidden;backface-visibility:hidden;clip-path:none;border-radius:20px}
 .card.is-flipped .card-back{overflow-y:auto;overscroll-behavior:contain;padding:clamp(24px,5vw,56px);scrollbar-width:thin}
