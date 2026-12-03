@@ -156,3 +156,24 @@
 }
 .card:hover .card-sheen{opacity:.92}
 .scene.sensor-active .card-sheen{transition:none}
+
+
+/* Move the mobile sensor control and version stamp to the lower center,
+   clear of the masthead and other top-right controls. */
+@media(max-width:760px){
+  .sensor-toggle{
+    top:auto!important;
+    right:auto!important;
+    left:50%;
+    bottom:48px;
+    transform:translateX(-50%);
+  }
+  .site-version{
+    top:auto;
+    right:auto;
+    left:50%;
+    bottom:27px;
+    transform:translateX(-50%);
+    text-align:center;
+  }
+}
