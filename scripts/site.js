@@ -10,7 +10,7 @@
   if(!cfg.vertical)$("vertical-label").hidden=true;
   if(!cfg.stats||!cfg.stats.some(s=>s.value||s.label))$("card-stats").hidden=true;
   $("portrait").src=cfg.portrait; $("portrait").alt=cfg.name+" 個人卡片肖像";
-  set("stat-one-value",cfg.stats[0].value); set("stat-one-label",cfg.stats[0].label); set("stat-two-value",cfg.stats[1].value); set("stat-two-label",cfg.stats[1].label);
+  const stats=cfg.stats||[]; set("stat-one-value",stats[0]?.value||""); set("stat-one-label",stats[0]?.label||""); set("stat-two-value",stats[1]?.value||""); set("stat-two-label",stats[1]?.label||"");
   set("back-kicker",cfg.backKicker); set("back-title",cfg.backTitle); set("back-intro",cfg.backIntro);
   document.querySelector(".back-top").hidden=true;
   $("back-title").hidden=true; $("back-intro").hidden=true; $("back-hint").hidden=true;
