@@ -11,5 +11,11 @@ window.BACKGROUND_ITEMS = [
     "title": "燕窩沙茶鍋燒意麵",
     "note": "料超級多 只要80元 還可以換掉蛤蠣改豆皮或肉\n週一到週五下午四點營業",
     "image": "assets/background/item-e5083482.png"
+  },
+  {
+    "id": "item-07d86218",
+    "title": "丹丹漢堡",
+    "note": "固定五號餐 原味雞腿堡 玉米濃湯 奶茶",
+    "image": "assets/background/item-07d86218.png"
   }
 ];
