@@ -22,6 +22,8 @@
 
 打開 content/background-items.js。清單中每一對大括號就是一個漂浮元素。可以更改：
 
+目前預設示意物件（柑橘、吐司、遊戲、咖啡、星號、方塊、隨手記、葉片）都列在這個檔案。透明圖片檔放在 assets/background/，物件清單則在 content/background-items.js，兩者分開管理。要移除某個物件，刪除清單裡對應的整個 { ... } 項目並提交即可；圖片檔可留著之後再用，也可另外從 assets/background/ 刪除。
+
 - title：滑鼠停留時的小卡標題。
 - note：小卡介紹文字。滑鼠懸停、鍵盤聚焦或手機點一下會顯示；不會跳頁。
 - image：圖片相對路徑，例如 assets/background/citrus.svg。
@@ -43,11 +45,10 @@ id 請用不重複的英文字或數字。圖片背景透明會更自然。使�
 都在 content/site-content.js：
 
 - edition：左上方的小字。
-- hero 裡的 eyebrow、title、subtitle：首頁文案。標題換行請使用 \n。
 - card 裡的 mark、index、name、role、vertical：卡片正面內容。
 - stats：卡片底部兩個小數據，各有 value 和 label。
 - backKicker、backTitle、backIntro：卡片背面文字。
-- hints.interaction、hints.footer：操作提示和頁尾字句。
+- hints.footer：頁尾字句。
 - hints.gameHub：頁尾的 Game Hub 網址。
 
 ## 更改背面入口與展開頁內容
