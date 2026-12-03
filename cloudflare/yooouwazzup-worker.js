@@ -11,9 +11,12 @@ const corsHeaders = origin => origin === "https://zongyou0530.github.io"
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), { status, headers: { "Content-Type": "application/json; charset=utf-8", ...headers } });
 const b64url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/=/g, "").replace(/\+/g, "-").replace(/\//g, "_");
 const enc = s => new TextEncoder().encode(s);
+function unb64url(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";return Uint8Array.from(atob(s),c=>c.charCodeAt(0));}
+async function makeSession(userId,secret){const payload=b64url(enc(JSON.stringify({sub:String(userId),exp:Math.floor(Date.now()/1000)+SESSION_TTL,nonce:crypto.randomUUID()})));const key=await crypto.subtle.importKey("raw",enc(secret),{name:"HMAC",hash:"SHA-256"},false,["sign"]);const sig=b64url(await crypto.subtle.sign("HMAC",key,enc(payload)));return payload+"."+sig;}
+async function verifySession(token,secret){try{const [payload,sig]=token.split(".");if(!payload||!sig)return null;const key=await crypto.subtle.importKey("raw",enc(secret),{name:"HMAC",hash:"SHA-256"},false,["verify"]);if(!await crypto.subtle.verify("HMAC",key,unb64url(sig),enc(payload)))return null;const d=JSON.parse(new TextDecoder().decode(unb64url(payload)));return d.exp>Date.now()/1000?d:null;}catch{return null;}}
 function cors(origin) { return corsHeaders(origin); }
 function pemBytes(pem) {
-  const raw=Uint8Array.from(atob(pem.replace(/-----[^-]+-----/g,"").replace(/\\s/g,"")),c=>c.charCodeAt(0));
+  const raw=Uint8Array.from(atob(pem.replace(/-----[^-]+-----/g,"").replace(/\s/g,"")),c=>c.charCodeAt(0));
   if(pem.includes("BEGIN PRIVATE KEY")) return raw;
   const prefix=Uint8Array.from([2,1,0,48,13,6,9,42,134,72,134,247,13,1,1,1,5,0,4]);
   const len=raw.length, l=len<128?[len]:len<256?[129,len]:[130,(len>>8)&255,len&255];
@@ -57,9 +60,8 @@ function slug(s) { return s.normalize("NFKD").replace(/[^a-zA-Z0-9-]+/g, "-").re
 async function api(request, env, origin) {
   const url = new URL(request.url);
   const token = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-  const session = token && await env.SESSIONS.get(`session:${token}`);
+  const session = token && await verifySession(token, env.GITHUB_CLIENT_SECRET);
   if (!session) return json({ error: "登入已失效，請重新登入。" }, 401, cors(origin));
-  await env.SESSIONS.put(`session:${token}`, session, { expirationTtl: SESSION_TTL });
   if (url.pathname === "/api/me" && request.method === "GET") return json({ ok: true }, 200, cors(origin));
   if (url.pathname === "/api/items" && request.method === "GET") {
     const app = await installationToken(env), data = await getItems(env, app);
@@ -110,8 +112,7 @@ export default {
         if (!oauth.access_token) return new Response("GitHub 登入失敗。", { status: 401 });
         const profile = await fetch("https://api.github.com/user", { headers: { Authorization: `Bearer ${oauth.access_token}`, Accept: "application/vnd.github+json", "User-Agent": "yooouwazzup-admin" } }).then(r => r.json());
         if (profile.login?.toLowerCase() !== env.GITHUB_ADMIN_LOGIN.toLowerCase()) return new Response("這個 GitHub 帳號沒有管理權限。", { status: 403 });
-        const session = crypto.randomUUID() + crypto.randomUUID();
-        await env.SESSIONS.put(`session:${session}`, String(profile.id), { expirationTtl: SESSION_TTL });
+        const session = await makeSession(profile.id, env.GITHUB_CLIENT_SECRET);
         return Response.redirect(`${env.SITE_URL}/admin.html#token=${encodeURIComponent(session)}`, 302);
       }
       if (url.pathname === "/auth/logout" && request.method === "POST") {
