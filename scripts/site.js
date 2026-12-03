@@ -71,15 +71,10 @@
   function returnCardTo(targetRect){
     if(cardMotion)cardMotion.cancel();
     const from=card.getBoundingClientRect();
-    const dx=targetRect.left-from.left;
-    const dy=targetRect.top-from.top;
-    const sx=targetRect.width/from.width;
-    const sy=targetRect.height/from.height;
-    const endTransform=`translate(${dx}px,${dy}px) scale(${sx},${sy})`;
 
-    // Keep the expanded fixed box in place and animate it back to the measured
-    // in-flow rectangle. This avoids changing the layout box before the return
-    // animation, which caused the reverse flip to snap at its final frame.
+    // Animate the actual fixed layout box instead of scaling the whole card.
+    // This lets the card contents reflow naturally as its aspect ratio changes,
+    // avoiding the stretched look caused by independent scaleX/scaleY transforms.
     card.style.transition="none";
     card.style.position="fixed";card.style.margin="0";
     card.style.left=from.left+"px";card.style.top=from.top+"px";
@@ -89,7 +84,10 @@
     void card.offsetWidth;
 
     const animation=card.animate(
-      [{transform:"none"},{transform:endTransform}],
+      [
+        {left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px"},
+        {left:targetRect.left+"px",top:targetRect.top+"px",width:targetRect.width+"px",height:targetRect.height+"px"}
+      ],
       {duration:1050,easing:"cubic-bezier(.24,.72,.16,1)",fill:"forwards"}
     );
     cardMotion=animation;
@@ -175,8 +173,8 @@
   scene.append(sensorButton);
   const versionLabel=document.createElement("div");
   versionLabel.className="site-version";
-  versionLabel.textContent="SITE VERSION  ·  v1.0.1  ·  2026.12.03";
-  versionLabel.setAttribute("aria-label","網站版本 1.0.1，2026 年 12 月 3 日");
+  versionLabel.textContent="SITE VERSION  ·  v1.0.2  ·  2026.12.03";
+  versionLabel.setAttribute("aria-label","網站版本 1.0.2，2026 年 12 月 3 日");
   scene.append(versionLabel);
   function onOrientation(event){
     if(event.beta===null||event.gamma===null||!Number.isFinite(event.beta)||!Number.isFinite(event.gamma))return;
