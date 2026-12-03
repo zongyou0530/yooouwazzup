@@ -119,7 +119,16 @@
   card.addEventListener("pointercancel",()=>drag=false);
   card.addEventListener("pointerleave",()=>{if(!drag&&!sensorEnabled)resetTilt();});
   function resetTilt(){rotX=0;rotY=0;card.style.setProperty("--tilt-x","0deg");card.style.setProperty("--tilt-y","0deg");scene.style.setProperty("--ambient-shift-x","0px");scene.style.setProperty("--ambient-shift-y","0px");}
-  function light(e){const r=card.getBoundingClientRect();card.style.setProperty("--light-x",((e.clientX-r.left)/r.width*100)+"%");card.style.setProperty("--light-y",((e.clientY-r.top)/r.height*100)+"%");}
+  function setSpecular(x,y,angle){
+    card.style.setProperty("--light-x",clamp(x,0,100).toFixed(1)+"%");
+    card.style.setProperty("--light-y",clamp(y,0,100).toFixed(1)+"%");
+    card.style.setProperty("--shine-angle",angle+"deg");
+  }
+  function light(e){
+    const r=card.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width*100,y=(e.clientY-r.top)/r.height*100;
+    setSpecular(x,y,115+(x-50)*.32-(y-50)*.18);
+  }
 
   // Device orientation: explicit opt-in, neutral-position calibration and a low-pass filter.
   let sensorEnabled=false, sensorBaseline=null, filteredX=0, filteredY=0, sensorSeen=false, sensorWatchdog=0;
@@ -127,6 +136,11 @@
   sensorButton.type="button";sensorButton.className="sensor-toggle";sensorButton.textContent="啟用傾斜感應";
   sensorButton.setAttribute("aria-pressed","false");
   scene.append(sensorButton);
+  const versionLabel=document.createElement("div");
+  versionLabel.className="site-version";
+  versionLabel.textContent="SITE VERSION  ·  v1.0.0  ·  2026.12.03";
+  versionLabel.setAttribute("aria-label","網站版本 1.0.0，2026 年 12 月 3 日");
+  scene.append(versionLabel);
   function onOrientation(event){
     if(event.beta===null||event.gamma===null||!Number.isFinite(event.beta)||!Number.isFinite(event.gamma))return;
     sensorSeen=true;
@@ -148,6 +162,7 @@
     // Move the decorative background subtly in the opposite direction for depth.
     scene.style.setProperty("--ambient-shift-x",(-filteredY*.65).toFixed(2)+"px");
     scene.style.setProperty("--ambient-shift-y",(filteredX*.55).toFixed(2)+"px");
+    setSpecular(50+filteredY*1.7,50-filteredX*1.7,135+filteredY*.9-filteredX*.5);
   }
   function stopSensor(){
     window.removeEventListener("deviceorientation",onOrientation);
