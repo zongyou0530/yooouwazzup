@@ -35,5 +35,11 @@ window.BACKGROUND_ITEMS = [
     "title": "歸燕：咖喱卡拉雞烏龍麵",
     "note": "超好吃...只要90元\n都配冬瓜紅25元\n只是不一定有剩卡拉雞",
     "image": "assets/background/item-6460d3ca.png"
+  },
+  {
+    "id": "item-e5083482",
+    "title": "燕窩沙茶鍋燒意麵",
+    "note": "料超級多 只要80元 還可以換掉蛤蠣改豆皮或肉\n週一到週五下午四點營業",
+    "image": "assets/background/item-e5083482.png"
   }
 ];
