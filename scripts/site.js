@@ -46,8 +46,11 @@
     animation.onfinish=()=>{
       if(cardMotion!==animation)return;
       animation.cancel();cardMotion=null;
-      card.style.position="";card.style.margin="";card.style.left="";card.style.top="";
-      card.style.width="";card.style.height="";card.style.transform="";card.style.transition="";
+      if(!opening){
+        card.style.position="";card.style.margin="";card.style.left="";card.style.top="";
+        card.style.width="";card.style.height="";card.style.transform="";
+      }
+      card.style.transition="";
     };
     animation.oncancel=()=>{};
   }
@@ -61,7 +64,9 @@
       card.style.width=from.width+"px";card.style.height=from.height+"px";card.style.transform="none";
       card.classList.add("is-flipped");scene.classList.add("card-open");
       card.setAttribute("aria-pressed","true");resetTilt();
-      const w=Math.min(420,innerWidth*.88),h=Math.min(420,innerHeight*.76);
+      const mobile=matchMedia("(max-width:760px)").matches;
+      const w=mobile?Math.min(340,innerWidth-36):Math.min(420,innerWidth*.88);
+      const h=mobile?Math.min(390,innerHeight*.70):Math.min(420,innerHeight*.76);
       const target={left:(innerWidth-w)/2,top:(innerHeight-h)/2,width:w,height:h};
       // Force style/layout so the flip face and target geometry start in the same frame.
       void card.offsetWidth;
