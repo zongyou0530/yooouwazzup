@@ -31,10 +31,8 @@
   function moveCardTo(targetRect,opening){
     if(cardMotion)cardMotion.cancel();
     const from=card.getBoundingClientRect();
-    // Keep the card fixed at its current viewport coordinates while its layout mode changes.
     card.style.transition="none";
-    card.style.position="fixed";
-    card.style.margin="0";
+    card.style.position="fixed";card.style.margin="0";
     card.style.left=from.left+"px";card.style.top=from.top+"px";
     card.style.width=from.width+"px";card.style.height=from.height+"px";
     card.style.transform="none";
@@ -45,16 +43,19 @@
     cardMotion=animation;
     animation.onfinish=()=>{
       if(cardMotion!==animation)return;
+      animation.commitStyles();
+      animation.cancel();
+      cardMotion=null;
       card.style.left=targetRect.left+"px";card.style.top=targetRect.top+"px";
       card.style.width=targetRect.width+"px";card.style.height=targetRect.height+"px";
-      animation.cancel();cardMotion=null;
-      if(!opening){
-        card.style.position="";card.style.margin="";card.style.left="";card.style.top="";
+      requestAnimationFrame(()=>{
+        if(opening){card.style.transition="";return;}
+        card.style.position="";card.style.margin="";
+        card.style.left="";card.style.top="";
         card.style.width="";card.style.height="";card.style.transform="";
-      }
-      card.style.transition="";
+        card.style.transition="";
+      });
     };
-    animation.oncancel=()=>{};
   }
   card.addEventListener("click",()=>{
     if(card.dataset.dragged==="true"){card.dataset.dragged="false";return;}
