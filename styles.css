@@ -114,3 +114,7 @@
 
 /* Keep the 3D flip and the card's viewport expansion on the same timeline. */
 .card.is-flipped .card-inner{transition:transform 1.05s cubic-bezier(.24,.72,.16,1)!important}
+
+/* Subtle parallax for floating background elements while the phone is tilted. */
+.ambient{will-change:transform;transform:translate3d(var(--ambient-shift-x,0px),var(--ambient-shift-y,0px),0);transition:transform .12s linear}
+.scene.sensor-active .ambient{transition:none}
