@@ -1,7 +1,7 @@
 window.SITE_CONTENT = {
   edition: "",
   card: {
-    mark: "", index: "", name: "Zongyou", role: "", vertical: "",
+    mark: "", index: "", name: "Zongyooou", role: "majoring in electrical engineering.  ", vertical: "",
     portrait: "assets/images/鹿丸.jpeg",
     stats: [],
     backKicker: "", backTitle: "", backIntro: "", backHint: "",
