@@ -8,7 +8,7 @@
   if(!cfg.mark&&!cfg.index)document.querySelector(".card-front .card-top").hidden=true;
   if(!cfg.role)$("card-role").hidden=true;
   if(!cfg.vertical)$("vertical-label").hidden=true;
-  if(!cfg.stats||!cfg.stats.some(s=>s.value||s.label))$("card-stats").hidden=true;
+  if(!cfg.stats||!cfg.stats.some(s=>s.value||s.label))document.querySelector(".card-stats").hidden=true;
   $("portrait").src=cfg.portrait; $("portrait").alt=cfg.name+" 個人卡片肖像";
   const stats=cfg.stats||[]; set("stat-one-value",stats[0]?.value||""); set("stat-one-label",stats[0]?.label||""); set("stat-two-value",stats[1]?.value||""); set("stat-two-label",stats[1]?.label||"");
   set("back-kicker",cfg.backKicker); set("back-title",cfg.backTitle); set("back-intro",cfg.backIntro);
