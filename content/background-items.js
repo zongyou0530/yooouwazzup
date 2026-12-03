@@ -11,16 +11,6 @@ window.BACKGROUND_ITEMS = [
     "rotate": -8
   },
   {
-    "id": "curry",
-    "title": "咖哩卡拉雞烏龍麵",
-    "note": "超好吃加蛋只要100",
-    "image": "assets/background/咖哩.png",
-    "x": 85,
-    "y": 35,
-    "size": 90,
-    "rotate": 8
-  },
-  {
     "id": "guosou",
     "title": "沙茶鍋燒意麵",
     "note": "超好吃只要80 而且就在樓下",
