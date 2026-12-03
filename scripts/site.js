@@ -31,30 +31,41 @@
   function moveCardTo(targetRect,opening){
     if(cardMotion)cardMotion.cancel();
     const from=card.getBoundingClientRect();
+    const dx=from.left-targetRect.left;
+    const dy=from.top-targetRect.top;
+    const sx=from.width/targetRect.width;
+    const sy=from.height/targetRect.height;
+    const startTransform=`translate(${dx}px,${dy}px) scale(${sx},${sy})`;
+
+    // Use a FLIP transform: establish the final layout box first, then animate
+    // only its visual transform. This avoids width/height CSS transitions
+    // fighting the viewport resize and causing a post-flip shrink/grow flash.
     card.style.transition="none";
     card.style.position="fixed";card.style.margin="0";
-    card.style.left=from.left+"px";card.style.top=from.top+"px";
-    card.style.width=from.width+"px";card.style.height=from.height+"px";
-    card.style.transform="none";
-    const animation=card.animate([
-      {left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px"},
-      {left:targetRect.left+"px",top:targetRect.top+"px",width:targetRect.width+"px",height:targetRect.height+"px"}
-    ],{duration:1050,easing:"cubic-bezier(.24,.72,.16,1)",fill:"forwards"});
+    card.style.left=targetRect.left+"px";card.style.top=targetRect.top+"px";
+    card.style.width=targetRect.width+"px";card.style.height=targetRect.height+"px";
+    card.style.transformOrigin="top left";
+    card.style.transform=startTransform;
+    void card.offsetWidth;
+
+    const animation=card.animate(
+      [{transform:startTransform},{transform:"none"}],
+      {duration:1050,easing:"cubic-bezier(.24,.72,.16,1)",fill:"forwards"}
+    );
     cardMotion=animation;
     animation.onfinish=()=>{
       if(cardMotion!==animation)return;
       animation.commitStyles();
       animation.cancel();
       cardMotion=null;
-      card.style.left=targetRect.left+"px";card.style.top=targetRect.top+"px";
-      card.style.width=targetRect.width+"px";card.style.height=targetRect.height+"px";
-      requestAnimationFrame(()=>{
-        if(opening){card.style.transition="";return;}
+      card.style.transform="none";
+      if(!opening){
         card.style.position="";card.style.margin="";
         card.style.left="";card.style.top="";
-        card.style.width="";card.style.height="";card.style.transform="";
+        card.style.width="";card.style.height="";
+        card.style.transformOrigin="";card.style.transform="";
         card.style.transition="";
-      });
+      }
     };
   }
   card.addEventListener("click",()=>{
