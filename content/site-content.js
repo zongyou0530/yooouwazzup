@@ -1,7 +1,6 @@
 /* 網站文字與連結：修改引號內的文字即可，完整說明見 CONTENT_GUIDE.md */
 window.SITE_CONTENT = {
   edition: "PERSONAL ARCHIVE · 2025—",
-  hero: { eyebrow: "WELCOME TO MY LITTLE CORNER", title: "把喜歡的，\n都放在這裡。", subtitle: "遊戲、食物、影像，還有生活裡剛好想記下來的東西。" },
   card: {
     mark: "Y.W.", index: "NO. 001 / 026", name: "Zongyou", role: "COLLECTOR OF LITTLE THINGS",
     vertical: "PERSONAL CARD · TAIWAN", portrait: "assets/images/profile-portrait.svg",
