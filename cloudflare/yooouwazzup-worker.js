@@ -34,12 +34,12 @@ async function appJwt(env) {
 }
 async function installationToken(env) {
   const jwt = await appJwt(env);
-  const r = await fetch(`https://api.github.com/app/installations/${env.GITHUB_INSTALLATION_ID}/access_tokens`, { method: "POST", headers: { Authorization: `Bearer ${jwt}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" } });
-  if (!r.ok) throw new Error("Could not create GitHub installation token");
+  const r = await fetch(`https://api.github.com/app/installations/${env.GITHUB_INSTALLATION_ID}/access_tokens`, { method: "POST", headers: { Authorization: `Bearer ${jwt}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "yooouwazzup-admin" } });
+  if (!r.ok) { const detail=await r.text(); throw new Error(`GitHub installation token failed (${r.status}): ${detail.slice(0,300)}`); }
   return (await r.json()).token;
 }
 async function gh(env, path, token, init = {}) {
-  return fetch(`https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json", ...(init.headers || {}) } });
+  return fetch(`https://api.github.com/repos/${env.GITHUB_OWNER}/${env.GITHUB_REPO}/contents/${path}`, { ...init, headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "yooouwazzup-admin", "Content-Type": "application/json", ...(init.headers || {}) } });
 }
 async function getItems(env, token) {
   const r = await gh(env, FILE_PATH, token);
