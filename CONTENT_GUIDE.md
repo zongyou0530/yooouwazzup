@@ -1,92 +1,156 @@
 # 網站內容自訂指南
 
-你可以直接在 GitHub 網頁更改內容，不需要裝軟體、寫程式或使用網站內的編輯器。所有文字和連結集中在 content/site-content.js，首頁漂浮元素集中在 content/background-items.js。請保留引號、逗號和大括號，只修改引號裡的值；儲存後提交（Commit changes），GitHub Pages 通常會在一兩分鐘內更新。
+這份指南把網站可修改的內容分成幾類。每一項後面都有直接開啟 GitHub 編輯頁的連結，以及要搜尋／修改的欄位。
 
-## 在 GitHub 上編輯或新增檔案
+**修改流程：** 點下面的「開啟編輯檔案」→ GitHub 右上角鉛筆（Edit this file）→ 找到指定欄位 → 只改引號內的內容 → Commit changes。除非新增項目，否則不要刪除逗號、大括號或引號。
 
-1. 開啟 https://github.com/zongyou0530/yooouwazzup
-2. 點進要修改的檔案，例如 content/site-content.js。
-3. 點右上方鉛筆 Edit this file。
-4. 修改文字或網址。新增內容時，參照檔案裡相鄰項目的格式。
-5. 點右上方 Commit changes…，寫一句修改說明，再確認 Commit changes。
-6. 等一到兩分鐘後重新整理網站。若舊內容仍在，稍等一下或用無痕視窗檢查。
+網站網址：https://zongyou0530.github.io/yooouwazzup/
 
-## 更換卡片肖像
+## 先認識三個主要檔案
 
-1. 準備正方形 PNG、JPG、WebP 或 SVG 肖像。
-2. 在 repo 點 Add file → Upload files，上傳到 assets/images/（資料夾可在上傳時用路徑建立，例如 assets/images/my-photo.jpg）。肖像不宜太大，建議 1 MB 以內。
-3. 在 content/site-content.js 找到 portrait: "assets/images/profile-portrait.svg"，將引號中的路徑改成新圖的路徑，例如 portrait: "assets/images/my-photo.jpg"。
-4. Commit changes。卡片會自動以圓形裁切顯示；請使用你有權使用的圖片。
+| 檔案 | 負責內容 |
+|---|---|
+| [content/site-content.js — 開啟編輯](https://github.com/zongyou0530/yooouwazzup/edit/main/content/site-content.js) | 頭貼路徑、名字、卡片正反面文字、背面入口、頁面內容、頁尾文字 |
+| [content/background-items.js — 開啟編輯](https://github.com/zongyou0530/yooouwazzup/edit/main/content/background-items.js) | 首頁周圍漂浮的圖片／符號與介紹 |
+| [styles.css — 開啟編輯](https://github.com/zongyou0530/yooouwazzup/edit/main/styles.css) | 顏色、字體、大小、間距、外觀與動畫樣式（較進階） |
 
-## 新增、更換或刪除背景元素
+## 1. 卡片正面
 
-打開 content/background-items.js。清單中每一對大括號就是一個漂浮元素。可以更改：
+以下項目都在 **[content/site-content.js](https://github.com/zongyou0530/yooouwazzup/edit/main/content/site-content.js)** 的 `card: {` 區塊。
 
-目前預設示意物件（柑橘、吐司、遊戲、咖啡、星號、方塊、隨手記、葉片）都列在這個檔案。透明圖片檔放在 assets/background/，物件清單則在 content/background-items.js，兩者分開管理。要移除某個物件，刪除清單裡對應的整個 { ... } 項目並提交即可；圖片檔可留著之後再用，也可另外從 assets/background/ 刪除。
+| 想更改的內容 | 請搜尋／修改 | 說明 |
+|---|---|---|
+| 頭貼 | `portrait:` | 填入圖片路徑；圖片需先上傳到 `assets/images/` |
+| 名字 | `name:` | 卡片正面主要名稱 |
+| 頂端標記 | `mark:` | 卡片左上角的小標記 |
+| 編號 | `index:` | 卡片右上角的小編號 |
+| 身分／介紹 | `role:` | 名字下方的文字 |
+| 直排文字 | `vertical:` | 卡片右側直排文字 |
+| 底部數據 | `stats:` | 最多放兩組，每組有 `value` 和 `label` |
 
-- title：滑鼠停留時的小卡標題。
-- note：小卡介紹文字。滑鼠懸停、鍵盤聚焦或手機點一下會顯示；不會跳頁。
-- image：圖片相對路徑，例如 assets/background/citrus.svg。
-- x、y：畫面位置百分比，0 到 100。調大 x 會向右，調大 y 會向下。
-- size：元素大小，單位為 px；數字大就顯示得大。
-- rotate：初始旋轉角度，例如 -10 或 12。
-- symbol：使用文字符號代替圖片時顯示的符號，例如 ✦。
+**目前空白的正面欄位：** `mark`、`index`、`role`、`vertical` 都是空字串，所以網站會自動隱藏它們；`stats: []` 代表目前沒有底部數據。想顯示時，直接填入文字或新增數據即可。
 
-### 用自己的圖片
+底部數據格式參考：
 
-在 repo 選 Add file → Upload files，上傳透明背景的 PNG、WebP 或 SVG 到 assets/background/。接著在背景清單加一項，格式如下（把範例內容替換成自己的）：
+```js
+stats: [
+  { value: "01", label: "GAMES" },
+  { value: "∞", label: "MEMORIES" }
+],
+```
 
-    { id: "ramen", title: "宵夜拉麵", note: "這間湯頭很濃，下次還想再來。", image: "assets/background/ramen.png", x: 72, y: 36, size: 90, rotate: -8 },
+頭貼更換方式：
+1. 在 GitHub 的 `assets/images/` 資料夾上傳新圖片：[開啟圖片資料夾](https://github.com/zongyou0530/yooouwazzup/tree/main/assets/images)。
+2. 回到 [site-content.js 編輯頁](https://github.com/zongyou0530/yooouwazzup/edit/main/content/site-content.js)。
+3. 修改 `portrait:` 後面的路徑，例如 `portrait: "assets/images/my-photo.jpg"`。
 
-id 請用不重複的英文字或數字。圖片背景透明會更自然。使用 image 就不必填 symbol；若要用符號，可省略 image、改填 symbol: "✦"。新增項目時注意每項之間用逗號分隔。刪除元素時，刪除那一整項即可。元素很多時，稍微錯開位置，避免彼此或中央卡片重疊。
+## 2. 卡片背面文字
 
-每個元素都要有不同的 x、y 位置，否則圖片會堆在一起。修改清單時也請保留最上方的方括號開頭和檔案最後的 ];，這樣網站才能讀取完整清單。
+在 **[content/site-content.js](https://github.com/zongyou0530/yooouwazzup/edit/main/content/site-content.js)** 的 `card: {` 區塊修改：
 
-## 更改首頁標題、卡片資料與連結
+| 想更改的內容 | 請搜尋／修改 |
+|---|---|
+| 背面頂端小字 | `backKicker:` |
+| 背面主標題 | `backTitle:` |
+| 背面介紹 | `backIntro:` |
+| 背面提示文字 | `backHint:` |
 
-都在 content/site-content.js：
+目前這些欄位多數是空字串；填入文字後才會顯示。
 
-- edition：左上方的小字。
-- card 裡的 mark、index、name、role、vertical：卡片正面內容。
-- stats：卡片底部兩個小數據，各有 value 和 label。
-- backKicker、backTitle、backIntro：卡片背面文字。
-- hints.footer：頁尾字句。
-- hints.gameHub：頁尾的 Game Hub 網址。
+## 3. 卡片背面按鈕／入口
 
-## 更改背面入口與展開頁內容
+同樣在 **[content/site-content.js](https://github.com/zongyou0530/yooouwazzup/edit/main/content/site-content.js)**，搜尋 `links: [`。
 
-card.links 控制卡片背面的入口。每項包含：
+每個項目包含：
+- `id`：入口識別碼。一般入口必須和下方 `pages` 裡的頁面名稱一致。
+- `label`：按鈕名稱。
+- `caption`：按鈕補充說明。
+- `symbol`：按鈕左側符號。
+- `url`：外部連結網址（例如 Game Hub）。
 
-- id：對應下方 pages 裡的頁面代號，兩邊要完全一致。
-- label：入口名稱。
-- caption：入口說明。
-- symbol：入口旁的小編號或符號。
+目前的特殊項目：
+- `about`：對應 `pages.about`，點擊後顯示網站內頁。
+- `gamehub`：使用該項目的 `url` 開啟 Game Hub。
+- `admin`：開啟網站管理頁，不需要建立 `pages.admin`。
 
-pages 裡每個頁面可修改 eyebrow（頁面小標）、title（標題）、lead（導言）和 paragraphs（內文段落清單）。要加段落，就在 paragraphs 方括號中新增一個 "段落文字"，每段之間用逗號分隔。
+## 4. About 等展開頁內容
 
-外部連結放在頁面裡的 links 清單，例如：
+在 **[content/site-content.js](https://github.com/zongyou0530/yooouwazzup/edit/main/content/site-content.js)** 搜尋 `pages:`，再找到對應的頁面，例如 `about:`。
 
-    links: [{ label: "觀看影片", url: "https://www.youtube.com/watch?v=影片代碼", note: "YouTube 影片" }]
+| 想更改的內容 | 請搜尋／修改 |
+|---|---|
+| 頁面小標 | `eyebrow:` |
+| 大標題 | `title:` |
+| 開頭介紹 | `lead:` |
+| 內文 | `paragraphs:` |
+| 頁面中的外部連結 | `links:` |
 
-Minecraft 頁目前先放了說明文字，等有影片網址後，在 pages.minecraft 加入 links，格式如上。卡片背面入口點下去會打開網站內的完整內容；頁面中的外部網址則會開新分頁。
+新增段落時，在 `paragraphs: [` 裡新增一個字串，段落之間以逗號分隔。
 
-## 增加全新的背面入口
+外部連結格式：
 
-1. 在 card.links 複製一項並修改，使用一個新 id，例如 "photos"。
-2. 在 pages 加入同名頁面 photos: { eyebrow: "...", title: "...", lead: "...", paragraphs: ["..."] }。
-3. Commit。入口就會出現在卡片背面。
+```js
+links: [
+  { label: "觀看影片", url: "https://www.youtube.com/watch?v=影片代碼", note: "YouTube 影片" }
+]
+```
 
-## 換圖時的注意事項
+## 5. 首頁漂浮背景元素
 
-圖片路徑以網站根目錄為準，例如 assets/background/snack.webp；不要填你電腦上的 C:\... 路徑。檔名大小寫要完全相同。可使用 PNG、JPG、WebP、SVG。要讓背景元素像去背貼紙，選透明 PNG/WebP；一般照片也可以使用，但會以完整矩形圖片顯示。
+在 **[content/background-items.js](https://github.com/zongyou0530/yooouwazzup/edit/main/content/background-items.js)** 修改。每個大括號代表一個背景元素。
 
-## 網站目前的互動
+| 想更改的內容 | 請搜尋／修改 | 說明 |
+|---|---|---|
+| 元素名稱 | `title:` | 點擊／聚焦時顯示的小卡標題 |
+| 元素介紹 | `note:` | 小卡的說明文字 |
+| 圖片 | `image:` | 圖片相對路徑 |
+| 符號 | `symbol:` | 不使用圖片時可填入符號 |
+| 識別碼 | `id:` | 每個元素都要不同 |
+| 位置 | `x:`、`y:` | 0–100 的百分比；目前未指定時會自動排位 |
+| 大小 | `size:` | 單位 px |
+| 旋轉角度 | `rotate:` | 例如 -8 或 12 |
 
-- 滑鼠移動／拖曳：卡片輕微傾斜並反映光線方向。
-- 點卡片：正反面翻轉。
-- 卡片背面入口：展開成可向下捲動的全螢幕內容。
-- 背景元素：輕微漂浮；停留、鍵盤選取或手機點按會顯示簡介，不會導航。
-- 頁尾 Game Hub：在新分頁開啟既有遊戲網站。
+新增圖片：
+1. 到 [assets/background 資料夾](https://github.com/zongyou0530/yooouwazzup/tree/main/assets/background) 上傳透明 PNG、WebP 或 SVG。
+2. 在 [background-items.js 編輯頁](https://github.com/zongyou0530/yooouwazzup/edit/main/content/background-items.js) 新增一個項目。
+3. 範例：
 
-網站是純靜態檔案，沒有後台或站內編輯按鈕。新增與修改都在 GitHub 檔案清單中完成。
+```js
+{
+  id: "my-item",
+  title: "我的收藏",
+  note: "這是我的介紹。",
+  image: "assets/background/my-item.png"
+},
+```
+
+刪除元素時，刪除該元素完整的 `{ ... }` 區塊，並留意前後項目的逗號。
+
+## 6. 頁尾文字與網址
+
+在 **[content/site-content.js](https://github.com/zongyou0530/yooouwazzup/edit/main/content/site-content.js)** 搜尋 `hints:`：
+
+- `footer:`：頁尾文字。
+- `gameHub:`：頁尾 Game Hub 網址。
+
+## 7. 圖片檔案位置
+
+- [assets/images/ — 卡片頭貼](https://github.com/zongyou0530/yooouwazzup/tree/main/assets/images)
+- [assets/background/ — 漂浮背景圖片](https://github.com/zongyou0530/yooouwazzup/tree/main/assets/background)
+
+圖片路徑以網站根目錄為準，例如 `assets/background/snack.webp`；不要填電腦上的 `C:\\...` 路徑。檔名大小寫必須完全相同。請使用自己有權使用的圖片。
+
+## 8. 外觀與動畫（進階）
+
+- [styles.css — 外觀樣式](https://github.com/zongyou0530/yooouwazzup/edit/main/styles.css)：顏色、字體、卡片尺寸、間距、背景效果。
+- [scripts/site.js — 互動程式](https://github.com/zongyou0530/yooouwazzup/edit/main/scripts/site.js)：翻面、傾斜感應、背景視差、點擊互動。
+
+一般更換文字、頭貼或背景收藏，不需要修改這兩個進階檔案。
+
+## 9. 儲存與更新網站
+
+1. 在 GitHub 編輯完成後，按右上方 **Commit changes…**。
+2. 輸入簡短修改說明，再確認 **Commit changes**。
+3. 等待 GitHub Pages 更新，通常一兩分鐘後重新整理網站。
+4. 若仍顯示舊內容，稍等片刻或重新載入頁面。
 
