@@ -5,12 +5,18 @@
   const cfg = data.card;
   ["card-mark","back-mark"].forEach(id => set(id,cfg.mark));
   set("card-index",cfg.index); set("card-name",cfg.name); set("card-role",cfg.role); set("vertical-label",cfg.vertical);
+  if(!cfg.mark&&!cfg.index)document.querySelector(".card-front .card-top").hidden=true;
+  if(!cfg.role)$("card-role").hidden=true;
+  if(!cfg.vertical)$("vertical-label").hidden=true;
+  if(!cfg.stats||!cfg.stats.some(s=>s.value||s.label))$("card-stats").hidden=true;
   $("portrait").src=cfg.portrait; $("portrait").alt=cfg.name+" 個人卡片肖像";
   set("stat-one-value",cfg.stats[0].value); set("stat-one-label",cfg.stats[0].label); set("stat-two-value",cfg.stats[1].value); set("stat-two-label",cfg.stats[1].label);
   set("back-kicker",cfg.backKicker); set("back-title",cfg.backTitle); set("back-intro",cfg.backIntro);
+  document.querySelector(".back-top").hidden=true;
+  $("back-title").hidden=true; $("back-intro").hidden=true; $("back-hint").hidden=true;
   
   const card=$("card"), scene=$("scene"), backLinks=$("back-links");
-  cfg.links.concat([{id:"admin",label:"管理內容",caption:"登入後編輯背景收藏",symbol:"↗"}]).forEach(item=>{const b=document.createElement("button");b.className="back-link";b.type="button";b.innerHTML='<span class="link-symbol"></span><span class="link-copy"><b></b><small></small></span><span class="link-arrow">↗</span>';b.querySelector(".link-symbol").textContent=item.symbol;b.querySelector("b").textContent=item.label;b.querySelector("small").textContent=item.caption;b.addEventListener("click",e=>{e.stopPropagation();if(item.id==="admin"){location.href="admin.html";return;}openDetail(item.id);});backLinks.append(b);});
+  cfg.links.concat([{id:"admin",label:"管理內容",caption:"登入後編輯背景收藏",symbol:"↗"}]).forEach(item=>{const b=document.createElement("button");b.className="back-link";b.type="button";b.innerHTML='<span class="link-symbol"></span><span class="link-copy"><b></b><small></small></span><span class="link-arrow">↗</span>';b.querySelector(".link-symbol").textContent=item.symbol;b.querySelector("b").textContent=item.label;b.querySelector("small").textContent=item.caption;b.addEventListener("click",e=>{e.stopPropagation();if(item.id==="admin"){location.href="admin.html";return;}if(item.id==="gamehub"){window.open(item.url,"_blank","noopener,noreferrer");return;}openDetail(item.id);});backLinks.append(b);});
   card.addEventListener("click",()=>{if(card.dataset.dragged==="true"){card.dataset.dragged="false";return;}const f=card.classList.toggle("is-flipped");scene.classList.toggle("card-open",f);card.setAttribute("aria-pressed",String(f));});
   let drag=false,downX=0,downY=0,rotX=0,rotY=0,moved=false;
   card.addEventListener("pointerdown",e=>{if(card.classList.contains("is-flipped")||e.target.closest(".back-link"))return;drag=true;moved=false;downX=e.clientX;downY=e.clientY;card.setPointerCapture(e.pointerId);});
