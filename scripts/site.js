@@ -41,7 +41,7 @@
     const animation=card.animate([
       {left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px"},
       {left:targetRect.left+"px",top:targetRect.top+"px",width:targetRect.width+"px",height:targetRect.height+"px"}
-    ],{duration:820,easing:"cubic-bezier(.2,.76,.18,1)",fill:"forwards"});
+    ],{duration:1050,easing:"cubic-bezier(.24,.72,.16,1)",fill:"forwards"});
     cardMotion=animation;
     animation.onfinish=()=>{
       if(cardMotion!==animation)return;
