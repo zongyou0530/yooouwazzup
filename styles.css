@@ -104,3 +104,7 @@
 /* The tilt control lives in the scene (there is no masthead element in this page). */
 .sensor-toggle{position:fixed;top:22px;right:5.3vw;z-index:30;display:none;}
 @media(max-width:760px){.sensor-toggle{display:inline-flex;align-items:center;justify-content:center;top:18px;right:18px;}}
+
+
+/* JS animates the card's fixed viewport box; do not apply the old center-translate transform. */
+.card.is-flipped{transform:none!important}
