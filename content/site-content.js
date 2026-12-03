@@ -2,15 +2,14 @@
 window.SITE_CONTENT = {
   edition: "PERSONAL ARCHIVE · 2025—",
   card: {
-    mark: "Y.W.", index: "NO. 001 / 026", name: "Zongyou", role: "COLLECTOR OF LITTLE THINGS",
-    vertical: "PERSONAL CARD · TAIWAN", portrait: "assets/images/profile-portrait.svg",
-    stats: [{ value: "∞", label: "THINGS TO LIKE" }, { value: "01", label: "PLAYER PROFILE" }],
-    backKicker: "OPEN THE COLLECTION", backTitle: "往裡面看看。", backIntro: "這張卡片的背面，是其他我想分享的入口。選一個，卡片會展開成完整頁面。",
-    backHint: "點一下卡片正面，可以回到卡片。", links: [
-      { id: "about", label: "關於我", caption: "一些個人介紹", symbol: "01" },
-      { id: "games", label: "一起玩", caption: "遊戲好友與遊戲入口", symbol: "02" },
-      { id: "minecraft", label: "方塊紀錄", caption: "Minecraft 影片紀錄", symbol: "03" },
-      { id: "food", label: "好吃收藏", caption: "想記住的食物", symbol: "04" }
+    mark: "", index: "", name: "Zongyou", role: "",
+    vertical: "", portrait: "assets/images/profile-portrait.svg",
+    stats: [],
+    backKicker: "", backTitle: "", backIntro: "",
+    backHint: "", links: [
+      { id: "about", label: "關於我", caption: "", symbol: "" },
+      { id: "gamehub", label: "GAMEHUB", caption: "", symbol: "" , url: "https://zongyou0530.github.io/game-hub/" },
+      { id: "admin", label: "管理內容", caption: "", symbol: "" }
     ]
   },
   hints: { footer: "MADE OF THINGS I LIKE", gameHub: "https://zongyou0530.github.io/game-hub/" },
