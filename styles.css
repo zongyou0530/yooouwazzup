@@ -99,3 +99,8 @@
 /* Sensor updates must respond immediately; the general card expansion easing is too slow for live tilt. */
 .scene.sensor-active .card:not(.is-flipped){transition:transform .07s linear,filter .35s}
 .sensor-toggle.is-active{min-width:142px}
+
+
+/* The tilt control lives in the scene (there is no masthead element in this page). */
+.sensor-toggle{position:fixed;top:22px;right:5.3vw;z-index:30;display:none;}
+@media(max-width:760px){.sensor-toggle{display:inline-flex;align-items:center;justify-content:center;top:18px;right:18px;}}
