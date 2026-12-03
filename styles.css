@@ -95,3 +95,7 @@
 /* Keep the sensor toggle available on touch-sized screens only. */
 .sensor-toggle{display:none}
 @media(max-width:760px){.sensor-toggle{display:inline-flex;align-items:center;justify-content:center}}
+
+/* Sensor updates must respond immediately; the general card expansion easing is too slow for live tilt. */
+.scene.sensor-active .card:not(.is-flipped){transition:transform .07s linear,filter .35s}
+.sensor-toggle.is-active{min-width:142px}
