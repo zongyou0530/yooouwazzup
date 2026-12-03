@@ -11,16 +11,6 @@ window.BACKGROUND_ITEMS = [
     "rotate": -8
   },
   {
-    "id": "guosou",
-    "title": "沙茶鍋燒意麵",
-    "note": "超好吃只要80 而且就在樓下",
-    "image": "assets/background/鍋燒意麵.png",
-    "x": 17,
-    "y": 74,
-    "size": 90,
-    "rotate": -5
-  },
-  {
     "id": "item-6460d3ca",
     "title": "歸燕：咖喱卡拉雞烏龍麵",
     "note": "超好吃...只要90元\n都配冬瓜紅25元\n只是不一定有剩卡拉雞",
