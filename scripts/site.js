@@ -1,7 +1,7 @@
 (() => {
   const data = window.SITE_CONTENT, $ = id => document.getElementById(id);
   const set = (id, value) => { if ($(id)) $(id).textContent = value; };
-  set("edition", data.edition); set("hero-eyebrow", data.hero.eyebrow); set("hero-title", data.hero.title); set("hero-subtitle", data.hero.subtitle);
+  set("edition", data.edition);
   const cfg = data.card;
   ["card-mark","back-mark"].forEach(id => set(id,cfg.mark));
   set("card-index",cfg.index); set("card-name",cfg.name); set("card-role",cfg.role); set("vertical-label",cfg.vertical);
@@ -32,4 +32,4 @@
   $("detail-close").addEventListener("click",closeDetail);document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDetail();});
   window.addEventListener("deviceorientation",e=>{if(matchMedia("(pointer: coarse)").matches&&e.beta!==null){const x=clamp(e.gamma||0,-9,9),y=clamp((e.beta||0)-40,-7,7);card.style.setProperty("--tilt-x",(-y)+"deg");card.style.setProperty("--tilt-y",x+"deg");}});
 })();
-
+
