@@ -92,7 +92,7 @@
       }
       sensorBaseline=null;filteredX=0;filteredY=0;sensorSeen=false;
       window.addEventListener("deviceorientation",onOrientation);
-      sensorEnabled=true;sensorButton.textContent="傾斜感應已啟用";sensorButton.setAttribute("aria-pressed","true");
+      sensorEnabled=true;sensorButton.textContent="關閉傾斜感應";sensorButton.setAttribute("aria-pressed","true");
       sensorButton.classList.add("is-active");
       // Keep the button available as the on/off control; first sensor reading establishes neutral.
     }catch(error){sensorButton.textContent="無法啟用感應";console.warn("Device orientation permission failed:",error);}
