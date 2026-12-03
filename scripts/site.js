@@ -27,31 +27,55 @@
     b.addEventListener("click",e=>{e.stopPropagation();if(item.id==="admin"){location.href="admin.html";return;}if(item.id==="gamehub"){window.open(item.url,"_blank","noopener,noreferrer");return;}openDetail(item.id);});
     backLinks.append(b);
   });
-  function animateCardLayout(beforeRect){
-    requestAnimationFrame(()=>{
-      const afterRect=card.getBoundingClientRect();
-      const dx=beforeRect.left-afterRect.left;
-      const dy=beforeRect.top-afterRect.top;
-      const sx=beforeRect.width/Math.max(1,afterRect.width);
-      const sy=beforeRect.height/Math.max(1,afterRect.height);
-      const endTransform=getComputedStyle(card).transform;
-      card.style.transition="none";
-      const animation=card.animate([
-        {transform:`translate(${dx}px,${dy}px) scale(${sx},${sy}) ${endTransform}`,width:beforeRect.width+"px",height:beforeRect.height+"px"},
-        {transform:endTransform,width:afterRect.width+"px",height:afterRect.height+"px"}
-      ],{duration:780,easing:"cubic-bezier(.2,.76,.18,1)"});
-      animation.onfinish=()=>{card.style.transition="";};
-      animation.oncancel=()=>{card.style.transition="";};
-    });
+  let cardMotion=null;
+  function moveCardTo(targetRect,opening){
+    if(cardMotion)cardMotion.cancel();
+    const from=card.getBoundingClientRect();
+    // Keep the card fixed at its current viewport coordinates while its layout mode changes.
+    card.style.transition="none";
+    card.style.position="fixed";
+    card.style.margin="0";
+    card.style.left=from.left+"px";card.style.top=from.top+"px";
+    card.style.width=from.width+"px";card.style.height=from.height+"px";
+    card.style.transform="none";
+    const animation=card.animate([
+      {left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px"},
+      {left:targetRect.left+"px",top:targetRect.top+"px",width:targetRect.width+"px",height:targetRect.height+"px"}
+    ],{duration:820,easing:"cubic-bezier(.2,.76,.18,1)",fill:"forwards"});
+    cardMotion=animation;
+    animation.onfinish=()=>{
+      if(cardMotion!==animation)return;
+      animation.cancel();cardMotion=null;
+      card.style.position="";card.style.margin="";card.style.left="";card.style.top="";
+      card.style.width="";card.style.height="";card.style.transform="";card.style.transition="";
+    };
+    animation.oncancel=()=>{};
   }
   card.addEventListener("click",()=>{
     if(card.dataset.dragged==="true"){card.dataset.dragged="false";return;}
-    const beforeRect=card.getBoundingClientRect();
-    const flipped=card.classList.toggle("is-flipped");
-    scene.classList.toggle("card-open",flipped);
-    card.setAttribute("aria-pressed",String(flipped));
-    if(flipped)resetTilt();
-    animateCardLayout(beforeRect);
+    const wasFlipped=card.classList.contains("is-flipped");
+    if(!wasFlipped){
+      const from=card.getBoundingClientRect();
+      // Freeze the original box before enabling the fixed, centered expanded state.
+      card.style.position="fixed";card.style.margin="0";card.style.left=from.left+"px";card.style.top=from.top+"px";
+      card.style.width=from.width+"px";card.style.height=from.height+"px";card.style.transform="none";
+      card.classList.add("is-flipped");scene.classList.add("card-open");
+      card.setAttribute("aria-pressed","true");resetTilt();
+      const w=Math.min(420,innerWidth*.88),h=Math.min(420,innerHeight*.76);
+      const target={left:(innerWidth-w)/2,top:(innerHeight-h)/2,width:w,height:h};
+      // Force style/layout so the flip face and target geometry start in the same frame.
+      void card.offsetWidth;
+      moveCardTo(target,true);
+    }else{
+      const from=card.getBoundingClientRect();
+      // Measure the original in-flow location without ever painting the temporary state.
+      const fixed={position:card.style.position,margin:card.style.margin,left:card.style.left,top:card.style.top,width:card.style.width,height:card.style.height,transform:card.style.transform};
+      card.style.position="";card.style.margin="";card.style.left="";card.style.top="";card.style.width="";card.style.height="";card.style.transform="";
+      card.classList.remove("is-flipped");scene.classList.remove("card-open");card.setAttribute("aria-pressed","false");
+      const target=card.getBoundingClientRect();
+      Object.entries(fixed).forEach(([key,value])=>card.style[key]=value);
+      moveCardTo(target,false);
+    }
   });
 
   let drag=false,downX=0,downY=0,rotX=0,rotY=0,moved=false;
@@ -91,14 +115,15 @@
     if(!sensorBaseline){
       sensorBaseline={beta:event.beta,gamma:event.gamma};
       sensorButton.textContent="已連線・傾斜手機";
+      sensorButton.classList.add("is-connected");
       return;
     }
     if(card.classList.contains("is-flipped"))return;
     // A slightly stronger response makes small phone movements visible without feeling twitchy.
-    const targetX=clamp(-(event.beta-sensorBaseline.beta)*.85,-12,12);
-    const targetY=clamp((event.gamma-sensorBaseline.gamma)*.95,-12,12);
-    filteredX+=(targetX-filteredX)*.16;
-    filteredY+=(targetY-filteredY)*.16;
+    const targetX=clamp(-(event.beta-sensorBaseline.beta)*2.0,-26,26);
+    const targetY=clamp((event.gamma-sensorBaseline.gamma)*2.2,-26,26);
+    filteredX+=(targetX-filteredX)*.30;
+    filteredY+=(targetY-filteredY)*.30;
     card.style.setProperty("--tilt-x",filteredX.toFixed(2)+"deg");
     card.style.setProperty("--tilt-y",filteredY.toFixed(2)+"deg");
   }
@@ -108,7 +133,7 @@
     sensorEnabled=false;sensorBaseline=null;sensorSeen=false;filteredX=0;filteredY=0;
     scene.classList.remove("sensor-active");
     sensorButton.textContent="啟用傾斜感應";sensorButton.setAttribute("aria-pressed","false");
-    sensorButton.classList.remove("is-active");resetTilt();
+    sensorButton.classList.remove("is-active","is-connected");sensorButton.hidden=false;resetTilt();
   }
   async function startSensor(){
     if(!window.isSecureContext){sensorButton.textContent="請使用 HTTPS 開啟";return;}
@@ -135,7 +160,12 @@
       console.warn("Device orientation permission failed:",error);
     }
   }
-  sensorButton.addEventListener("click",()=>sensorEnabled?stopSensor():startSensor());
+  sensorButton.addEventListener("click",async()=>{
+    if(sensorEnabled){stopSensor();return;}
+    await startSensor();
+    // The button is only an opt-in prompt; once tapped, it gets out of the way.
+    sensorButton.hidden=true;
+  });
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&sensorEnabled)stopSensor();});
 
   const ambient=$("ambient"),pop=$("item-popover");
