@@ -108,3 +108,6 @@
 
 /* JS animates the card's fixed viewport box; do not apply the old center-translate transform. */
 .card.is-flipped{transform:none!important}
+
+/* Live device tilt: remove transition lag while sensor values stream in. */
+.scene.sensor-active .card:not(.is-flipped){transition:filter .35s!important}
