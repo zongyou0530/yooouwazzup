@@ -2,7 +2,7 @@ window.SITE_CONTENT = {
   edition: "",
   card: {
     mark: "", index: "", name: "Zongyou", role: "", vertical: "",
-    portrait: "assets/images/profile-portrait.svg",
+    portrait: "assets/images/鹿丸.jpeg",
     stats: [],
     backKicker: "", backTitle: "", backIntro: "", backHint: "",
     links: [
