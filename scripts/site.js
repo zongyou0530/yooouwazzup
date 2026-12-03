@@ -68,6 +68,43 @@
       }
     };
   }
+  function returnCardTo(targetRect){
+    if(cardMotion)cardMotion.cancel();
+    const from=card.getBoundingClientRect();
+    const dx=targetRect.left-from.left;
+    const dy=targetRect.top-from.top;
+    const sx=targetRect.width/from.width;
+    const sy=targetRect.height/from.height;
+    const endTransform=`translate(${dx}px,${dy}px) scale(${sx},${sy})`;
+
+    // Keep the expanded fixed box in place and animate it back to the measured
+    // in-flow rectangle. This avoids changing the layout box before the return
+    // animation, which caused the reverse flip to snap at its final frame.
+    card.style.transition="none";
+    card.style.position="fixed";card.style.margin="0";
+    card.style.left=from.left+"px";card.style.top=from.top+"px";
+    card.style.width=from.width+"px";card.style.height=from.height+"px";
+    card.style.transformOrigin="top left";
+    card.style.transform="none";
+    void card.offsetWidth;
+
+    const animation=card.animate(
+      [{transform:"none"},{transform:endTransform}],
+      {duration:1050,easing:"cubic-bezier(.24,.72,.16,1)",fill:"forwards"}
+    );
+    cardMotion=animation;
+    animation.onfinish=()=>{
+      if(cardMotion!==animation)return;
+      animation.commitStyles();
+      animation.cancel();
+      cardMotion=null;
+      card.style.position="";card.style.margin="";
+      card.style.left="";card.style.top="";
+      card.style.width="";card.style.height="";
+      card.style.transformOrigin="";card.style.transform="";
+      card.style.transition="";
+    };
+  }
   card.addEventListener("click",()=>{
     if(card.dataset.dragged==="true"){card.dataset.dragged="false";return;}
     const wasFlipped=card.classList.contains("is-flipped");
@@ -93,7 +130,7 @@
       card.classList.remove("is-flipped");scene.classList.remove("card-open");card.setAttribute("aria-pressed","false");
       const target=card.getBoundingClientRect();
       Object.entries(fixed).forEach(([key,value])=>card.style[key]=value);
-      moveCardTo(target,false);
+      returnCardTo(target);
     }
   });
 
@@ -138,8 +175,8 @@
   scene.append(sensorButton);
   const versionLabel=document.createElement("div");
   versionLabel.className="site-version";
-  versionLabel.textContent="SITE VERSION  ·  v1.0.0  ·  2026.12.03";
-  versionLabel.setAttribute("aria-label","網站版本 1.0.0，2026 年 12 月 3 日");
+  versionLabel.textContent="SITE VERSION  ·  v1.0.1  ·  2026.12.03";
+  versionLabel.setAttribute("aria-label","網站版本 1.0.1，2026 年 12 月 3 日");
   scene.append(versionLabel);
   function onOrientation(event){
     if(event.beta===null||event.gamma===null||!Number.isFinite(event.beta)||!Number.isFinite(event.gamma))return;
