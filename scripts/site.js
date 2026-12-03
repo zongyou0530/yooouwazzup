@@ -1,17 +1,17 @@
 (() => {
   const data = window.SITE_CONTENT, $ = id => document.getElementById(id);
   const set = (id, value) => { if ($(id)) $(id).textContent = value; };
-  set("edition", data.edition);
+  
   const cfg = data.card;
   ["card-mark","back-mark"].forEach(id => set(id,cfg.mark));
   set("card-index",cfg.index); set("card-name",cfg.name); set("card-role",cfg.role); set("vertical-label",cfg.vertical);
   $("portrait").src=cfg.portrait; $("portrait").alt=cfg.name+" 個人卡片肖像";
   set("stat-one-value",cfg.stats[0].value); set("stat-one-label",cfg.stats[0].label); set("stat-two-value",cfg.stats[1].value); set("stat-two-label",cfg.stats[1].label);
   set("back-kicker",cfg.backKicker); set("back-title",cfg.backTitle); set("back-intro",cfg.backIntro);
-  set("footer-note",data.hints.footer); $("game-link").href=data.hints.gameHub;
+  
   const card=$("card"), scene=$("scene"), backLinks=$("back-links");
   cfg.links.concat([{id:"admin",label:"管理內容",caption:"登入後編輯背景收藏",symbol:"↗"}]).forEach(item=>{const b=document.createElement("button");b.className="back-link";b.type="button";b.innerHTML='<span class="link-symbol"></span><span class="link-copy"><b></b><small></small></span><span class="link-arrow">↗</span>';b.querySelector(".link-symbol").textContent=item.symbol;b.querySelector("b").textContent=item.label;b.querySelector("small").textContent=item.caption;b.addEventListener("click",e=>{e.stopPropagation();if(item.id==="admin"){location.href="admin.html";return;}openDetail(item.id);});backLinks.append(b);});
-  card.addEventListener("click",()=>{if(card.dataset.dragged==="true"){card.dataset.dragged="false";return;}const f=card.classList.toggle("is-flipped");card.setAttribute("aria-pressed",String(f));});
+  card.addEventListener("click",()=>{if(card.dataset.dragged==="true"){card.dataset.dragged="false";return;}const f=card.classList.toggle("is-flipped");scene.classList.toggle("card-open",f);card.setAttribute("aria-pressed",String(f));});
   let drag=false,downX=0,downY=0,rotX=0,rotY=0,moved=false;
   card.addEventListener("pointerdown",e=>{if(card.classList.contains("is-flipped")||e.target.closest(".back-link"))return;drag=true;moved=false;downX=e.clientX;downY=e.clientY;card.setPointerCapture(e.pointerId);});
   card.addEventListener("pointermove",e=>{if(card.classList.contains("is-flipped"))return;if(drag){const dx=e.clientX-downX,dy=e.clientY-downY;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;rotY=clamp(rotY+dx*.18,-15,15);rotX=clamp(rotX-dy*.15,-12,12);downX=e.clientX;downY=e.clientY;card.style.setProperty("--tilt-x",rotX+"deg");card.style.setProperty("--tilt-y",rotY+"deg");light(e);}else if(!matchMedia("(pointer: coarse)").matches){const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;card.style.setProperty("--tilt-x",(-y*9)+"deg");card.style.setProperty("--tilt-y",(x*12)+"deg");light(e);}});
