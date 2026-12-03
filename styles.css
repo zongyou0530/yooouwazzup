@@ -91,3 +91,7 @@
   .masthead{gap:12px}
 }
 @media(prefers-reduced-motion:reduce){.ambient-item{transition:none}}
+
+/* Keep the sensor toggle available on touch-sized screens only. */
+.sensor-toggle{display:none}
+@media(max-width:760px){.sensor-toggle{display:inline-flex;align-items:center;justify-content:center}}
