@@ -60,7 +60,7 @@
   function light(e){const r=card.getBoundingClientRect();card.style.setProperty("--light-x",((e.clientX-r.left)/r.width*100)+"%");card.style.setProperty("--light-y",((e.clientY-r.top)/r.height*100)+"%");}
 
   // Device orientation: explicit opt-in, neutral-position calibration and a low-pass filter.
-  let sensorEnabled=false, sensorBaseline=null, filteredX=0, filteredY=0, sensorSeen=false;
+  let sensorEnabled=false, sensorBaseline=null, filteredX=0, filteredY=0, sensorSeen=false, sensorWatchdog=0;
   const sensorButton=document.createElement("button");
   sensorButton.type="button";sensorButton.className="sensor-toggle";sensorButton.textContent="啟用傾斜感應";
   sensorButton.setAttribute("aria-pressed","false");
@@ -68,10 +68,16 @@
   function onOrientation(event){
     if(event.beta===null||event.gamma===null||!Number.isFinite(event.beta)||!Number.isFinite(event.gamma))return;
     sensorSeen=true;
-    if(!sensorBaseline){sensorBaseline={beta:event.beta,gamma:event.gamma};return;}
+    if(sensorWatchdog){clearTimeout(sensorWatchdog);sensorWatchdog=0;}
+    if(!sensorBaseline){
+      sensorBaseline={beta:event.beta,gamma:event.gamma};
+      sensorButton.textContent="已連線・傾斜手機";
+      return;
+    }
     if(card.classList.contains("is-flipped"))return;
-    const targetX=clamp(-(event.beta-sensorBaseline.beta)*.55,-10,10);
-    const targetY=clamp((event.gamma-sensorBaseline.gamma)*.75,-10,10);
+    // A slightly stronger response makes small phone movements visible without feeling twitchy.
+    const targetX=clamp(-(event.beta-sensorBaseline.beta)*.85,-12,12);
+    const targetY=clamp((event.gamma-sensorBaseline.gamma)*.95,-12,12);
     filteredX+=(targetX-filteredX)*.16;
     filteredY+=(targetY-filteredY)*.16;
     card.style.setProperty("--tilt-x",filteredX.toFixed(2)+"deg");
@@ -79,23 +85,36 @@
   }
   function stopSensor(){
     window.removeEventListener("deviceorientation",onOrientation);
+    if(sensorWatchdog){clearTimeout(sensorWatchdog);sensorWatchdog=0;}
     sensorEnabled=false;sensorBaseline=null;sensorSeen=false;filteredX=0;filteredY=0;
+    scene.classList.remove("sensor-active");
     sensorButton.textContent="啟用傾斜感應";sensorButton.setAttribute("aria-pressed","false");
     sensorButton.classList.remove("is-active");resetTilt();
   }
   async function startSensor(){
-    if(!("DeviceOrientationEvent" in window)){sensorButton.textContent="此裝置不支援";return;}
+    if(!window.isSecureContext){sensorButton.textContent="請使用 HTTPS 開啟";return;}
+    if(!("DeviceOrientationEvent" in window)){sensorButton.textContent="瀏覽器不支援感應";return;}
     try{
       if(typeof DeviceOrientationEvent.requestPermission==="function"){
         const permission=await DeviceOrientationEvent.requestPermission();
-        if(permission!=="granted"){sensorButton.textContent="未取得感應權限";return;}
+        if(permission!=="granted"){sensorButton.textContent="未取得權限・請重新啟用";return;}
       }
       sensorBaseline=null;filteredX=0;filteredY=0;sensorSeen=false;
       window.addEventListener("deviceorientation",onOrientation);
-      sensorEnabled=true;sensorButton.textContent="關閉傾斜感應";sensorButton.setAttribute("aria-pressed","true");
-      sensorButton.classList.add("is-active");
-      // Keep the button available as the on/off control; first sensor reading establishes neutral.
-    }catch(error){sensorButton.textContent="無法啟用感應";console.warn("Device orientation permission failed:",error);}
+      sensorEnabled=true;sensorButton.textContent="等待感應資料…";sensorButton.setAttribute("aria-pressed","true");
+      sensorButton.classList.add("is-active");scene.classList.add("sensor-active");
+      // If the browser silently withholds sensor events, tell the user rather than implying success.
+      sensorWatchdog=setTimeout(()=>{
+        if(sensorEnabled&&!sensorSeen){
+          sensorButton.textContent="沒有感應資料・檢查設定";
+          console.warn("No deviceorientation events received. Check browser motion/orientation permissions.");
+        }
+      },2500);
+      // First reading calibrates the neutral position; subsequent readings rotate the card.
+    }catch(error){
+      sensorButton.textContent=error?.name==="NotAllowedError"?"感應權限被拒絕":"無法啟用感應";
+      console.warn("Device orientation permission failed:",error);
+    }
   }
   sensorButton.addEventListener("click",()=>sensorEnabled?stopSensor():startSensor());
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&sensorEnabled)stopSensor();});
