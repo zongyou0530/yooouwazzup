@@ -37,5 +37,11 @@ window.BACKGROUND_ITEMS = [
     "tag": "#EE",
     "x": 50,
     "y": 18
+  },
+  {
+    "id": "twice-a2e7a54a",
+    "title": "TWICE",
+    "note": "2026.03.21 TWICE This is for world tour in Taipei 6800看台區",
+    "image": "assets/background/twice-a2e7a54a.png"
   }
 ];
