@@ -180,7 +180,7 @@
   scene.append(sensorButton);
   const versionLabel=document.createElement("div");
   versionLabel.className="site-version";
-  versionLabel.textContent="SITE VERSION  ·  v1.0.5  ·  2026.12.04";
+  versionLabel.textContent="SITE VERSION  ·  v1.0.6  ·  2026.12.04";
   versionLabel.setAttribute("aria-label","網站版本 1.0.5，2026 年 12 月 4 日");
   scene.append(versionLabel);
   function onOrientation(event){
@@ -341,8 +341,16 @@
   function showItem(item,el){
     set("popover-title",item.title);set("popover-body",item.note);
     const r=el.getBoundingClientRect();
-    pop.style.left=clamp(r.left+r.width/2-112,16,innerWidth-250)+"px";
-    pop.style.top=clamp(r.top-120,16,innerHeight-150)+"px";pop.classList.add("visible");
+    const left=clamp(r.left+r.width/2-112,16,innerWidth-250);
+    pop.style.left=left+"px";
+    pop.style.top=clamp(r.top-120,16,innerHeight-150)+"px";
+    const originX=clamp((r.left+r.width/2-left)/224*100,12,88);
+    pop.style.setProperty("--popover-origin-x",originX+"%");
+    pop.style.setProperty("--popover-origin-y","100%");
+    // Restart the entrance transition when another background item is selected.
+    pop.classList.remove("visible");
+    void pop.offsetWidth;
+    pop.classList.add("visible");
   }
   function hideItem(){pop.classList.remove("visible");}
   document.addEventListener("pointermove",e=>{
