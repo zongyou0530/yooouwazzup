@@ -409,3 +409,33 @@
   .sensor-toggle{z-index:30!important}
   .site-version{z-index:29!important}
 }
+
+
+/* Portrait bezel: machined silver with a cool metallic highlight and dark inner seat. */
+.portrait-frame{
+  border:6px solid transparent!important;
+  background:
+    linear-gradient(145deg,rgba(24,29,33,.94),rgba(8,12,16,.98)) padding-box,
+    linear-gradient(132deg,
+      #f8fbff 0%,
+      #aeb8c1 12%,
+      #626d77 25%,
+      #edf2f5 39%,
+      #89949d 52%,
+      #f9fcff 66%,
+      #7a858f 82%,
+      #dce3e8 100%) border-box!important;
+  box-shadow:
+    0 0 0 1px rgba(7,10,13,.9),
+    0 0 0 2px rgba(221,231,238,.38),
+    0 7px 22px rgba(0,0,0,.42),
+    inset 0 1px 2px rgba(255,255,255,.55),
+    inset 0 -2px 5px rgba(0,0,0,.5)!important;
+}
+.portrait-frame img{border-radius:50%;}
+
+/* Keep background collectibles in a perimeter around the card, never underneath it. */
+.ambient-item{z-index:2!important}
+.ambient-item:hover,.ambient-item:focus-visible{z-index:7!important}
+.card{z-index:4!important}
+.sensor-toggle,.site-version{z-index:30!important}
