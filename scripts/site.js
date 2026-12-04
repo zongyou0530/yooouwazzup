@@ -173,7 +173,7 @@
   scene.append(sensorButton);
   const versionLabel=document.createElement("div");
   versionLabel.className="site-version";
-  versionLabel.textContent="SITE VERSION  ·  v1.1.0  ·  2026.12.04";
+  versionLabel.textContent="SITE VERSION  ·  v1.1.1  ·  2026.12.04";
   versionLabel.setAttribute("aria-label","網站版本 1.1.0，2026 年 12 月 4 日");
   scene.append(versionLabel);
   function onOrientation(event){
@@ -245,11 +245,13 @@
   const placed=[];
   function candidates(){
     const mobile=matchMedia("(max-width:760px)").matches;
-    const xs=mobile?[8,22,78,92]:[8,22,78,92];
-    const ys=mobile?[14,30,70,86]:[16,32,68,84];
+    // On phones, keep floating items in narrow side lanes. The center is reserved
+    // for the card; the lower middle is reserved for the sensor control/version.
+    const xs=mobile?[13,87]:[8,22,78,92];
+    const ys=mobile?[23,40,57,74]:[16,32,68,84];
     const points=[];
     ys.forEach(y=>xs.forEach(x=>points.push({x,y})));
-    points.push({x:50,y:7},{x:50,y:93});
+    if(!mobile)points.push({x:50,y:7},{x:50,y:93});
     return points;
   }
   function choosePositions(count){
@@ -276,7 +278,7 @@
   const positions=choosePositions(items.length);
   items.forEach((item,i)=>{
     const place=positions[i]||{x:10+(i%4)*26,y:15+Math.floor(i/4)*20};
-    const el=document.createElement("button");el.className="ambient-item";el.type="button";
+    const el=document.createElement("button");el.className="ambient-item";el.type="button";el.dataset.itemId=item.id||"";
     el.setAttribute("aria-label",item.title+"："+item.note);
     el.style.setProperty("--x",place.x+"%");el.style.setProperty("--y",place.y+"%");
     el.style.setProperty("--size",Math.max(58,Math.min(100,100-Math.floor(items.length/10)*5))+"px");
