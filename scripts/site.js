@@ -173,7 +173,7 @@
   scene.append(sensorButton);
   const versionLabel=document.createElement("div");
   versionLabel.className="site-version";
-  versionLabel.textContent="SITE VERSION  ·  v1.0.7  ·  2026.12.04";
+  versionLabel.textContent="SITE VERSION  ·  v1.0.8  ·  2026.12.04";
   versionLabel.setAttribute("aria-label","網站版本 1.0.7，2026 年 12 月 4 日");
   scene.append(versionLabel);
   function onOrientation(event){
