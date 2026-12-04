@@ -183,6 +183,73 @@
 .card-role{top:78%}
 
 
+/* Subtle parallax for floating background elements while the phone is tilted. */
+.ambient{will-change:transform;transform:translate3d(var(--ambient-shift-x,0px),var(--ambient-shift-y,0px),0);transition:transform .12s linear}
+.scene.sensor-active .ambient{transition:none}
+
+/* Gyroscope parallax is applied to each floating item, not the ambient wrapper. */
+.ambient{transform:none!important}
+.ambient-item{
+  transform:translate3d(
+    calc(-50% + var(--ambient-shift-x,0px)),
+    calc(-50% + var(--ambient-shift-y,0px)),
+    0
+  ) rotate(var(--rot))!important;
+  transition:transform .08s linear,filter .25s,scale .25s;
+}
+.scene.sensor-active .ambient-item{transition:none}
+
+
+/* Version stamp sits directly beneath the mobile tilt control and remains visible while sensing. */
+.site-version{
+  position:fixed;top:48px;right:18px;z-index:29;
+  color:#77786f;font:7px/1.4 var(--mono);letter-spacing:.12em;
+  text-align:right;pointer-events:none;white-space:nowrap;
+}
+@media(min-width:761px){.site-version{display:none}}
+
+/* Moving specular reflection: broad soft highlight plus a narrow, low-contrast glint.
+   Its position and direction are driven by pointer position or device tilt. */
+.card-sheen{
+  background:
+    radial-gradient(ellipse 42% 34% at var(--light-x,50%) var(--light-y,20%),
+      rgba(255,255,238,.34) 0%,rgba(224,232,214,.13) 38%,transparent 76%),
+    linear-gradient(var(--shine-angle,115deg),
+      transparent 0%,rgba(255,255,255,.015) 34%,
+      rgba(255,255,245,.17) 47%,rgba(220,230,218,.055) 52%,transparent 66%),
+    radial-gradient(ellipse at 50% 50%,transparent 48%,rgba(255,255,255,.045) 100%);
+  mix-blend-mode:screen;opacity:.72;
+  transition:opacity .18s ease;
+}
+.card:hover .card-sheen{opacity:.92}
+.scene.sensor-active .card-sheen{transition:none}
+
+
+/* Move the mobile sensor control and version stamp to the lower center,
+   clear of the masthead and other top-right controls. */
+@media(max-width:760px){
+  .sensor-toggle{
+    top:auto!important;
+    right:auto!important;
+    left:50%;
+    bottom:48px;
+    transform:translateX(-50%);
+  }
+  .site-version{
+    top:auto;
+    right:auto;
+    left:50%;
+    bottom:27px;
+    transform:translateX(-50%);
+    text-align:center;
+  }
+}
+
+
+/* Keep the small line beneath the name clear of the name itself. */
+.card-role{top:78%}
+
+
 /* Layered editorial typography in the background: three depth planes with independent float and parallax. */
 .type-field{
   position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;
@@ -210,3 +277,16 @@
   .type-word--near{font-size:6px;letter-spacing:.12em}
 }
 @media(prefers-reduced-motion:reduce){.type-word-text{animation:none}.type-word{transition:none}}
+
+/* Compact text tags use the same floating layer and gyroscope parallax as transparent images. */
+.ambient-item:has(.ambient-tag){
+  width:auto;min-width:0;height:auto;min-height:0;
+  padding:6px 9px;border:1px solid #e8dcc15c;border-radius:8px;
+  background:linear-gradient(145deg,#242a25d9,#131714e8);
+  box-shadow:0 8px 22px #0005,inset 0 1px #ffffff20;
+  backdrop-filter:blur(9px);
+}
+.ambient-item .ambient-tag{
+  display:block;font:600 10px/1 var(--mono);letter-spacing:.08em;
+  color:#e4d8b5;text-shadow:0 2px 8px #0008;
+}
