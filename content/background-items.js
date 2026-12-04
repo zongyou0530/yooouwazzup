@@ -29,5 +29,11 @@ window.BACKGROUND_ITEMS = [
     "title": "Twice",
     "note": "This is for ONCE....\nTHIS IS FOR TWICE!",
     "image": "assets/background/twice-ca9258be.png"
+  },
+  {
+    "id": "item-8a6ea11d",
+    "title": "藏馬然特色百背",
+    "note": "葛聰智的課抓到的...\n不知道是幾萬分之一的機率",
+    "image": "assets/background/item-8a6ea11d.jpg"
   }
 ];
