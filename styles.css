@@ -471,20 +471,14 @@
 .site-version{font-size:8px!important;letter-spacing:.12em!important;text-transform:none!important}
 
 
-/* Portrait aperture is a true circle; metallic bezel remains unchanged. */
+/* Portrait aperture: keep the existing reference-sized frame; only enforce a true circle. */
 .portrait-frame{
-  width:50%!important;
-  height:auto!important;
   aspect-ratio:1 / 1!important;
   border-radius:50%!important;
   overflow:hidden!important;
   clip-path:circle(50% at 50% 50%)!important;
 }
 .portrait-frame img{
-  display:block!important;
-  width:100%!important;
-  height:100%!important;
-  aspect-ratio:1 / 1!important;
-  object-fit:cover!important;
   border-radius:50%!important;
+  object-fit:cover!important;
 }
