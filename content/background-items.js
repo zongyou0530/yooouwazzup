@@ -23,5 +23,11 @@ window.BACKGROUND_ITEMS = [
     "title": "MMBCU",
     "note": "曼巴 2026電推",
     "image": "assets/background/mmbcu-eba0c299.png"
+  },
+  {
+    "id": "twice-ca9258be",
+    "title": "Twice",
+    "note": "This is for ONCE....\nTHIS IS FOR TWICE!",
+    "image": "assets/background/twice-ca9258be.png"
   }
 ];
