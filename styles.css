@@ -439,3 +439,29 @@
 .ambient-item:hover,.ambient-item:focus-visible{z-index:7!important}
 .card{z-index:4!important}
 .sensor-toggle,.site-version{z-index:30!important}
+
+
+/* Smaller card creates a more generous, natural field for floating collectibles. */
+.card{width:clamp(260px,27vw,360px)!important}
+@media(max-width:760px){
+  .card{width:min(70vw,310px)!important;max-height:46svh}
+}
+
+/* Clear typographic rhythm: name gets its own line, role sits comfortably below. */
+.card-name{
+  top:68%!important;
+  line-height:1.12!important;
+  letter-spacing:-.045em;
+}
+.card-role{
+  top:81.5%!important;
+  left:11.5%!important;
+  line-height:1.5!important;
+  font-size:8px!important;
+  letter-spacing:.14em!important;
+  margin-top:2px;
+}
+@media(max-width:760px){
+  .card-name{top:68%!important;line-height:1.12!important}
+  .card-role{top:82%!important;font-size:7px!important;line-height:1.5!important}
+}
