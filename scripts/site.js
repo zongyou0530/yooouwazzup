@@ -173,8 +173,8 @@
   scene.append(sensorButton);
   const versionLabel=document.createElement("div");
   versionLabel.className="site-version";
-  versionLabel.textContent="SITE VERSION  ·  v1.1.2  ·  2026.12.04";
-  versionLabel.setAttribute("aria-label","網站版本 1.1.2，2026 年 12 月 4 日");
+  versionLabel.textContent="SITE VERSION  ·  v1.1.3  ·  2026.12.04";
+  versionLabel.setAttribute("aria-label","網站版本 1.1.3，2026 年 12 月 4 日");
   scene.append(versionLabel);
   function onOrientation(event){
     if(event.beta===null||event.gamma===null||!Number.isFinite(event.beta)||!Number.isFinite(event.gamma))return;
@@ -248,59 +248,64 @@
     const cardRect=card.getBoundingClientRect();
     const width=sceneRect.width,height=sceneRect.height;
     const mobile=matchMedia("(max-width:760px)").matches;
+    const cardBox={
+      left:cardRect.left-sceneRect.left,
+      right:cardRect.right-sceneRect.left,
+      top:cardRect.top-sceneRect.top,
+      bottom:cardRect.bottom-sceneRect.top
+    };
+    const safeTop=mobile?108:92;
+    const safeBottom=mobile?126:72;
+    const margin=mobile?40:54;
     const points=[];
-    const toPct=(x,y)=>({x:clamp(x/width*100,7,93),y:clamp(y/height*100,9,91)});
-    const topY=cardRect.top-sceneRect.top-46;
-    const bottomY=cardRect.bottom-sceneRect.top+46;
-    const cardLeft=cardRect.left-sceneRect.left;
-    const cardRight=cardRect.right-sceneRect.left;
-    const cardTop=cardRect.top-sceneRect.top;
-    const cardBottom=cardRect.bottom-sceneRect.top;
+    const rand=(min,max)=>min+Math.random()*(max-min);
 
-    // Above and below the card: staggered positions create a loose orbit.
-    [18,38,62,82].forEach(x=>{
-      if(topY>48)points.push(toPct(width*x/100,topY));
-      if(bottomY<height-48)points.push(toPct(width*x/100,bottomY));
-    });
-
-    // Side positions are added only when there is real clearance for an item.
-    const sideGap=mobile?54:64;
-    const leftX=cardLeft-sideGap,rightX=cardRight+sideGap;
-    [0.22,0.40,0.60,0.78].forEach(t=>{
-      const y=cardTop+(cardBottom-cardTop)*t;
-      if(leftX>52)points.push(toPct(leftX,y));
-      if(rightX<width-52)points.push(toPct(rightX,y));
-    });
-
-    // A few outer-corner positions keep the composition from looking too grid-like.
-    [[9,18],[91,18],[9,82],[91,82]].forEach(([x,y])=>{
-      const px=width*x/100,py=height*y/100;
-      const dx=Math.max(cardLeft-px,0,px-cardRight);
-      const dy=Math.max(cardTop-py,0,py-cardBottom);
-      if(Math.hypot(dx,dy)>74)points.push(toPct(px,py));
-    });
-
-    // Remove near-duplicates while preserving the organic candidate order.
-    return points.filter((p,i,all)=>all.findIndex(q=>Math.hypot((p.x-q.x)*width/100,(p.y-q.y)*height/100)<34)===i);
+    // Randomly sample the open canvas around the card rather than using fixed rows.
+    // Each point must sit outside the card's expanded hit area and the phone controls.
+    for(let attempt=0;attempt<520;attempt++){
+      const x=rand(38,width-38);
+      const y=rand(safeTop,Math.max(safeTop+1,height-safeBottom));
+      const outsideX=x<cardBox.left?cardBox.left-x:x>cardBox.right?x-cardBox.right:0;
+      const outsideY=y<cardBox.top?cardBox.top-y:y>cardBox.bottom?y-cardBox.bottom:0;
+      const distance=Math.hypot(outsideX,outsideY);
+      if(distance<margin)continue;
+      if(x<42||x>width-42)continue;
+      points.push({x:x/width*100,y:y/height*100,px:x,py:y});
+    }
+    return points;
   }
   function choosePositions(count){
     const pool=candidates(),chosen=[];
-    // Farthest-point sampling spreads each new item away from already occupied regions.
-    for(let i=0;i<count&&pool.length;i++){
-      let bestIndex=0,bestScore=-Infinity;
-      pool.forEach((point,index)=>{
-        let minDistance=chosen.length?Infinity:0;
+    const sectors=Array(8).fill(0);
+    const sceneRect=scene.getBoundingClientRect();
+    const width=sceneRect.width,height=sceneRect.height;
+    const minGap=matchMedia("(max-width:760px)").matches?88:112;
+
+    // Greedy randomized placement: retain breathing room, but avoid a visibly even orbit.
+    while(chosen.length<count&&pool.length){
+      let bestIndex=-1,bestScore=-Infinity;
+      const sampleCount=Math.min(pool.length,Math.max(24,count*18));
+      for(let n=0;n<sampleCount;n++){
+        const index=Math.floor(Math.random()*pool.length);
+        const point=pool[index];
+        let nearest=Infinity;
         chosen.forEach(other=>{
-          const dx=(point.x-other.x)*.72,dy=point.y-other.y;
-          minDistance=Math.min(minDistance,Math.hypot(dx,dy));
+          nearest=Math.min(nearest,Math.hypot(point.px-other.px,point.py-other.py));
         });
-        const item=items[i]||{};
-        const hintDistance=Number.isFinite(item.x)&&Number.isFinite(item.y)
-          ?Math.hypot((point.x-item.x)*.72,point.y-item.y):0;
-        const score=(chosen.length?minDistance:0)-hintDistance*.035+((index*17+i*11)%7)*.015;
+        const angle=Math.atan2(point.py-height/2,point.px-width/2);
+        const sector=(Math.round((angle+Math.PI)/(Math.PI*2)*8)+8)%8;
+        const spacing=chosen.length?Math.min(nearest,minGap*1.7):minGap*1.7;
+        const organicNoise=Math.random()*34;
+        const crowdPenalty=sectors[sector]*13;
+        const score=spacing+organicNoise-crowdPenalty;
         if(score>bestScore){bestScore=score;bestIndex=index;}
-      });
-      chosen.push(pool.splice(bestIndex,1)[0]);
+      }
+      if(bestIndex<0)break;
+      const point=pool.splice(bestIndex,1)[0];
+      chosen.push({x:point.x,y:point.y,px:point.px,py:point.py});
+      const angle=Math.atan2(point.py-height/2,point.px-width/2);
+      const sector=(Math.round((angle+Math.PI)/(Math.PI*2)*8)+8)%8;
+      sectors[sector]++;
     }
     return chosen;
   }
