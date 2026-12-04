@@ -442,9 +442,9 @@
 
 
 /* Smaller card creates a more generous, natural field for floating collectibles. */
-.card{width:clamp(260px,27vw,360px)!important}
+.card{width:clamp(260px,27vw,360px)}
 @media(max-width:760px){
-  .card{width:min(70vw,310px)!important;max-height:46svh}
+  .card{width:min(70vw,310px);max-height:46svh}
 }
 
 /* Clear typographic rhythm: name gets its own line, role sits comfortably below. */
