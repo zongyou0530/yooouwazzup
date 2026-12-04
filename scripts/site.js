@@ -153,7 +153,14 @@
   card.addEventListener("pointerup",()=>{drag=false;if(moved)card.dataset.dragged="true";});
   card.addEventListener("pointercancel",()=>drag=false);
   card.addEventListener("pointerleave",()=>{if(!drag&&!sensorEnabled)resetTilt();});
-  function resetTilt(){rotX=0;rotY=0;card.style.setProperty("--tilt-x","0deg");card.style.setProperty("--tilt-y","0deg");scene.style.setProperty("--ambient-shift-x","0px");scene.style.setProperty("--ambient-shift-y","0px");}
+  let typeNodes=[];
+  function updateTypeParallax(x,y){
+    typeNodes.forEach(({el,depth})=>{
+      el.style.setProperty("--type-shift-x",(x*depth).toFixed(2)+"px");
+      el.style.setProperty("--type-shift-y",(y*depth).toFixed(2)+"px");
+    });
+  }
+  function resetTilt(){rotX=0;rotY=0;card.style.setProperty("--tilt-x","0deg");card.style.setProperty("--tilt-y","0deg");scene.style.setProperty("--ambient-shift-x","0px");scene.style.setProperty("--ambient-shift-y","0px");updateTypeParallax(0,0);}
   function setSpecular(x,y,angle){
     card.style.setProperty("--light-x",clamp(x,0,100).toFixed(1)+"%");
     card.style.setProperty("--light-y",clamp(y,0,100).toFixed(1)+"%");
@@ -173,8 +180,8 @@
   scene.append(sensorButton);
   const versionLabel=document.createElement("div");
   versionLabel.className="site-version";
-  versionLabel.textContent="SITE VERSION  ·  v1.0.4  ·  2026.12.04";
-  versionLabel.setAttribute("aria-label","網站版本 1.0.4，2026 年 12 月 4 日");
+  versionLabel.textContent="SITE VERSION  ·  v1.0.5  ·  2026.12.04";
+  versionLabel.setAttribute("aria-label","網站版本 1.0.5，2026 年 12 月 4 日");
   scene.append(versionLabel);
   function onOrientation(event){
     if(event.beta===null||event.gamma===null||!Number.isFinite(event.beta)||!Number.isFinite(event.gamma))return;
@@ -197,6 +204,7 @@
     // Move the decorative background subtly in the opposite direction for depth.
     scene.style.setProperty("--ambient-shift-x",(-filteredY*.65).toFixed(2)+"px");
     scene.style.setProperty("--ambient-shift-y",(filteredX*.55).toFixed(2)+"px");
+    updateTypeParallax(-filteredY*.65,filteredX*.55);
     setSpecular(50+filteredY*1.7,50-filteredX*1.7,135+filteredY*.9-filteredX*.5);
   }
   function stopSensor(){
@@ -240,7 +248,33 @@
   });
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&sensorEnabled)stopSensor();});
 
-  const ambient=$("ambient"),pop=$("item-popover");
+  const ambient=$("ambient"),pop=$("item-popover"),typeField=$("type-field");
+  const typeWords=[
+    {text:"A WORLD OF MY OWN",layer:"far",x:7,y:16,depth:.22,rotate:-7,duration:18,delay:-5},
+    {text:"COLLECTED MOMENTS",layer:"far",x:67,y:79,depth:.2,rotate:5,duration:21,delay:-11},
+    {text:"MEMORY / INDEX",layer:"far",x:74,y:24,depth:.28,rotate:4,duration:19,delay:-8},
+    {text:"STAY CURIOUS",layer:"mid",x:8,y:37,depth:.48,rotate:-3,duration:13,delay:-3},
+    {text:"SAVE POINT  026",layer:"mid",x:72,y:43,depth:.52,rotate:3,duration:15,delay:-9},
+    {text:"LITTLE THINGS",layer:"mid",x:12,y:86,depth:.46,rotate:2,duration:14,delay:-6},
+    {text:"VOL. 01  /  ARCHIVE",layer:"mid",x:69,y:11,depth:.5,rotate:-2,duration:16,delay:-12},
+    {text:"NO. 001",layer:"near",x:24,y:23,depth:.82,rotate:-4,duration:11,delay:-4},
+    {text:"EST. 2026",layer:"near",x:81,y:62,depth:.86,rotate:4,duration:12,delay:-7},
+    {text:"SIDE QUEST",layer:"near",x:6,y:69,depth:.78,rotate:-2,duration:10,delay:-2},
+    {text:"PERSONAL ARCHIVE",layer:"near",x:76,y:91,depth:.9,rotate:2,duration:13,delay:-10}
+  ];
+  typeWords.forEach(word=>{
+    const el=document.createElement("span");
+    el.className="type-word type-word--"+word.layer;
+    el.style.setProperty("--word-x",word.x+"%");
+    el.style.setProperty("--word-y",word.y+"%");
+    el.style.setProperty("--word-rotate",word.rotate+"deg");
+    el.style.setProperty("--word-duration",word.duration+"s");
+    el.style.setProperty("--word-delay",word.delay+"s");
+    const inner=document.createElement("span");
+    inner.className="type-word-text";inner.textContent=word.text;
+    el.append(inner);typeField.append(el);
+    typeNodes.push({el,depth:word.depth});
+  });
   const items=(window.BACKGROUND_ITEMS||[]).filter(item=>item.image||item.symbol);
   const placed=[];
   function candidates(){
