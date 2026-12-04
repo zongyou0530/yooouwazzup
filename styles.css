@@ -340,3 +340,72 @@
 .card.is-flipped .card-face{clip-path:none!important;border-radius:20px!important}
 .card.is-flipped .card-face:before{clip-path:none!important;border-radius:18px!important}
 .card.is-flipped .card-front:after,.card.is-flipped .card-back:after{display:none}
+
+
+/* Refined card finish: quiet mineral side rail, cleaner silhouette, visible frosted glass. */
+.card-face{
+  background:rgba(103,111,101,.34)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(125%) brightness(1.08)!important;
+  backdrop-filter:blur(30px) saturate(125%) brightness(1.08)!important;
+  border:1px solid rgba(238,236,222,.2)!important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.18),
+    inset 0 -24px 48px rgba(9,13,10,.16),
+    inset 12px 0 32px rgba(255,255,255,.035)!important;
+}
+.card-front{
+  background:linear-gradient(145deg,rgba(116,126,112,.42),rgba(42,51,45,.36) 48%,rgba(31,40,34,.46))!important;
+}
+.card-face:before{display:none!important}
+.card-edge{display:none!important}
+.card-front:after{
+  width:15.5%!important;
+  background:linear-gradient(180deg,
+    rgba(174,177,157,.88) 0%,
+    rgba(124,135,117,.9) 48%,
+    rgba(157,163,143,.88) 100%)!important;
+  border-left:1px solid rgba(244,242,224,.2)!important;
+  box-shadow:inset 5px 0 18px rgba(255,255,255,.08),inset -5px 0 16px rgba(22,30,23,.1)!important;
+}
+.card-back{
+  background:rgba(46,56,48,.48)!important;
+  -webkit-backdrop-filter:blur(30px) saturate(125%) brightness(1.05)!important;
+  backdrop-filter:blur(30px) saturate(125%) brightness(1.05)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.17),inset 0 -24px 48px rgba(0,0,0,.18)!important;
+}
+.card-back:after{
+  width:15.5%!important;
+  background:linear-gradient(180deg,rgba(174,177,157,.26),rgba(124,135,117,.3) 48%,rgba(157,163,143,.25))!important;
+  border-left:1px solid rgba(244,242,224,.14)!important;
+}
+.card-sheen{
+  z-index:2!important;
+  background:
+    radial-gradient(ellipse 58% 48% at var(--light-x,50%) var(--light-y,20%),
+      rgba(255,255,255,.3),rgba(228,232,220,.11) 42%,transparent 78%),
+    linear-gradient(var(--shine-angle,125deg),transparent 30%,rgba(255,255,255,.025) 39%,
+      rgba(255,255,255,.15) 46%,rgba(222,231,216,.045) 52%,transparent 65%),
+    repeating-linear-gradient(118deg,rgba(255,255,255,.012) 0 1px,transparent 1px 5px)!important;
+  mix-blend-mode:screen;opacity:.82;
+}
+.card-top{color:rgba(245,244,232,.88)!important}
+.card-index{color:rgba(245,244,232,.68)}
+.card-name{color:#f5f4eb!important}
+.card-role{color:rgba(242,242,230,.72)!important}
+.card-stats{color:#f5f4eb!important}
+.vertical-label{
+  right:3.4%!important;
+  color:rgba(31,42,33,.82)!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.12);
+}
+.card.is-flipped .card-face{border-radius:20px!important}
+.card.is-flipped .card-face:before{display:none!important}
+
+/* Mobile floating collectibles use side lanes, keeping the central card and controls clear. */
+@media(max-width:760px){
+  .ambient{z-index:1!important}
+  .ambient-item{z-index:1!important}
+  .card{z-index:4}
+  .sensor-toggle{z-index:30!important}
+  .site-version{z-index:29!important}
+}
