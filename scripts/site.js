@@ -313,7 +313,7 @@
     el.style.setProperty("--delay",(i*-.8)+"s");
     if(item.image){
       const img=document.createElement("img");img.src=item.image;img.alt="";img.draggable=false;
-      img.onerror=()=>el.remove();el.append(img);
+      img.loading="eager";img.decoding="async";img.onerror=()=>{el.classList.add("image-load-failed");el.setAttribute("aria-label",item.title+"（圖片載入失敗）");};el.append(img);
     }else if(item.tag){
       const span=document.createElement("span");span.className="ambient-tag";span.textContent=item.tag;el.append(span);
     }else{
