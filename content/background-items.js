@@ -35,8 +35,8 @@ window.BACKGROUND_ITEMS = [
     "title": "藏馬然特色百背",
     "note": "葛聰智的課抓到的...\n不知道是幾萬分之一的機率",
     "image": "assets/background/item-8a6ea11d.jpg"
-  }
-  ,{
+  },
+  {
     "id": "test-tag-ee",
     "title": "#EE",
     "note": "這是一個測試文字標籤。可在 content/background-items.js 修改 tag、title 和 note。",
