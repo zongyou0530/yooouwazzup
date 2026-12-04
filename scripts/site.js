@@ -173,8 +173,8 @@
   scene.append(sensorButton);
   const versionLabel=document.createElement("div");
   versionLabel.className="site-version";
-  versionLabel.textContent="SITE VERSION  ·  v1.1.1  ·  2026.12.04";
-  versionLabel.setAttribute("aria-label","網站版本 1.1.0，2026 年 12 月 4 日");
+  versionLabel.textContent="SITE VERSION  ·  v1.1.2  ·  2026.12.04";
+  versionLabel.setAttribute("aria-label","網站版本 1.1.2，2026 年 12 月 4 日");
   scene.append(versionLabel);
   function onOrientation(event){
     if(event.beta===null||event.gamma===null||!Number.isFinite(event.beta)||!Number.isFinite(event.gamma))return;
@@ -244,15 +244,44 @@
   const items=(window.BACKGROUND_ITEMS||[]).filter(item=>item.image||item.symbol||item.tag);
   const placed=[];
   function candidates(){
+    const sceneRect=scene.getBoundingClientRect();
+    const cardRect=card.getBoundingClientRect();
+    const width=sceneRect.width,height=sceneRect.height;
     const mobile=matchMedia("(max-width:760px)").matches;
-    // On phones, keep floating items in narrow side lanes. The center is reserved
-    // for the card; the lower middle is reserved for the sensor control/version.
-    const xs=mobile?[13,87]:[8,22,78,92];
-    const ys=mobile?[23,40,57,74]:[16,32,68,84];
     const points=[];
-    ys.forEach(y=>xs.forEach(x=>points.push({x,y})));
-    if(!mobile)points.push({x:50,y:7},{x:50,y:93});
-    return points;
+    const toPct=(x,y)=>({x:clamp(x/width*100,7,93),y:clamp(y/height*100,9,91)});
+    const topY=cardRect.top-sceneRect.top-46;
+    const bottomY=cardRect.bottom-sceneRect.top+46;
+    const cardLeft=cardRect.left-sceneRect.left;
+    const cardRight=cardRect.right-sceneRect.left;
+    const cardTop=cardRect.top-sceneRect.top;
+    const cardBottom=cardRect.bottom-sceneRect.top;
+
+    // Above and below the card: staggered positions create a loose orbit.
+    [18,38,62,82].forEach(x=>{
+      if(topY>48)points.push(toPct(width*x/100,topY));
+      if(bottomY<height-48)points.push(toPct(width*x/100,bottomY));
+    });
+
+    // Side positions are added only when there is real clearance for an item.
+    const sideGap=mobile?54:64;
+    const leftX=cardLeft-sideGap,rightX=cardRight+sideGap;
+    [0.22,0.40,0.60,0.78].forEach(t=>{
+      const y=cardTop+(cardBottom-cardTop)*t;
+      if(leftX>52)points.push(toPct(leftX,y));
+      if(rightX<width-52)points.push(toPct(rightX,y));
+    });
+
+    // A few outer-corner positions keep the composition from looking too grid-like.
+    [[9,18],[91,18],[9,82],[91,82]].forEach(([x,y])=>{
+      const px=width*x/100,py=height*y/100;
+      const dx=Math.max(cardLeft-px,0,px-cardRight);
+      const dy=Math.max(cardTop-py,0,py-cardBottom);
+      if(Math.hypot(dx,dy)>74)points.push(toPct(px,py));
+    });
+
+    // Remove near-duplicates while preserving the organic candidate order.
+    return points.filter((p,i,all)=>all.findIndex(q=>Math.hypot((p.x-q.x)*width/100,(p.y-q.y)*height/100)<34)===i);
   }
   function choosePositions(count){
     const pool=candidates(),chosen=[];
