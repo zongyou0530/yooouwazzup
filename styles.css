@@ -279,14 +279,14 @@
 @media(prefers-reduced-motion:reduce){.type-word-text{animation:none}.type-word{transition:none}}
 
 /* Compact text tags use the same floating layer and gyroscope parallax as transparent images. */
-.ambient-item:has(.ambient-tag){
+.ambient-item:not(:has(img)):has(.ambient-tag){
   width:auto;min-width:0;height:auto;min-height:0;
   padding:6px 9px;border:1px solid #e8dcc15c;border-radius:8px;
   background:linear-gradient(145deg,#242a25d9,#131714e8);
   box-shadow:0 8px 22px #0005,inset 0 1px #ffffff20;
   backdrop-filter:blur(9px);
 }
-.ambient-item .ambient-tag{
+.ambient-item:not(:has(img)):has(.ambient-tag)>span.ambient-tag{
   display:block;font:600 10px/1 var(--mono);letter-spacing:.08em;
   color:#e4d8b5;text-shadow:0 2px 8px #0008;
 }
