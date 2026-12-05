@@ -14,5 +14,11 @@
     "title": "Watchlist",
     "subtitle": "A personal record of stories watched and still waiting.",
     "items": []
+  },
+  "homepage": {
+    "title": "this is zongyou , welcome",
+    "image": "https://raw.githubusercontent.com/DavidHDev/react-bits/main/public/assets/demo/night-sky.webp",
+    "cardName": "蔡宗佑",
+    "cardRole": "major in electrical engineering"
   }
 }
