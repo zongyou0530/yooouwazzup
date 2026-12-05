@@ -308,7 +308,7 @@
   scene.append(sensorButton);
   const versionLabel=document.createElement("div");
   versionLabel.className="site-version";
-  versionLabel.textContent="v1.3.1  ·  2026.12.05";
+  versionLabel.textContent="v1.3.2  ·  2026.12.05";
   versionLabel.setAttribute("aria-label","版本 1.3.0，日期 2026 年 12 月 5 日");
   scene.append(versionLabel);
   function onOrientation(event){
@@ -317,7 +317,7 @@
     if(sensorWatchdog){clearTimeout(sensorWatchdog);sensorWatchdog=0;}
     if(!sensorBaseline){
       sensorBaseline={beta:event.beta,gamma:event.gamma};
-      sensorButton.textContent="已連線・傾斜手機";
+      sensorButton.textContent="關閉傾斜感應";
       sensorButton.classList.add("is-connected");
       return;
     }
@@ -343,12 +343,12 @@
     sensorButton.classList.remove("is-active","is-connected");sensorButton.hidden=false;resetTilt();
   }
   async function startSensor(){
-    if(!window.isSecureContext){sensorButton.textContent="請使用 HTTPS 開啟";return;}
-    if(!("DeviceOrientationEvent" in window)){sensorButton.textContent="瀏覽器不支援感應";return;}
+    if(!window.isSecureContext){sensorButton.textContent="請使用 HTTPS 開啟";return false;}
+    if(!("DeviceOrientationEvent" in window)){sensorButton.textContent="瀏覽器不支援感應";return false;}
     try{
       if(typeof DeviceOrientationEvent.requestPermission==="function"){
         const permission=await DeviceOrientationEvent.requestPermission();
-        if(permission!=="granted"){sensorButton.textContent="未取得權限・請重新啟用";return;}
+        if(permission!=="granted"){sensorButton.textContent="未取得權限・點擊重試";return false;}
       }
       sensorBaseline=null;filteredX=0;filteredY=0;sensorSeen=false;
       window.addEventListener("deviceorientation",onOrientation);
@@ -357,21 +357,22 @@
       // If the browser silently withholds sensor events, tell the user rather than implying success.
       sensorWatchdog=setTimeout(()=>{
         if(sensorEnabled&&!sensorSeen){
-          sensorButton.textContent="沒有感應資料・檢查設定";
+          sensorButton.textContent="沒有感應資料・點擊重試";
           console.warn("No deviceorientation events received. Check browser motion/orientation permissions.");
         }
       },2500);
       // First reading calibrates the neutral position; subsequent readings rotate the card.
+      return true;
     }catch(error){
       sensorButton.textContent=error?.name==="NotAllowedError"?"感應權限被拒絕":"無法啟用感應";
       console.warn("Device orientation permission failed:",error);
+      return false;
     }
   }
   sensorButton.addEventListener("click",async()=>{
     if(sensorEnabled){stopSensor();return;}
+    sensorButton.hidden=false;
     await startSensor();
-    // The button is only an opt-in prompt; once tapped, it gets out of the way.
-    sensorButton.hidden=true;
   });
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&sensorEnabled)stopSensor();});
 
