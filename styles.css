@@ -555,3 +555,6 @@
   .site-version{bottom:23px!important}
 }
 @media(prefers-reduced-motion:reduce){.gesture-hint{transition-duration:.01ms!important}}
+
+/* The expanded reverse card remains vertically scrollable; only the closed card captures swipes. */
+.card.is-flipped{touch-action:pan-y!important}
