@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#11120f">
+<title>Watchlist — Zongyoo</title>
+<link rel="stylesheet" href="styles.css?v=archive-editorial-1"><link rel="stylesheet" href="watchlist.css?v=archive-editorial-1">
+</head>
+<body class="archive-page">
+<main class="archive-shell">
+<header class="archive-header"><a class="archive-back" href="./">← BACK TO CARD</a><span class="archive-index">PERSONAL ARCHIVE / 001</span></header>
+<section class="archive-intro"><p class="archive-kicker">A COLLECTION OF STORIES</p><h1>Watchlist<span>.</span></h1><p id="archive-subtitle">A personal record of stories watched and still waiting.</p></section>
+<nav class="archive-filters" aria-label="分類"><button class="active" data-filter="all">全部 <span>ALL</span></button><button data-filter="anime">動畫 <span>ANIME</span></button><button data-filter="movie">電影 <span>MOVIE</span></button><button data-filter="series">影集 <span>SERIES</span></button></nav>
+<div class="archive-count"><span id="archive-count">0 TITLES</span><span>SELECT A COVER TO EXPLORE</span></div>
+<section id="watch-grid" class="watch-grid" aria-live="polite"></section>
+<div id="watch-empty" class="watch-empty" hidden>這裡還沒有收藏。之後可以從管理頁新增第一部作品。</div>
+</main>
+<div id="watch-modal" class="watch-modal" aria-hidden="true"><button class="modal-backdrop" data-close aria-label="關閉"></button><article class="watch-detail"><button class="modal-close" data-close aria-label="關閉">×</button><div class="detail-cover-wrap"><img id="modal-cover" alt=""></div><div class="watch-detail-copy"><p id="modal-type" class="archive-kicker"></p><h2 id="modal-title"></h2><p id="modal-year" class="modal-year"></p><div class="detail-rule"></div><div class="detail-stats"><div><span>MY RATING</span><b id="modal-rating">—</b></div><div><span>PROGRESS</span><b id="modal-progress">—</b></div><div><span>STATUS</span><b id="modal-status">—</b></div></div><p id="modal-note" class="modal-note"></p></div></article></div>
+<script src="scripts/watchlist.js?v=archive-editorial-1"></script>
+</body></html>
