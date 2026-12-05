@@ -174,16 +174,27 @@
     if(!recallButton)return;
     recallButton.hidden=false;
     recallButton.classList.remove("is-leaving");
-    requestAnimationFrame(()=>requestAnimationFrame(()=>recallButton.classList.add("is-visible")));
+    versionLabel.classList.remove("is-leaving");
+    versionLabel.hidden=false;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      recallButton.classList.add("is-visible");
+      versionLabel.classList.add("is-visible");
+    }));
   }
   function hideRecallButton(){
     if(!recallButton)return;
     recallButton.classList.remove("is-visible");
     recallButton.classList.add("is-leaving");
+    versionLabel.classList.remove("is-visible");
+    versionLabel.classList.add("is-leaving");
     window.setTimeout(()=>{
-      if(!scene.classList.contains("card-away"))recallButton.hidden=true;
+      if(!scene.classList.contains("card-away")){
+        recallButton.hidden=true;
+        versionLabel.hidden=true;
+      }
       recallButton.classList.remove("is-leaving");
-    },620);
+      versionLabel.classList.remove("is-leaving");
+    },720);
   }
   function enterBackgroundMode(){
     if(card.classList.contains("is-flipped")||scene.classList.contains("card-away"))return;
@@ -193,22 +204,56 @@
     // The background layout is fixed for this page session; leaving the card only reveals it.
   }
   let recallCleanupTimer=0;
+  let recallMotion=null;
   function recallCard(){
-    // Switch to a crisp rendering state before restoring the card. Safari can
-    // retain the outgoing CSS filter when the away class is removed mid-transition.
     if(recallCleanupTimer)clearTimeout(recallCleanupTimer);
+    if(recallMotion)recallMotion.cancel();
+
+    // Capture the outgoing pose, then disable CSS transitions while switching
+    // back to the normal layout. WAAPI interpolates from that exact pose.
+    const fromTransform=getComputedStyle(card).transform;
     scene.classList.add("card-returning","card-recalled");
     scene.classList.remove("card-away");
     card.removeAttribute("aria-hidden");
-    card.style.removeProperty("filter");
-    card.style.removeProperty("opacity");
-    void card.offsetWidth;
-    hideRecallButton();
     resetTilt();
-    recallCleanupTimer=window.setTimeout(()=>{
+    card.style.removeProperty("--drag-y");
+    card.style.removeProperty("--drag-rotate");
+    card.style.transition="none";
+    card.style.transform=fromTransform;
+    card.style.opacity="0";
+    void card.offsetWidth;
+    card.style.removeProperty("transform");
+    const toTransform=getComputedStyle(card).transform;
+    card.style.transform=fromTransform;
+    hideRecallButton();
+
+    const motion=card.animate(
+      [
+        {transform:fromTransform,opacity:0,filter:"blur(5px)"},
+        {transform:toTransform,opacity:1,filter:"blur(0px)"}
+      ],
+      {duration:980,easing:"cubic-bezier(.18,.72,.18,1)",fill:"forwards"}
+    );
+    recallMotion=motion;
+    motion.onfinish=()=>{
+      if(recallMotion!==motion)return;
+      motion.cancel();
+      recallMotion=null;
+      card.style.removeProperty("transform");
+      card.style.removeProperty("opacity");
+      card.style.removeProperty("transition");
       scene.classList.remove("card-returning");
+    };
+    recallCleanupTimer=window.setTimeout(()=>{
+      if(recallMotion===motion){
+        motion.cancel();recallMotion=null;
+        card.style.removeProperty("transform");
+        card.style.removeProperty("opacity");
+        card.style.removeProperty("transition");
+        scene.classList.remove("card-returning");
+      }
       recallCleanupTimer=0;
-    },1150);
+    },1200);
   }
   recallButton?.addEventListener("click",recallCard);
   let swipeStartY=0,swipeStartX=0,dragStartX=0,dragStartY=0,dragDistance=0,drag=false,moved=false,rotX=0,rotY=0;
@@ -308,8 +353,9 @@
   scene.append(sensorButton);
   const versionLabel=document.createElement("div");
   versionLabel.className="site-version";
-  versionLabel.textContent="v1.3.3  ·  2026.12.05";
-  versionLabel.setAttribute("aria-label","版本 1.3.3，日期 2026 年 12 月 5 日");
+  versionLabel.hidden=true;
+  versionLabel.textContent="v1.3.4  ·  2026.12.05";
+  versionLabel.setAttribute("aria-label","版本 1.3.4，日期 2026 年 12 月 5 日");
   scene.append(versionLabel);
   function onOrientation(event){
     if(event.beta===null||event.gamma===null||!Number.isFinite(event.beta)||!Number.isFinite(event.gamma))return;
@@ -463,10 +509,13 @@
     const originX=clamp((r.left+r.width/2-left)/224*100,12,88);
     pop.style.setProperty("--popover-origin-x",originX+"%");
     pop.style.setProperty("--popover-origin-y","100%");
-    // Restart the entrance transition when another background item is selected.
-    pop.classList.remove("visible");
+    // Re-trigger a single, complete entrance animation for every selected item.
+    pop.classList.remove("visible","is-entering");
     void pop.offsetWidth;
-    pop.classList.add("visible");
+    pop.classList.add("visible","is-entering");
+    pop.addEventListener("animationend",()=>{
+      pop.classList.remove("is-entering");
+    },{once:true});
   }
   function hideItem(){pop.classList.remove("visible");}
   document.addEventListener("pointermove",e=>{
