@@ -24,7 +24,7 @@
     b.innerHTML='<span class="link-symbol"></span><span class="link-copy"><b></b><small></small></span><span class="link-arrow">↗</span>';
     b.querySelector(".link-symbol").textContent=item.symbol;b.querySelector("b").textContent=item.label;
     b.querySelector("small").textContent=item.caption;
-    b.addEventListener("click",e=>{e.stopPropagation();if(item.id==="admin"){location.href="admin.html";return;}if(item.id==="gamehub"){window.open(item.url,"_blank","noopener,noreferrer");return;}openDetail(item.id);});
+    b.addEventListener("click",e=>{e.stopPropagation();if(item.id==="admin"){location.href="admin.html";return;}if(item.id==="watchlist"){location.href="watchlist.html";return;}if(item.id==="gamehub"){window.open(item.url,"_blank","noopener,noreferrer");return;}openDetail(item.id);});
     backLinks.append(b);
   });
   let cardMotion=null;
@@ -125,10 +125,25 @@
     }
   });
 
+  const gestureHint=$("gesture-hint"),recallButton=$("recall-card");
+  if(gestureHint){window.setTimeout(()=>gestureHint.classList.add("visible"),650);window.setTimeout(()=>gestureHint.classList.add("fade"),5200);}
+  function enterBackgroundMode(){
+    if(card.classList.contains("is-flipped")||scene.classList.contains("card-away"))return;
+    hideItem();scene.classList.add("card-away");card.setAttribute("aria-hidden","true");
+    if(recallButton)recallButton.hidden=false;
+    if(gestureHint)gestureHint.classList.remove("visible");
+  }
+  function recallCard(){
+    scene.classList.remove("card-away");card.removeAttribute("aria-hidden");
+    if(recallButton)recallButton.hidden=true;
+    resetTilt();
+  }
+  recallButton?.addEventListener("click",recallCard);
+  let swipeStartY=0,swipeStartX=0;
   let drag=false,downX=0,downY=0,rotX=0,rotY=0,moved=false;
   card.addEventListener("pointerdown",e=>{
     if(card.classList.contains("is-flipped")||e.target.closest(".back-link")||sensorEnabled)return;
-    drag=true;moved=false;downX=e.clientX;downY=e.clientY;card.setPointerCapture(e.pointerId);
+    drag=true;moved=false;downX=e.clientX;downY=e.clientY;swipeStartY=e.clientY;swipeStartX=e.clientX;card.setPointerCapture(e.pointerId);
   });
   card.addEventListener("pointermove",e=>{
     if(card.classList.contains("is-flipped"))return;
@@ -143,7 +158,12 @@
       card.style.setProperty("--tilt-x",(-y*9)+"deg");card.style.setProperty("--tilt-y",(x*12)+"deg");light(e);
     }
   });
-  card.addEventListener("pointerup",()=>{drag=false;if(moved)card.dataset.dragged="true";});
+  card.addEventListener("pointerup",e=>{
+    drag=false;
+    const swipeY=e.clientY-swipeStartY,swipeX=e.clientX-swipeStartX;
+    if(swipeY < -72 && Math.abs(swipeY)>Math.abs(swipeX)*1.15){card.dataset.dragged="true";enterBackgroundMode();return;}
+    if(moved)card.dataset.dragged="true";
+  });
   card.addEventListener("pointercancel",()=>drag=false);
   card.addEventListener("pointerleave",()=>{if(!drag&&!sensorEnabled)resetTilt();});
   function resetTilt(){rotX=0;rotY=0;card.style.setProperty("--tilt-x","0deg");card.style.setProperty("--tilt-y","0deg");scene.style.setProperty("--ambient-shift-x","0px");scene.style.setProperty("--ambient-shift-y","0px");}
@@ -358,8 +378,10 @@
   });
 
   const detail=$("detail");
-  function openDetail(id){
-    const page=data.pages[id];if(!page)return;
+  async function openDetail(id){
+    let page=data.pages[id];
+    try{const response=await fetch("content/archive-data.json?v="+Date.now());if(response.ok){const archive=await response.json();page=archive.pages?.[id]||page;}}catch(error){console.warn("Archive content unavailable.",error)}
+    if(!page)return;
     set("detail-eyebrow",page.eyebrow);set("detail-title",page.title);set("detail-lead",page.lead);
     const body=$("detail-body");body.replaceChildren();
     (page.paragraphs||[]).forEach(text=>{const p=document.createElement("p");p.textContent=text;body.append(p);});
