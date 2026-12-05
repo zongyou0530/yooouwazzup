@@ -207,53 +207,56 @@
   let recallMotion=null;
   function recallCard(){
     if(recallCleanupTimer)clearTimeout(recallCleanupTimer);
-    if(recallMotion)recallMotion.cancel();
+    if(recallMotion){recallMotion.cancel();recallMotion=null;}
 
-    // Capture the outgoing pose, then disable CSS transitions while switching
-    // back to the normal layout. WAAPI interpolates from that exact pose.
-    const fromTransform=getComputedStyle(card).transform;
+    // Use the same FLIP-style layout animation as the card's close transition.
+    // Do not animate transform: the card-away transform is !important in CSS,
+    // and removing that class while animating transform can cause a second jump.
+    const fromRect=card.getBoundingClientRect();
     scene.classList.add("card-returning","card-recalled");
     scene.classList.remove("card-away");
     card.removeAttribute("aria-hidden");
     resetTilt();
     card.style.removeProperty("--drag-y");
     card.style.removeProperty("--drag-rotate");
-    card.style.transition="none";
-    card.style.transform=fromTransform;
-    card.style.opacity="0";
-    void card.offsetWidth;
-    card.style.removeProperty("transform");
-    const toTransform=getComputedStyle(card).transform;
-    card.style.transform=fromTransform;
-    hideRecallButton();
 
+    // Measure the true resting position before pinning the card to its outgoing
+    // viewport rectangle. All of this runs in one task, so the intermediate
+    // layout is never painted.
+    card.style.transition="none";
+    card.style.transform="none";
+    const targetRect=card.getBoundingClientRect();
+
+    card.style.position="fixed";
+    card.style.margin="0";
+    card.style.left=fromRect.left+"px";
+    card.style.top=fromRect.top+"px";
+    card.style.width=fromRect.width+"px";
+    card.style.height=fromRect.height+"px";
+    card.style.transformOrigin="top left";
+    void card.offsetWidth;
+
+    hideRecallButton();
     const motion=card.animate(
       [
-        {transform:fromTransform,opacity:0,filter:"blur(5px)"},
-        {transform:toTransform,opacity:1,filter:"blur(0px)"}
+        {left:fromRect.left+"px",top:fromRect.top+"px",width:fromRect.width+"px",height:fromRect.height+"px"},
+        {left:targetRect.left+"px",top:targetRect.top+"px",width:targetRect.width+"px",height:targetRect.height+"px"}
       ],
-      {duration:980,easing:"cubic-bezier(.18,.72,.18,1)",fill:"forwards"}
+      {duration:matchMedia("(prefers-reduced-motion: reduce)").matches?1:980,
+       easing:"cubic-bezier(.24,.72,.16,1)",fill:"forwards"}
     );
     recallMotion=motion;
-    motion.onfinish=()=>{
+
+    const cleanup=()=>{
       if(recallMotion!==motion)return;
       motion.cancel();
       recallMotion=null;
-      card.style.removeProperty("transform");
-      card.style.removeProperty("opacity");
-      card.style.removeProperty("transition");
+      ["position","margin","left","top","width","height","transform","transform-origin","transition"].forEach(prop=>card.style.removeProperty(prop));
       scene.classList.remove("card-returning");
+      if(recallCleanupTimer){clearTimeout(recallCleanupTimer);recallCleanupTimer=0;}
     };
-    recallCleanupTimer=window.setTimeout(()=>{
-      if(recallMotion===motion){
-        motion.cancel();recallMotion=null;
-        card.style.removeProperty("transform");
-        card.style.removeProperty("opacity");
-        card.style.removeProperty("transition");
-        scene.classList.remove("card-returning");
-      }
-      recallCleanupTimer=0;
-    },1200);
+    motion.onfinish=cleanup;
+    recallCleanupTimer=window.setTimeout(cleanup,1250);
   }
   recallButton?.addEventListener("click",recallCard);
   let swipeStartY=0,swipeStartX=0,dragStartX=0,dragStartY=0,dragDistance=0,drag=false,moved=false,rotX=0,rotY=0;
