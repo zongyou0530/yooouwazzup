@@ -714,3 +714,39 @@
 @media(max-width:760px){
   .ambient-item{width:var(--size)!important;height:var(--size)!important}
 }
+
+
+/* v1.3.0 — recall control enters and exits with a soft defocus transition */
+.recall-card{
+  opacity:0!important;
+  visibility:hidden!important;
+  filter:blur(9px);
+  -webkit-filter:blur(9px);
+  transform:translate(-50%,13px) scale(.97);
+  transition:
+    opacity .58s cubic-bezier(.22,.7,.2,1),
+    filter .68s cubic-bezier(.22,.7,.2,1),
+    -webkit-filter .68s cubic-bezier(.22,.7,.2,1),
+    transform .68s cubic-bezier(.22,.7,.2,1),
+    background .25s ease!important;
+  pointer-events:none;
+}
+.recall-card.is-visible{
+  opacity:1!important;
+  visibility:visible!important;
+  filter:blur(0);
+  -webkit-filter:blur(0);
+  transform:translate(-50%,0) scale(1);
+  pointer-events:auto;
+}
+.recall-card.is-leaving{
+  opacity:0!important;
+  visibility:visible!important;
+  filter:blur(10px);
+  -webkit-filter:blur(10px);
+  transform:translate(-50%,-5px) scale(.985);
+  pointer-events:none;
+}
+@media(prefers-reduced-motion:reduce){
+  .recall-card{transition-duration:.01ms!important;filter:none!important;-webkit-filter:none!important}
+}
