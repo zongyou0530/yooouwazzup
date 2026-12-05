@@ -1,12 +1,19 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "2.2.0";
+  const VERSION = "2.3.0";
+  const DEFAULTS = {
+    title: "this is zongyou , welcome",
+    image: "https://raw.githubusercontent.com/DavidHDev/react-bits/main/public/assets/demo/night-sky.webp",
+    cardName: "蔡宗佑",
+    cardRole: "major in electrical engineering"
+  };
   const state = {
     loaded: Object.create(null),
     loading: Object.create(null),
     roots: [],
     buttonRoots: Object.create(null),
-    entered: false
+    entered: false,
+    settings: { ...DEFAULTS }
   };
 
   function checkRuntime(withMatter = false) {
@@ -16,6 +23,23 @@
     if (withMatter && !window.Matter) {
       throw new Error("V2 local Matter.js runtime did not load.");
     }
+  }
+
+  async function loadSettings() {
+    try {
+      const response = await fetch("../content/archive-data.json?v=" + VERSION, { cache: "no-store" });
+      if (!response.ok) throw new Error("Homepage settings unavailable");
+      const data = await response.json();
+      state.settings = { ...DEFAULTS, ...(data.homepage || {}) };
+    } catch (error) {
+      console.warn("Using default V2 homepage settings:", error);
+    }
+  }
+
+  function resolveImage(path) {
+    if (!path) return "";
+    if (/^(https?:|data:|blob:)/i.test(path)) return path;
+    return new URL("../" + path.replace(/^\/+/, ""), window.location.href).href;
   }
 
   async function component(name) {
@@ -104,23 +128,34 @@
 
   async function welcome() {
     try {
+      await loadSettings();
       const [FluidGlass] = await Promise.all([
         component("FluidGlass"),
         component("SpecularButton")
       ]);
 
+      const image = resolveImage(state.settings.image);
+      if (image) {
+        $("welcome").style.backgroundImage =
+          'linear-gradient(180deg, rgba(5,7,10,.24), rgba(5,7,10,.48)), url(' + JSON.stringify(image) + ')';
+        $("welcome").style.backgroundSize = "cover";
+        $("welcome").style.backgroundPosition = "center";
+        $("welcome").style.backgroundRepeat = "no-repeat";
+      }
+      document.title = state.settings.title || DEFAULTS.title;
+
       const glassRoot = ReactDOM.createRoot($("fluid-glass-root"));
       state.roots.push(glassRoot);
       glassRoot.render(React.createElement(FluidGlass, {
-        text: "this is zongyou , welcome",
-        src: "https://raw.githubusercontent.com/DavidHDev/react-bits/main/public/assets/demo/night-sky.webp",
+        text: state.settings.title || DEFAULTS.title,
+        src: image || DEFAULTS.image,
         shape: "torus",
         size: 210,
         interaction: "follow",
         style: { width: "100%", height: "100%" }
       }));
 
-      mountButton("welcome-button", "enter", enterHome);
+      mountButton("welcome-button", "ENTER", enterHome);
     } catch (error) {
       console.error("V2 welcome components failed:", error);
       document.documentElement.dataset.componentError = "welcome";
@@ -152,7 +187,7 @@
   }
 
   function openAbout() {
-    $("modal-title").textContent = "關於我";
+    $("modal-title").textContent = "ABOUT ME";
     $("modal-content").replaceChildren();
     $("detail-modal").classList.add("open");
     $("detail-modal").setAttribute("aria-hidden", "false");
@@ -175,8 +210,12 @@
     const cardRoot = ReactDOM.createRoot($("reflective-card-root"));
     state.roots.push(cardRoot);
     cardRoot.render(React.createElement(ReflectiveCard, {
-      name: "蔡宗佑",
-      role: "major in electrical engineering",
+      name: state.settings.cardName || DEFAULTS.cardName,
+      role: state.settings.cardRole || "",
+      badge: "",
+      status: "",
+      idLabel: "",
+      idValue: "",
       theme: "dark",
       videoSrc: "https://raw.githubusercontent.com/DavidHDev/react-bits/main/public/assets/demo/reflection-night.mp4",
       width: 320,
@@ -184,46 +223,24 @@
       radius: 24
     }));
 
-    const folders = [
-      {
-        label: "關於我",
-        items: [{ label: "開啟", value: { action: "about" } }]
-      },
-      {
-        label: "game-hub",
-        items: [{ label: "開啟", value: { url: "https://zongyou0530.github.io/game-hub/" } }]
-      },
-      {
-        label: "觀影",
-        items: []
-      }
-    ];
-
     const host = $("folders-root");
-    host.replaceChildren();
-
-    folders.forEach(group => {
-      const cell = document.createElement("div");
-      cell.className = "folder-cell";
-
-      const mount = document.createElement("div");
-      mount.className = "folder-mount";
-      cell.append(mount);
-      host.append(cell);
-
-      const root = ReactDOM.createRoot(mount);
-      state.roots.push(root);
-      root.render(React.createElement(FolderFloat, {
-        items: group.items,
-        label: group.label,
-        trigger: "hover",
-        physics: group.items.length > 0,
-        onSelect: value => {
-          if (value && value.action === "about") openAbout();
-          else if (value && value.url) window.location.href = value.url;
-        }
-      }));
-    });
+    const folderRoot = ReactDOM.createRoot(host);
+    state.roots.push(folderRoot);
+    folderRoot.render(React.createElement(FolderFloat, {
+      label: "LINKS",
+      sublabel: "3 paths",
+      trigger: "hover",
+      physics: true,
+      items: [
+        { label: "ABOUT ME", value: { action: "about" } },
+        { label: "GAME HUB", value: { url: "https://zongyou0530.github.io/game-hub/" } },
+        { label: "WATCHLIST", value: { url: "../watchlist.html" } }
+      ],
+      onSelect: value => {
+        if (value && value.action === "about") openAbout();
+        else if (value && value.url) window.location.href = value.url;
+      }
+    }));
 
     mountButton("manage-root", "管理", () => {
       window.location.href = "../admin.html";
