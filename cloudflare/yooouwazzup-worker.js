@@ -5,6 +5,7 @@
 // GITHUB_APP_ID, GITHUB_APP_PRIVATE_KEY, GITHUB_INSTALLATION_ID.
 const SESSION_TTL = 3600;
 const FILE_PATH = "content/background-items.js";
+const ARCHIVE_PATH = "content/archive-data.json";
 const corsHeaders = origin => origin === "https://zongyou0530.github.io"
   ? { "Access-Control-Allow-Origin": origin, "Access-Control-Allow-Headers": "Content-Type, Authorization", "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS", "Vary": "Origin" }
   : {};
@@ -69,6 +70,33 @@ async function api(request, env, origin) {
   const session = token && await verifySession(token, env.GITHUB_CLIENT_SECRET);
   if (!session) return json({ error: "登入已失效，請重新登入。" }, 401, cors(origin));
   if (url.pathname === "/api/me" && request.method === "GET") return json({ ok: true }, 200, cors(origin));
+  if (url.pathname === "/api/archive" && request.method === "GET") {
+    const app = await installationToken(env), r = await gh(env, ARCHIVE_PATH, app);
+    if (!r.ok) throw new Error("Could not read archive content");
+    const file = await r.json(), source = atob(file.content.replace(/\\n/g, ""));
+    const content = decodeURIComponent(escape(source));
+    return json({ data: JSON.parse(content), sha: file.sha }, 200, cors(origin));
+  }
+  if (url.pathname === "/api/archive" && request.method === "PUT") {
+    const body = await request.json();
+    if (!body.data || typeof body.data !== "object" || !body.sha) return json({ error: "內容格式或版本資訊不完整。" }, 400, cors(origin));
+    const app = await installationToken(env);
+    const content = JSON.stringify(body.data, null, 2) + "\\n";
+    const r = await gh(env, ARCHIVE_PATH, app, { method: "PUT", body: JSON.stringify({ message: "Update personal archive content", content: btoa(unescape(encodeURIComponent(content))), sha: body.sha }) });
+    if (!r.ok) throw new Error("Could not save archive content: " + (await r.text()).slice(0, 240));
+    return json({ ok: true }, 200, cors(origin));
+  }
+  if (url.pathname === "/api/archive/image" && request.method === "POST") {
+    const body = await request.json();
+    if (!["image/png","image/jpeg","image/webp"].includes(body.mime) || !body.base64 || body.base64.length > 6_500_000) return json({ error: "圖片格式不支援或超過 5 MB。" }, 400, cors(origin));
+    const app = await installationToken(env);
+    const id = "cover-" + crypto.randomUUID().slice(0, 12);
+    const ext = { "image/png":"png", "image/jpeg":"jpg", "image/webp":"webp" }[body.mime];
+    const path = "assets/archive/" + id + "." + ext;
+    const r = await gh(env, path, app, { method: "PUT", body: JSON.stringify({ message: "Upload archive cover " + id, content: body.base64.replace(/^data:[^,]+,/, "") }) });
+    if (!r.ok) throw new Error("Could not upload archive image");
+    return json({ ok: true, path }, 201, cors(origin));
+  }
   if (url.pathname === "/api/items" && request.method === "GET") {
     const app = await installationToken(env), data = await getItems(env, app);
     return json({ items: data.items }, 200, cors(origin));
