@@ -146,6 +146,8 @@
     hideItem();scene.classList.remove("card-recalled");scene.classList.add("card-away");card.setAttribute("aria-hidden","true");
     if(recallButton)recallButton.hidden=false;
     if(gestureHint)gestureHint.classList.remove("visible");
+    // Once the card leaves, redistribute the collection over the entire canvas.
+    requestAnimationFrame(()=>requestAnimationFrame(applyAmbientLayout));
   }
   let recallCleanupTimer=0;
   function recallCard(){
@@ -340,38 +342,40 @@
     const cardRect=card.getBoundingClientRect();
     const width=sceneRect.width,height=sceneRect.height;
     const mobile=matchMedia("(max-width:760px)").matches;
+    const away=scene.classList.contains("card-away");
     const cardBox={
       left:cardRect.left-sceneRect.left,
       right:cardRect.right-sceneRect.left,
       top:cardRect.top-sceneRect.top,
       bottom:cardRect.bottom-sceneRect.top
     };
-    const safeTop=mobile?108:92;
-    const safeBottom=mobile?126:72;
-    const margin=mobile?40:54;
+    // Before the swipe, reserve the card area. Afterward, use almost the whole screen.
+    const safeTop=away?(mobile?76:68):(mobile?108:92);
+    const safeBottom=away?(mobile?76:58):(mobile?126:72);
+    const margin=away?0:(mobile?40:54);
     const points=[];
     const rand=(min,max)=>min+Math.random()*(max-min);
 
     // Randomly sample the open canvas around the card rather than using fixed rows.
     // Each point must sit outside the card's expanded hit area and the phone controls.
     for(let attempt=0;attempt<520;attempt++){
-      const x=rand(38,width-38);
+      const edge=away?(mobile?22:28):38;
+      const x=rand(edge,width-edge);
       const y=rand(safeTop,Math.max(safeTop+1,height-safeBottom));
-      const outsideX=x<cardBox.left?cardBox.left-x:x>cardBox.right?x-cardBox.right:0;
-      const outsideY=y<cardBox.top?cardBox.top-y:y>cardBox.bottom?y-cardBox.bottom:0;
-      const distance=Math.hypot(outsideX,outsideY);
-      if(distance<margin)continue;
-      if(x<42||x>width-42)continue;
+      if(!away){
+        const outsideX=x<cardBox.left?cardBox.left-x:x>cardBox.right?x-cardBox.right:0;
+        const outsideY=y<cardBox.top?cardBox.top-y:y>cardBox.bottom?y-cardBox.bottom:0;
+        const distance=Math.hypot(outsideX,outsideY);
+        if(distance<margin)continue;
+        if(x<42||x>width-42)continue;
+      }
       points.push({x:x/width*100,y:y/height*100,px:x,py:y});
     }
     return points;
   }
   function choosePositions(count){
     const pool=candidates(),chosen=[];
-    const sectors=Array(8).fill(0);
-    const sceneRect=scene.getBoundingClientRect();
-    const width=sceneRect.width,height=sceneRect.height;
-    const minGap=matchMedia("(max-width:760px)").matches?88:112;
+    const minGap=matchMedia("(max-width:760px)").matches?72:92;
 
     // Greedy randomized placement: retain breathing room, but avoid a visibly even orbit.
     while(chosen.length<count&&pool.length){
@@ -384,20 +388,16 @@
         chosen.forEach(other=>{
           nearest=Math.min(nearest,Math.hypot(point.px-other.px,point.py-other.py));
         });
-        const angle=Math.atan2(point.py-height/2,point.px-width/2);
-        const sector=(Math.round((angle+Math.PI)/(Math.PI*2)*8)+8)%8;
-        const spacing=chosen.length?Math.min(nearest,minGap*1.7):minGap*1.7;
-        const organicNoise=Math.random()*34;
-        const crowdPenalty=sectors[sector]*13;
-        const score=spacing+organicNoise-crowdPenalty;
+        const spacing=chosen.length?Math.min(nearest,minGap*1.55):minGap*1.55;
+        // Random local preference makes the layout feel casually scattered, not evenly tiled.
+        const organicNoise=Math.random()*76;
+        const score=spacing+organicNoise;
         if(score>bestScore){bestScore=score;bestIndex=index;}
       }
       if(bestIndex<0)break;
       const point=pool.splice(bestIndex,1)[0];
       chosen.push({x:point.x,y:point.y,px:point.px,py:point.py});
-      const angle=Math.atan2(point.py-height/2,point.px-width/2);
-      const sector=(Math.round((angle+Math.PI)/(Math.PI*2)*8)+8)%8;
-      sectors[sector]++;
+
     }
     return chosen;
   }
@@ -407,9 +407,12 @@
     const el=document.createElement("button");el.className="ambient-item";el.type="button";el.dataset.itemId=item.id||"";
     el.setAttribute("aria-label",item.title+"："+item.note);
     el.style.setProperty("--x",place.x+"%");el.style.setProperty("--y",place.y+"%");
-    el.style.setProperty("--size",Math.max(58,Math.min(100,100-Math.floor(items.length/10)*5))+"px");
-    el.style.setProperty("--rot",(item.rotate??((i%2?1:-1)*(3+i%6)))+"deg");
-    el.style.setProperty("--delay",(i*-.8)+"s");
+    const mobile=matchMedia("(max-width:760px)").matches;
+    const size=mobile?54+Math.random()*34:68+Math.random()*58;
+    el.style.setProperty("--size",size+"px");
+    el.style.setProperty("--rot",(item.rotate??(Math.random()*26-13))+"deg");
+    el.style.setProperty("--delay",(-Math.random()*8)+"s");
+    el.style.setProperty("--float-duration",(7+Math.random()*6)+"s");
     if(item.image){
       const img=document.createElement("img");img.src=item.image;img.alt="";img.draggable=false;
       img.loading="eager";img.decoding="async";img.onerror=()=>{el.classList.add("image-load-failed");el.setAttribute("aria-label",item.title+"（圖片載入失敗）");};el.append(img);
