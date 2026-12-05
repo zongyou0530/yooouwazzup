@@ -49,5 +49,11 @@ window.BACKGROUND_ITEMS = [
     "title": "高師大好",
     "note": "高師大 電機在燕巢...好山好水啊",
     "image": "assets/background/item-da3599d4.png"
+  },
+  {
+    "id": "item-15ea30ba",
+    "title": "藏馬然特 色百背",
+    "note": "人生第一隻 色百背 超幸運\n在葛聰智課抓到的....",
+    "image": "assets/background/item-15ea30ba.png"
   }
 ];
