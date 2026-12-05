@@ -750,3 +750,33 @@
 @media(prefers-reduced-motion:reduce){
   .recall-card{transition-duration:.01ms!important;filter:none!important;-webkit-filter:none!important}
 }
+
+
+/* v1.3.1 — medium-sized floating text labels and explicit 3D card flip */
+.ambient-item:not(:has(img)):has(.ambient-tag){
+  width:auto!important;
+  min-width:58px!important;
+  height:auto!important;
+  min-height:36px!important;
+  padding:8px 12px!important;
+  border-radius:9px!important;
+}
+.ambient-item:not(:has(img)):has(.ambient-tag)>span.ambient-tag{
+  font-size:12px!important;
+  line-height:1.1!important;
+  letter-spacing:.09em!important;
+  font-weight:600!important;
+}
+.card{perspective:1400px!important}
+.card-inner{
+  transform-style:preserve-3d!important;
+  -webkit-transform-style:preserve-3d!important;
+  transition:none!important;
+  will-change:transform;
+}
+.card-face{
+  -webkit-backface-visibility:hidden!important;
+  backface-visibility:hidden!important;
+}
+.card-front{transform:rotateY(0deg) translateZ(1px)}
+.card-back{transform:rotateY(180deg) translateZ(1px)}
