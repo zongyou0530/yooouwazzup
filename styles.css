@@ -344,9 +344,9 @@
 
 /* Refined card finish: quiet mineral side rail, cleaner silhouette, visible frosted glass. */
 .card-face{
-  background:rgba(103,111,101,.34)!important;
-  -webkit-backdrop-filter:blur(30px) saturate(125%) brightness(1.08)!important;
-  backdrop-filter:blur(30px) saturate(125%) brightness(1.08)!important;
+  background:rgba(43,52,45,.94)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
   border:1px solid rgba(238,236,222,.2)!important;
   box-shadow:
     inset 0 1px 0 rgba(255,255,255,.18),
@@ -368,9 +368,9 @@
   box-shadow:inset 5px 0 18px rgba(255,255,255,.08),inset -5px 0 16px rgba(22,30,23,.1)!important;
 }
 .card-back{
-  background:rgba(46,56,48,.48)!important;
-  -webkit-backdrop-filter:blur(30px) saturate(125%) brightness(1.05)!important;
-  backdrop-filter:blur(30px) saturate(125%) brightness(1.05)!important;
+  background:rgba(29,39,32,.96)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.17),inset 0 -24px 48px rgba(0,0,0,.18)!important;
 }
 .card-back:after{
