@@ -3,42 +3,32 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#08090b">
-  <title>WELCOME</title>
+  <meta name="theme-color" content="#090a0d">
+  <title>this is zongyou , welcome</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=v2.1.1">
-  <link rel="stylesheet" href="vendor/FluidGlass.css?v=v2.1.1">
-  <link rel="stylesheet" href="vendor/SpecularButton.css?v=v2.1.1">
-  <link rel="stylesheet" href="vendor/ReflectiveCard.css?v=v2.1.1">
-  <link rel="stylesheet" href="vendor/FolderFloat.css?v=v2.1.1">
+  <link rel="stylesheet" href="styles.css?v=2.2.0">
+  <link rel="stylesheet" href="vendor/FluidGlass.css?v=2.2.0">
+  <link rel="stylesheet" href="vendor/SpecularButton.css?v=2.2.0">
+  <link rel="stylesheet" href="vendor/ReflectiveCard.css?v=2.2.0">
+  <link rel="stylesheet" href="vendor/FolderFloat.css?v=2.2.0">
 </head>
 <body>
   <main id="app">
     <section id="welcome" class="welcome">
-      <h1 class="welcome-title">WELCOME</h1>
-      <div id="fluid-glass-root" class="fluid-glass-root" aria-hidden="true"></div>
-      <div id="welcome-button" class="welcome-button">
-        <button id="welcome-fallback" class="fallback-button" type="button">enter</button>
-      </div>
+      <div id="fluid-glass-root" class="fluid-glass-stage" aria-label="this is zongyou , welcome"></div>
+      <div id="welcome-button" class="welcome-button"></div>
     </section>
 
     <section id="home" class="home" hidden>
-      <div class="home-top">
-        <div id="manage-root">
-          <button id="manage-fallback" class="fallback-button" type="button">管理</button>
-        </div>
-      </div>
       <div class="home-content">
-        <div id="reflective-card-root" class="reflective-card-root">
-          <div class="card-fallback">
-            <strong>蔡宗佑</strong>
-            <span>major in electrical engineering</span>
-          </div>
+        <div class="card-stage">
+          <div id="reflective-card-root" class="reflective-card-root"></div>
         </div>
-        <div id="folders-root" class="folders-grid">
-          <div class="folder-fallback">關於我</div>
-          <div class="folder-fallback">game-hub</div>
-          <div class="folder-fallback">觀影</div>
+        <div class="folder-stage">
+          <div id="folders-root" class="folders-grid"></div>
+        </div>
+        <div class="manage-stage">
+          <div id="manage-root"></div>
         </div>
       </div>
     </section>
@@ -48,10 +38,14 @@
       <section class="detail-panel" aria-label="關於我">
         <h2 id="modal-title"></h2>
         <div id="modal-content" class="about-empty"></div>
-        <div id="modal-action"></div>
       </section>
     </div>
   </main>
-  <script src="app.js?v=v2.1.1" defer></script>
+
+  <script defer src="vendor/react.production.min.js"></script>
+  <script defer src="vendor/react-dom.production.min.js"></script>
+  <script defer src="vendor/babel.min.js"></script>
+  <script defer src="vendor/matter.min.js"></script>
+  <script defer src="app.js?v=2.2.0"></script>
 </body>
 </html>
