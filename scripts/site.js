@@ -126,7 +126,21 @@
   });
 
   const gestureHint=$("gesture-hint"),recallButton=$("recall-card");
-  if(gestureHint){window.setTimeout(()=>gestureHint.classList.add("visible"),650);window.setTimeout(()=>gestureHint.classList.add("fade"),5200);}
+  let hintTimer=0;
+  function showGestureHint(message="上滑卡片看背景",duration=2300){
+    if(!gestureHint)return;
+    gestureHint.querySelectorAll("span")[0].textContent=message;
+    const second=gestureHint.querySelectorAll("span")[1];if(second)second.hidden=true;
+    gestureHint.classList.remove("fade","visible");void gestureHint.offsetWidth;
+    gestureHint.classList.add("visible");
+    clearTimeout(hintTimer);hintTimer=window.setTimeout(()=>gestureHint.classList.add("fade"),duration);
+  }
+  if(gestureHint){window.setTimeout(()=>{
+    gestureHint.querySelectorAll("span")[0].textContent="點擊卡片翻面";
+    const second=gestureHint.querySelectorAll("span")[1];if(second)second.hidden=false;
+    gestureHint.classList.add("visible");
+    window.setTimeout(()=>gestureHint.classList.add("fade"),5200);
+  },650);}
   function enterBackgroundMode(){
     if(card.classList.contains("is-flipped")||scene.classList.contains("card-away"))return;
     hideItem();scene.classList.add("card-away");card.setAttribute("aria-hidden","true");
@@ -142,10 +156,12 @@
   let swipeStartY=0,swipeStartX=0;
   let drag=false,downX=0,downY=0,rotX=0,rotY=0,moved=false;
   card.addEventListener("pointerdown",e=>{
+    if(e.pointerType==="touch")return;
     if(card.classList.contains("is-flipped")||e.target.closest(".back-link")||sensorEnabled)return;
     drag=true;moved=false;downX=e.clientX;downY=e.clientY;swipeStartY=e.clientY;swipeStartX=e.clientX;card.setPointerCapture(e.pointerId);
   });
   card.addEventListener("pointermove",e=>{
+    if(e.pointerType==="touch")return;
     if(card.classList.contains("is-flipped"))return;
     if(drag){
       const dx=e.clientX-downX,dy=e.clientY-downY;
@@ -159,12 +175,37 @@
     }
   });
   card.addEventListener("pointerup",e=>{
+    if(e.pointerType==="touch")return;
     drag=false;
     const swipeY=e.clientY-swipeStartY,swipeX=e.clientX-swipeStartX;
     if(swipeY < -72 && Math.abs(swipeY)>Math.abs(swipeX)*1.15){card.dataset.dragged="true";enterBackgroundMode();return;}
     if(moved)card.dataset.dragged="true";
   });
-  card.addEventListener("pointercancel",()=>drag=false);
+  card.addEventListener("pointercancel",e=>{if(e.pointerType!=="touch")drag=false;});
+  // iOS Safari: explicitly prevent the document from taking over a vertical swipe
+  // that starts on the card. Pointer Events alone can still hand the gesture to scrolling.
+  card.addEventListener("touchstart",e=>{
+    if(card.classList.contains("is-flipped")||e.target.closest(".back-link")||sensorEnabled)return;
+    const t=e.changedTouches[0];drag=true;moved=false;
+    swipeStartY=downY=t.clientY;swipeStartX=downX=t.clientX;
+  },{passive:true});
+  card.addEventListener("touchmove",e=>{
+    if(!drag||card.classList.contains("is-flipped"))return;
+    if(e.cancelable)e.preventDefault();
+    const t=e.changedTouches[0],dx=t.clientX-downX,dy=t.clientY-downY;
+    if(Math.abs(t.clientX-swipeStartX)+Math.abs(t.clientY-swipeStartY)>7)moved=true;
+    rotY=clamp(rotY+dx*.12,-12,12);rotX=clamp(rotX-dy*.08,-10,10);
+    downX=t.clientX;downY=t.clientY;
+    card.style.setProperty("--tilt-x",rotX+"deg");card.style.setProperty("--tilt-y",rotY+"deg");
+  },{passive:false});
+  card.addEventListener("touchend",e=>{
+    if(!drag)return;drag=false;
+    const t=e.changedTouches[0],swipeY=t.clientY-swipeStartY,swipeX=t.clientX-swipeStartX;
+    if(swipeY < -58 && Math.abs(swipeY)>Math.abs(swipeX)*1.1){card.dataset.dragged="true";enterBackgroundMode();return;}
+    if(moved)card.dataset.dragged="true";
+    resetTilt();
+  },{passive:true});
+  card.addEventListener("touchcancel",()=>{drag=false;resetTilt();},{passive:true});
   card.addEventListener("pointerleave",()=>{if(!drag&&!sensorEnabled)resetTilt();});
   function resetTilt(){rotX=0;rotY=0;card.style.setProperty("--tilt-x","0deg");card.style.setProperty("--tilt-y","0deg");scene.style.setProperty("--ambient-shift-x","0px");scene.style.setProperty("--ambient-shift-y","0px");}
   function setSpecular(x,y,angle){
@@ -255,6 +296,11 @@
 
   const ambient=$("ambient"),pop=$("item-popover");
   const items=(window.BACKGROUND_ITEMS||[]).filter(item=>item.image||item.symbol||item.tag);
+  ambient.addEventListener("click",e=>{
+    if(!scene.classList.contains("card-away")&&!scene.classList.contains("card-open")){
+      e.preventDefault();e.stopPropagation();showGestureHint("上滑卡片看背景",2300);
+    }
+  });
   const placed=[];
   function candidates(){
     const sceneRect=scene.getBoundingClientRect();
@@ -339,9 +385,9 @@
     }else{
       const span=document.createElement("span");span.textContent=item.symbol;el.append(span);
     }
-    const show=()=>showItem(item,el);
+    const show=()=>{if(scene.classList.contains("card-away"))showItem(item,el);else showGestureHint("上滑卡片看背景",2300);};
     el.addEventListener("pointerenter",show);el.addEventListener("focus",show);
-    el.addEventListener("click",e=>{e.preventDefault();show();});
+    el.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();show();});
     el.addEventListener("pointerleave",()=>{if(document.activeElement!==el)hideItem();});
     el.addEventListener("blur",hideItem);ambient.append(el);placed.push({el,item});
   });
