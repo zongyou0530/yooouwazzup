@@ -146,8 +146,7 @@
     hideItem();scene.classList.remove("card-recalled");scene.classList.add("card-away");card.setAttribute("aria-hidden","true");
     if(recallButton)recallButton.hidden=false;
     if(gestureHint)gestureHint.classList.remove("visible");
-    // Once the card leaves, redistribute the collection over the entire canvas.
-    requestAnimationFrame(()=>requestAnimationFrame(applyAmbientLayout));
+    // The background layout is fixed for this page session; leaving the card only reveals it.
   }
   let recallCleanupTimer=0;
   function recallCard(){
@@ -195,9 +194,12 @@
     if(dragDistance>threshold){
       card.dataset.dragged="true";
       enterBackgroundMode();
-      card.style.removeProperty("--drag-y");
-      card.style.removeProperty("--drag-rotate");
-      resetTilt();
+      // Keep the final finger position and tilt as the launch origin.
+      window.setTimeout(()=>{
+        card.style.removeProperty("--drag-y");
+        card.style.removeProperty("--drag-rotate");
+        resetTilt();
+      },1050);
       return;
     }
     if(moved)card.dataset.dragged="true";
@@ -262,8 +264,8 @@
   scene.append(sensorButton);
   const versionLabel=document.createElement("div");
   versionLabel.className="site-version";
-  versionLabel.textContent="v1.2.7  ·  2026.12.05";
-  versionLabel.setAttribute("aria-label","版本 1.2.7，日期 2026 年 12 月 5 日");
+  versionLabel.textContent="v1.2.8  ·  2026.12.05";
+  versionLabel.setAttribute("aria-label","版本 1.2.8，日期 2026 年 12 月 5 日");
   scene.append(versionLabel);
   function onOrientation(event){
     if(event.beta===null||event.gamma===null||!Number.isFinite(event.beta)||!Number.isFinite(event.gamma))return;
@@ -337,78 +339,43 @@
     }
   });
   const placed=[];
-  function candidates(){
-    const sceneRect=scene.getBoundingClientRect();
-    const cardRect=card.getBoundingClientRect();
-    const width=sceneRect.width,height=sceneRect.height;
-    const mobile=matchMedia("(max-width:760px)").matches;
-    const away=scene.classList.contains("card-away");
-    const cardBox={
-      left:cardRect.left-sceneRect.left,
-      right:cardRect.right-sceneRect.left,
-      top:cardRect.top-sceneRect.top,
-      bottom:cardRect.bottom-sceneRect.top
-    };
-    // Before the swipe, reserve the card area. Afterward, use almost the whole screen.
-    const safeTop=away?(mobile?76:68):(mobile?108:92);
-    const safeBottom=away?(mobile?76:58):(mobile?126:72);
-    const margin=away?0:(mobile?40:54);
-    const points=[];
-    const rand=(min,max)=>min+Math.random()*(max-min);
-
-    // Randomly sample the open canvas around the card rather than using fixed rows.
-    // Each point must sit outside the card's expanded hit area and the phone controls.
-    for(let attempt=0;attempt<520;attempt++){
-      const edge=away?(mobile?22:28):38;
-      const x=rand(edge,width-edge);
-      const y=rand(safeTop,Math.max(safeTop+1,height-safeBottom));
-      if(!away){
-        const outsideX=x<cardBox.left?cardBox.left-x:x>cardBox.right?x-cardBox.right:0;
-        const outsideY=y<cardBox.top?cardBox.top-y:y>cardBox.bottom?y-cardBox.bottom:0;
-        const distance=Math.hypot(outsideX,outsideY);
-        if(distance<margin)continue;
-        if(x<42||x>width-42)continue;
-      }
-      points.push({x:x/width*100,y:y/height*100,px:x,py:y});
-    }
-    return points;
-  }
   function choosePositions(count){
-    const pool=candidates(),chosen=[];
-    const minGap=matchMedia("(max-width:760px)").matches?72:92;
-
-    // Greedy randomized placement: retain breathing room, but avoid a visibly even orbit.
-    while(chosen.length<count&&pool.length){
-      let bestIndex=-1,bestScore=-Infinity;
-      const sampleCount=Math.min(pool.length,Math.max(24,count*18));
-      for(let n=0;n<sampleCount;n++){
-        const index=Math.floor(Math.random()*pool.length);
-        const point=pool[index];
-        let nearest=Infinity;
-        chosen.forEach(other=>{
-          nearest=Math.min(nearest,Math.hypot(point.px-other.px,point.py-other.py));
-        });
-        const spacing=chosen.length?Math.min(nearest,minGap*1.55):minGap*1.55;
-        // Random local preference makes the layout feel casually scattered, not evenly tiled.
-        const organicNoise=Math.random()*76;
-        const score=spacing+organicNoise;
-        if(score>bestScore){bestScore=score;bestIndex=index;}
-      }
-      if(bestIndex<0)break;
-      const point=pool.splice(bestIndex,1)[0];
-      chosen.push({x:point.x,y:point.y,px:point.px,py:point.py});
-
+    const rect=scene.getBoundingClientRect();
+    const width=rect.width,height=rect.height;
+    const mobile=matchMedia("(max-width:760px)").matches;
+    const safeTop=mobile?72:62;
+    const safeBottom=mobile?86:64;
+    const usableHeight=Math.max(1,height-safeTop-safeBottom);
+    if(!count)return [];
+    // A jittered, shuffled grid gives every item a fair share of the canvas
+    // without producing rigid rows. Coordinates stay fixed for this page load.
+    const columns=Math.max(1,Math.ceil(Math.sqrt(count*width/usableHeight)));
+    const rows=Math.ceil(count/columns);
+    const cellWidth=width/columns;
+    const cellHeight=usableHeight/rows;
+    const slots=Array.from({length:count},(_,i)=>i);
+    for(let i=slots.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [slots[i],slots[j]]=[slots[j],slots[i]];
     }
-    return chosen;
+    return slots.map(slot=>{
+      const col=slot%columns,row=Math.floor(slot/columns);
+      const jitterX=(Math.random()-.5)*.56;
+      const jitterY=(Math.random()-.5)*.56;
+      const x=(col+.5+jitterX)*cellWidth;
+      const y=safeTop+(row+.5+jitterY)*cellHeight;
+      return {x:x/width*100,y:y/height*100,cellWidth,cellHeight};
+    });
   }
   const positions=choosePositions(items.length);
   items.forEach((item,i)=>{
-    const place=positions[i]||{x:10+(i%4)*26,y:15+Math.floor(i/4)*20};
+    const place=positions[i]||{x:50,y:50,cellWidth:90,cellHeight:90};
     const el=document.createElement("button");el.className="ambient-item";el.type="button";el.dataset.itemId=item.id||"";
     el.setAttribute("aria-label",item.title+"："+item.note);
     el.style.setProperty("--x",place.x+"%");el.style.setProperty("--y",place.y+"%");
     const mobile=matchMedia("(max-width:760px)").matches;
-    const size=mobile?54+Math.random()*34:68+Math.random()*58;
+    const densitySize=Math.min(place.cellWidth,place.cellHeight)*.52;
+    const size=clamp(densitySize*(.86+Math.random()*.24),mobile?44:54,mobile?96:126);
     el.style.setProperty("--size",size+"px");
     el.style.setProperty("--rot",(item.rotate??(Math.random()*26-13))+"deg");
     el.style.setProperty("--delay",(-Math.random()*8)+"s");
@@ -427,15 +394,7 @@
     el.addEventListener("pointerleave",()=>{if(document.activeElement!==el)hideItem();});
     el.addEventListener("blur",hideItem);ambient.append(el);placed.push({el,item});
   });
-  function applyAmbientLayout(){
-    const next=choosePositions(placed.length);
-    placed.forEach(({el},i)=>{
-      const p=next[i];if(!p)return;
-      el.style.setProperty("--x",p.x+"%");el.style.setProperty("--y",p.y+"%");
-    });
-  }
-  let resizeFrame=0;
-  window.addEventListener("resize",()=>{cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(applyAmbientLayout);});
+  // Deliberately no resize/swipe re-layout: coordinates remain stable until refresh.
   document.addEventListener("pointerdown",e=>{if(!e.target.closest(".ambient-item"))hideItem();});
   function showItem(item,el){
     set("popover-title",item.title);set("popover-body",item.note);
