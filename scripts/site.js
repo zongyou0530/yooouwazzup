@@ -308,8 +308,8 @@
   scene.append(sensorButton);
   const versionLabel=document.createElement("div");
   versionLabel.className="site-version";
-  versionLabel.textContent="v1.3.2  ·  2026.12.05";
-  versionLabel.setAttribute("aria-label","版本 1.3.0，日期 2026 年 12 月 5 日");
+  versionLabel.textContent="v1.3.3  ·  2026.12.05";
+  versionLabel.setAttribute("aria-label","版本 1.3.3，日期 2026 年 12 月 5 日");
   scene.append(versionLabel);
   function onOrientation(event){
     if(event.beta===null||event.gamma===null||!Number.isFinite(event.beta)||!Number.isFinite(event.gamma))return;
