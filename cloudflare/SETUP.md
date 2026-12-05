@@ -50,6 +50,10 @@ Worker → Settings → Variables and Secrets，加入以下一般 Variables：
 
 打開管理頁，按「使用 GitHub 登入」。只有帳號 `zongyou0530` 可以管理。新增只需標題、簡介、圖片；網站會自行排位置和大小。圖片限 4 MB 內的真正 PNG、JPG、WebP。HEIC 必須先匯出成 PNG/JPG，不能只改副檔名。每次上傳會提交圖片和背景清單到 GitHub，Pages 更新約需一至兩分鐘。移除元素只會從清單移除，圖片檔仍保留在 repo。
 
+## G. 更新管理後台 API（本次新增功能需要）
+
+本次加入了 About ME／Watchlist 內容管理與封面上傳 API。若管理頁登入後出現「Not found」或無法讀取內頁內容，代表 Cloudflare Worker 尚未更新。請開啟 Cloudflare Dashboard → Workers & Pages → `yooouwazzup-admin` → Edit code，將 `cloudflare/yooouwazzup-worker.js` 的最新完整內容貼上，按 Save and Deploy。部署完成後重新整理管理頁並重新登入。新 API 會把資料儲存在 repo 的 `content/archive-data.json`，封面圖片上傳至 `assets/archive/`。
+
 ## 安全提醒
 
 OAuth Client Secret 和 GitHub App Private Key 只放在 Cloudflare Worker Secrets，不要貼到網站程式碼、GitHub 檔案或聊天。管理頁的登入 token 只存於目前瀏覽器分頁的 sessionStorage。
