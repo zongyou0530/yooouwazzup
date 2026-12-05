@@ -1,6 +1,8 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "2.3.0";
+  const VERSION = "2.4.0";
+  const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
+  const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
     title: "this is zongyou , welcome",
     image: "https://raw.githubusercontent.com/DavidHDev/react-bits/main/public/assets/demo/night-sky.webp",
@@ -27,7 +29,7 @@
 
   async function loadSettings() {
     try {
-      const response = await fetch("../content/archive-data.json?v=" + VERSION, { cache: "no-store" });
+      const response = await fetch(new URL("../content/archive-data.json?v=" + VERSION, ASSET_BASE), { cache: "no-store" });
       if (!response.ok) throw new Error("Homepage settings unavailable");
       const data = await response.json();
       state.settings = { ...DEFAULTS, ...(data.homepage || {}) };
@@ -39,7 +41,8 @@
   function resolveImage(path) {
     if (!path) return "";
     if (/^(https?:|data:|blob:)/i.test(path)) return path;
-    return new URL("../" + path.replace(/^\/+/, ""), window.location.href).href;
+    if (path.startsWith("/")) return new URL(path, window.location.origin).href;
+    return new URL("../" + path.replace(/^\/+/, ""), ASSET_BASE).href;
   }
 
   async function component(name) {
@@ -49,7 +52,7 @@
     state.loading[name] = (async () => {
       checkRuntime(name === "FolderFloat");
 
-      const response = await fetch("vendor/" + name + ".jsx?v=" + VERSION, { cache: "no-cache" });
+      const response = await fetch(new URL("vendor/" + name + ".jsx?v=" + VERSION, ASSET_BASE), { cache: "no-cache" });
       if (!response.ok) throw new Error("Component source unavailable: " + name);
 
       let source = await response.text();
@@ -234,7 +237,7 @@
       items: [
         { label: "ABOUT ME", value: { action: "about" } },
         { label: "GAME HUB", value: { url: "https://zongyou0530.github.io/game-hub/" } },
-        { label: "WATCHLIST", value: { url: "../watchlist.html" } }
+        { label: "WATCHLIST", value: { url: new URL("../watchlist.html", ASSET_BASE).href } }
       ],
       onSelect: value => {
         if (value && value.action === "about") openAbout();
@@ -243,7 +246,7 @@
     }));
 
     mountButton("manage-root", "管理", () => {
-      window.location.href = "../admin.html";
+      window.location.href = new URL("../admin.html", ASSET_BASE).href;
     });
   }
 
