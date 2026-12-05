@@ -623,9 +623,9 @@
 .card{
   filter:none!important;
   -webkit-filter:none!important;
-  transform:translate3d(0,var(--drag-y,0px),0) rotate(var(--drag-rotate,0deg)) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg))!important;
+  transform:translate3d(0,var(--drag-y,0px),0) rotate(var(--drag-rotate,0deg)) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg));
   transform-origin:50% 62%;
-  transition:transform .34s cubic-bezier(.2,.72,.18,1),opacity .55s ease!important;
+  transition:transform .34s cubic-bezier(.2,.72,.18,1),opacity .55s ease;
 }
 .card.is-dragging{
   transition:none!important;
