@@ -11,6 +11,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 
 .welcome {
+  position: relative;
+  width: 100%;
   min-height: 100svh;
   min-height: 100dvh;
   display: flex;
@@ -18,9 +20,12 @@ button, a { -webkit-tap-highlight-color: transparent; }
   align-items: center;
   justify-content: center;
   gap: 14px;
-  padding: 30px 24px 42px;
+  padding: 0;
   overflow: hidden;
-  background: radial-gradient(ellipse at 50% 44%, #20242b 0%, #111419 43%, #090a0d 80%);
+  background-color: #090a0d;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
   transition: opacity 420ms ease, transform 420ms ease;
 }
 .welcome.leaving {
@@ -30,9 +35,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 .fluid-glass-stage {
   position: relative;
-  width: min(100%, 980px);
-  height: min(62svh, 500px);
-  min-height: 340px;
+  width: 100vw;
+  height: 100svh;
+  height: 100dvh;
+  min-height: 100svh;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -42,11 +48,16 @@ button, a { -webkit-tap-highlight-color: transparent; }
   height: 100%;
 }
 .welcome-button {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: clamp(28px, 8vh, 76px);
   min-height: 64px;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 4px 0;
+  transform: translateX(-50%);
 }
 
 .home {
@@ -87,10 +98,10 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .folders-grid {
   width: min(100%, 920px);
   display: grid;
-  grid-template-columns: repeat(3, 200px);
+  grid-template-columns: 200px;
   justify-content: center;
   align-items: end;
-  gap: clamp(28px, 5vw, 76px);
+  gap: 0;
 }
 .folder-cell {
   width: 200px;
@@ -151,8 +162,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .about-empty { flex: 1; min-height: 180px; }
 
 @media (max-width: 700px) {
-  .welcome { padding: 24px 16px 34px; gap: 8px; }
-  .fluid-glass-stage { width: 100%; height: min(58svh, 430px); min-height: 300px; }
+  .welcome { padding: 0; gap: 8px; }
+  .fluid-glass-stage { width: 100vw; height: 100svh; height: 100dvh; min-height: 100svh; }
   .home { padding: 0 16px 40px; }
   .card-stage {
     width: calc(100% + 32px);
