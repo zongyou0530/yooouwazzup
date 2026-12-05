@@ -166,61 +166,81 @@
     },1150);
   }
   recallButton?.addEventListener("click",recallCard);
-  let swipeStartY=0,swipeStartX=0;
-  let drag=false,downX=0,downY=0,rotX=0,rotY=0,moved=false;
+  let swipeStartY=0,swipeStartX=0,dragStartX=0,dragStartY=0,dragDistance=0,drag=false,moved=false,rotX=0,rotY=0;
+  function beginCardDrag(x,y){
+    if(card.classList.contains("is-flipped")||scene.classList.contains("card-away")||sensorEnabled)return false;
+    drag=true;moved=false;dragStartX=swipeStartX=x;dragStartY=swipeStartY=y;dragDistance=0;
+    card.classList.add("is-dragging");
+    return true;
+  }
+  function updateCardDrag(x,y){
+    if(!drag)return;
+    const dx=x-dragStartX,dy=y-dragStartY;
+    dragDistance=Math.max(0,-dy);
+    if(Math.abs(dx)+Math.abs(dy)>7)moved=true;
+    rotX=clamp(dragDistance*.022,-2,9);
+    rotY=clamp(dx*.075,-13,13);
+    card.style.setProperty("--drag-y",(-dragDistance)+"px");
+    card.style.setProperty("--drag-rotate",clamp(dx*.035+dragDistance*.012,-12,12)+"deg");
+    card.style.setProperty("--tilt-x",rotX+"deg");
+    card.style.setProperty("--tilt-y",rotY+"deg");
+  }
+  function finishCardDrag(){
+    if(!drag)return;
+    drag=false;
+    const threshold=Math.max(105,card.getBoundingClientRect().height*.28);
+    card.classList.remove("is-dragging");
+    if(dragDistance>threshold){
+      card.dataset.dragged="true";
+      enterBackgroundMode();
+      card.style.removeProperty("--drag-y");
+      card.style.removeProperty("--drag-rotate");
+      resetTilt();
+      return;
+    }
+    if(moved)card.dataset.dragged="true";
+    card.style.setProperty("--drag-y","0px");
+    card.style.setProperty("--drag-rotate","0deg");
+    resetTilt();
+    window.setTimeout(()=>{
+      if(!drag&&!scene.classList.contains("card-away")){
+        card.style.removeProperty("--drag-y");
+        card.style.removeProperty("--drag-rotate");
+      }
+    },360);
+  }
   card.addEventListener("pointerdown",e=>{
-    if(e.pointerType==="touch")return;
-    if(card.classList.contains("is-flipped")||e.target.closest(".back-link")||sensorEnabled)return;
-    drag=true;moved=false;downX=e.clientX;downY=e.clientY;swipeStartY=e.clientY;swipeStartX=e.clientX;card.setPointerCapture(e.pointerId);
+    if(e.pointerType==="touch"||e.target.closest(".back-link"))return;
+    if(beginCardDrag(e.clientX,e.clientY))card.setPointerCapture(e.pointerId);
   });
   card.addEventListener("pointermove",e=>{
     if(e.pointerType==="touch")return;
-    if(card.classList.contains("is-flipped"))return;
-    if(drag){
-      const dx=e.clientX-downX,dy=e.clientY-downY;
-      if(Math.abs(dx)+Math.abs(dy)>5)moved=true;
-      rotY=clamp(rotY+dx*.18,-15,15);rotX=clamp(rotX-dy*.15,-12,12);
-      downX=e.clientX;downY=e.clientY;
-      card.style.setProperty("--tilt-x",rotX+"deg");card.style.setProperty("--tilt-y",rotY+"deg");light(e);
-    }else if(!sensorEnabled&&!matchMedia("(pointer: coarse)").matches){
+    if(drag){updateCardDrag(e.clientX,e.clientY);light(e);}
+    else if(!sensorEnabled&&!matchMedia("(pointer: coarse)").matches&&!card.classList.contains("is-flipped")){
       const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
       card.style.setProperty("--tilt-x",(-y*9)+"deg");card.style.setProperty("--tilt-y",(x*12)+"deg");light(e);
     }
   });
-  card.addEventListener("pointerup",e=>{
-    if(e.pointerType==="touch")return;
-    drag=false;
-    const swipeY=e.clientY-swipeStartY,swipeX=e.clientX-swipeStartX;
-    if(swipeY < -72 && Math.abs(swipeY)>Math.abs(swipeX)*1.15){card.dataset.dragged="true";enterBackgroundMode();return;}
-    if(moved)card.dataset.dragged="true";
-  });
-  card.addEventListener("pointercancel",e=>{if(e.pointerType!=="touch")drag=false;});
-  // iOS Safari: explicitly prevent the document from taking over a vertical swipe
-  // that starts on the card. Pointer Events alone can still hand the gesture to scrolling.
+  card.addEventListener("pointerup",e=>{if(e.pointerType!=="touch")finishCardDrag();});
+  card.addEventListener("pointercancel",e=>{if(e.pointerType!=="touch")finishCardDrag();});
+  // iOS Safari: keep the gesture on the card and move it continuously with the finger.
   card.addEventListener("touchstart",e=>{
-    if(card.classList.contains("is-flipped")||e.target.closest(".back-link")||sensorEnabled)return;
-    const t=e.changedTouches[0];drag=true;moved=false;
-    swipeStartY=downY=t.clientY;swipeStartX=downX=t.clientX;
+    if(e.target.closest(".back-link"))return;
+    const t=e.changedTouches[0];beginCardDrag(t.clientX,t.clientY);
   },{passive:true});
   card.addEventListener("touchmove",e=>{
     if(!drag||card.classList.contains("is-flipped"))return;
     if(e.cancelable)e.preventDefault();
-    const t=e.changedTouches[0],dx=t.clientX-downX,dy=t.clientY-downY;
-    if(Math.abs(t.clientX-swipeStartX)+Math.abs(t.clientY-swipeStartY)>7)moved=true;
-    rotY=clamp(rotY+dx*.12,-12,12);rotX=clamp(rotX-dy*.08,-10,10);
-    downX=t.clientX;downY=t.clientY;
-    card.style.setProperty("--tilt-x",rotX+"deg");card.style.setProperty("--tilt-y",rotY+"deg");
+    const t=e.changedTouches[0];updateCardDrag(t.clientX,t.clientY);
   },{passive:false});
-  card.addEventListener("touchend",e=>{
-    if(!drag)return;drag=false;
-    const t=e.changedTouches[0],swipeY=t.clientY-swipeStartY,swipeX=t.clientX-swipeStartX;
-    if(swipeY < -58 && Math.abs(swipeY)>Math.abs(swipeX)*1.1){card.dataset.dragged="true";enterBackgroundMode();return;}
-    if(moved)card.dataset.dragged="true";
-    resetTilt();
-  },{passive:true});
-  card.addEventListener("touchcancel",()=>{drag=false;resetTilt();},{passive:true});
+  card.addEventListener("touchend",()=>finishCardDrag(),{passive:true});
+  card.addEventListener("touchcancel",()=>finishCardDrag(),{passive:true});
   card.addEventListener("pointerleave",()=>{if(!drag&&!sensorEnabled)resetTilt();});
-  function resetTilt(){rotX=0;rotY=0;card.style.setProperty("--tilt-x","0deg");card.style.setProperty("--tilt-y","0deg");scene.style.setProperty("--ambient-shift-x","0px");scene.style.setProperty("--ambient-shift-y","0px");}
+  function resetTilt(){
+    rotX=0;rotY=0;
+    card.style.setProperty("--tilt-x","0deg");card.style.setProperty("--tilt-y","0deg");
+    scene.style.setProperty("--ambient-shift-x","0px");scene.style.setProperty("--ambient-shift-y","0px");
+  }
   function setSpecular(x,y,angle){
     card.style.setProperty("--light-x",clamp(x,0,100).toFixed(1)+"%");
     card.style.setProperty("--light-y",clamp(y,0,100).toFixed(1)+"%");
@@ -240,8 +260,8 @@
   scene.append(sensorButton);
   const versionLabel=document.createElement("div");
   versionLabel.className="site-version";
-  versionLabel.textContent="v1.2.4  ·  2026.12.05";
-  versionLabel.setAttribute("aria-label","版本 1.2.4，日期 2026 年 12 月 5 日");
+  versionLabel.textContent="v1.2.6  ·  2026.12.05";
+  versionLabel.setAttribute("aria-label","版本 1.2.6，日期 2026 年 12 月 5 日");
   scene.append(versionLabel);
   function onOrientation(event){
     if(event.beta===null||event.gamma===null||!Number.isFinite(event.beta)||!Number.isFinite(event.gamma))return;
