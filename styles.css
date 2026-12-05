@@ -652,3 +652,21 @@
   filter:none!important;
   -webkit-filter:none!important;
 }
+
+
+/* v1.2.7 — full-canvas, casually scattered collection */
+.ambient-item{
+  animation-duration:var(--float-duration,8s);
+  transform:translate(-50%,-50%) rotate(var(--rot));
+}
+@media(max-width:760px){
+  .ambient-item:nth-child(5),.ambient-item:nth-child(7){display:grid!important}
+}
+.scene.card-away .ambient{
+  inset:0;
+  overflow:visible;
+}
+.scene.card-away .ambient-item{
+  opacity:1;
+  visibility:visible;
+}
