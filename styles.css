@@ -539,3 +539,19 @@
 @media(prefers-reduced-motion:reduce){
   .ambient,.card,.gesture-hint,.recall-card{transition-duration:.01ms!important}
 }
+
+/* Interaction refinements: reserve the background for exploration after the card leaves. */
+.card{touch-action:none!important;-webkit-user-select:none;user-select:none}
+.ambient{pointer-events:auto!important}
+.ambient-item{pointer-events:none!important}
+.scene.card-away .ambient-item{pointer-events:auto!important}
+.scene:not(.card-away):not(.card-open) .ambient{cursor:pointer}
+.gesture-hint{bottom:108px!important;z-index:31!important}
+.gesture-hint span[hidden]{display:none!important}
+.recall-card{z-index:32!important}
+@media(max-width:760px){
+  .gesture-hint{bottom:104px!important;max-width:calc(100vw - 32px);font-size:8px}
+  .sensor-toggle{bottom:48px!important}
+  .site-version{bottom:23px!important}
+}
+@media(prefers-reduced-motion:reduce){.gesture-hint{transition-duration:.01ms!important}}
