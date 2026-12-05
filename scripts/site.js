@@ -147,15 +147,23 @@
     if(recallButton)recallButton.hidden=false;
     if(gestureHint)gestureHint.classList.remove("visible");
   }
+  let recallCleanupTimer=0;
   function recallCard(){
-    // Remove the away state, then explicitly clear the outgoing blur so the
-    // card cannot remain visually blurred after returning on mobile Safari.
+    // Switch to a crisp rendering state before restoring the card. Safari can
+    // retain the outgoing CSS filter when the away class is removed mid-transition.
+    if(recallCleanupTimer)clearTimeout(recallCleanupTimer);
+    scene.classList.add("card-returning");
     scene.classList.remove("card-away");
     card.removeAttribute("aria-hidden");
-    card.style.filter="drop-shadow(0 26px 34px rgba(0,0,0,.5))";
-    card.style.opacity="1";
+    card.style.removeProperty("filter");
+    card.style.removeProperty("opacity");
+    void card.offsetWidth;
     if(recallButton)recallButton.hidden=true;
     resetTilt();
+    recallCleanupTimer=window.setTimeout(()=>{
+      scene.classList.remove("card-returning");
+      recallCleanupTimer=0;
+    },1150);
   }
   recallButton?.addEventListener("click",recallCard);
   let swipeStartY=0,swipeStartX=0;
