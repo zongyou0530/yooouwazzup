@@ -141,10 +141,25 @@
     gestureHint.classList.add("visible");
     window.setTimeout(()=>gestureHint.classList.add("fade"),5200);
   },650);}
+  function showRecallButton(){
+    if(!recallButton)return;
+    recallButton.hidden=false;
+    recallButton.classList.remove("is-leaving");
+    requestAnimationFrame(()=>requestAnimationFrame(()=>recallButton.classList.add("is-visible")));
+  }
+  function hideRecallButton(){
+    if(!recallButton)return;
+    recallButton.classList.remove("is-visible");
+    recallButton.classList.add("is-leaving");
+    window.setTimeout(()=>{
+      if(!scene.classList.contains("card-away"))recallButton.hidden=true;
+      recallButton.classList.remove("is-leaving");
+    },620);
+  }
   function enterBackgroundMode(){
     if(card.classList.contains("is-flipped")||scene.classList.contains("card-away"))return;
     hideItem();scene.classList.remove("card-recalled");scene.classList.add("card-away");card.setAttribute("aria-hidden","true");
-    if(recallButton)recallButton.hidden=false;
+    showRecallButton();
     if(gestureHint)gestureHint.classList.remove("visible");
     // The background layout is fixed for this page session; leaving the card only reveals it.
   }
@@ -159,7 +174,7 @@
     card.style.removeProperty("filter");
     card.style.removeProperty("opacity");
     void card.offsetWidth;
-    if(recallButton)recallButton.hidden=true;
+    hideRecallButton();
     resetTilt();
     recallCleanupTimer=window.setTimeout(()=>{
       scene.classList.remove("card-returning");
@@ -264,8 +279,8 @@
   scene.append(sensorButton);
   const versionLabel=document.createElement("div");
   versionLabel.className="site-version";
-  versionLabel.textContent="v1.2.9  ·  2026.12.05";
-  versionLabel.setAttribute("aria-label","版本 1.2.8，日期 2026 年 12 月 5 日");
+  versionLabel.textContent="v1.3.0  ·  2026.12.05";
+  versionLabel.setAttribute("aria-label","版本 1.3.0，日期 2026 年 12 月 5 日");
   scene.append(versionLabel);
   function onOrientation(event){
     if(event.beta===null||event.gamma===null||!Number.isFinite(event.beta)||!Number.isFinite(event.gamma))return;
