@@ -126,6 +126,8 @@
     {label:"COLLECTIONS",sub:"ODDS & ENDS",items:[
       {label:"MMBCU",value:{title:"MMBCU",note:"曼巴 · 2026 電推。"}},
       {label:"Minecraft",value:{title:"Minecraft",note:"純原版生存、建築、農場，以及慢慢完成的世界。"}},
+      {label:"Pokémon",value:{title:"藏馬然特 色百背",note:"人生第一隻色違藏馬然特，超幸運。"}},
+      {label:"Game Hub",value:{title:"Game Hub",note:"遊戲入口、遊玩紀錄與直播收藏。",url:"https://zongyou0530.github.io/game-hub/",external:true}},
       {label:"Watchlist",value:{title:"Watchlist",note:"動畫、電影與影集收藏清單。",url:"../watchlist.html"}}
     ]}
   ];
@@ -170,6 +172,7 @@
     openDetail({title:value.title,note:value.note});
   }
 
+  $("about-trigger")?.addEventListener("click",()=>openDetail({title:"About ME",note:"A little corner of the internet, collecting the things I like and the moments I want to keep."}));
   $("enter-fallback").addEventListener("click",enterHome);
   bootWelcome();
 })();
