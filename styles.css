@@ -780,3 +780,36 @@
 }
 .card-front{transform:rotateY(0deg) translateZ(1px)}
 .card-back{transform:rotateY(180deg) translateZ(1px)}
+
+
+/* v1.3.3 — calmer tap feedback and one continuous card expansion */
+.ambient-item{
+  scale:1!important;
+  transition:scale .38s cubic-bezier(.2,.72,.18,1),filter .38s ease!important;
+  -webkit-tap-highlight-color:transparent;
+}
+.ambient-item:hover,.ambient-item:focus-visible{
+  scale:1.035!important;
+  filter:drop-shadow(0 10px 16px rgba(0,0,0,.42)) brightness(1.06)!important;
+}
+.ambient-item:active{
+  scale:.985!important;
+  filter:brightness(.94)!important;
+}
+.item-popover{
+  transform:translate3d(0,10px,0) scale(.985)!important;
+  filter:blur(5px)!important;
+  transition:opacity .34s cubic-bezier(.2,.72,.18,1),
+    transform .52s cubic-bezier(.2,.72,.18,1),
+    filter .42s ease,visibility .34s!important;
+}
+.item-popover.visible{
+  transform:translate3d(0,0,0) scale(1)!important;
+  filter:blur(0)!important;
+}
+.card.is-flipped{transition:none!important}
+.card.is-flipped .card-inner{transition:none!important}
+.card:not(.is-flipped){transform-origin:50% 62%}
+@media(prefers-reduced-motion:reduce){
+  .ambient-item,.item-popover{transition-duration:.01ms!important}
+}
