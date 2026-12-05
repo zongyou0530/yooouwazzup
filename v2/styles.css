@@ -190,3 +190,25 @@ button, a { -webkit-tap-highlight-color: transparent; }
     transition-duration: .01ms !important;
   }
 }
+/* Refined SpecularButton typography */
+.specular-button {
+  font-family: "DM Sans", "Avenir Next", "Noto Sans TC", sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+.specular-button__label {
+  font-family: inherit;
+}
+.welcome-button .specular-button {
+  min-width: 132px;
+  padding: 13px 28px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+}
+.manage-stage .specular-button {
+  padding: 12px 25px;
+  font-size: 0.82rem;
+  letter-spacing: 0.04em;
+}
