@@ -695,3 +695,22 @@
 .scene.card-away .card-sheen{
   opacity:1;
 }
+
+
+/* v1.2.9 — organic, fuller collage: varied scale and free-form spacing */
+.ambient-item{
+  width:var(--size)!important;
+  height:var(--size)!important;
+  padding:2px!important;
+}
+.ambient-item img{
+  display:block;
+  width:100%;
+  height:100%;
+  max-width:none;
+  max-height:none;
+  object-fit:contain;
+}
+@media(max-width:760px){
+  .ambient-item{width:var(--size)!important;height:var(--size)!important}
+}
