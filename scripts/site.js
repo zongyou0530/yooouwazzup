@@ -96,33 +96,62 @@
       card.style.transition="";
     };
   }
-  card.addEventListener("click",()=>{
-    if(card.dataset.dragged==="true"){card.dataset.dragged="false";return;}
-    const wasFlipped=card.classList.contains("is-flipped");
-    if(!wasFlipped){
+  const cardInner=card.querySelector(".card-inner");
+  let flipMotion=null;
+  function animateFlip(from,to,onfinish){
+    if(flipMotion)flipMotion.cancel();
+    const animation=cardInner.animate(
+      [{transform:`rotateY(${from}deg)`},{transform:`rotateY(${to}deg)`}],
+      {duration:920,easing:"cubic-bezier(.22,.72,.16,1)",fill:"forwards"}
+    );
+    flipMotion=animation;
+    animation.onfinish=()=>{
+      if(flipMotion!==animation)return;
+      animation.commitStyles();
+      animation.cancel();
+      flipMotion=null;
+      onfinish?.();
+    };
+  }
+  function openCard(){
+    const from=card.getBoundingClientRect();
+    card.style.position="fixed";card.style.margin="0";
+    card.style.left=from.left+"px";card.style.top=from.top+"px";
+    card.style.width=from.width+"px";card.style.height=from.height+"px";
+    card.style.transform="none";
+    card.classList.add("is-flipped");
+    scene.classList.add("card-open");
+    card.setAttribute("aria-pressed","true");
+    resetTilt();
+    const mobile=matchMedia("(max-width:760px)").matches;
+    const w=mobile?Math.min(340,innerWidth-36):Math.min(420,innerWidth*.88);
+    const h=mobile?Math.min(390,innerHeight*.70):Math.min(420,innerHeight*.76);
+    const target={left:(innerWidth-w)/2,top:(innerHeight-h)/2,width:w,height:h};
+    void card.offsetWidth;
+    cardInner.style.transform="rotateY(0deg)";
+    void cardInner.offsetWidth;
+    animateFlip(0,180);
+    moveCardTo(target,true);
+  }
+  function closeCard(){
+    // Keep the expanded card in place while its reverse face rotates back.
+    animateFlip(180,0,()=>{
       const from=card.getBoundingClientRect();
-      // Freeze the original box before enabling the fixed, centered expanded state.
-      card.style.position="fixed";card.style.margin="0";card.style.left=from.left+"px";card.style.top=from.top+"px";
-      card.style.width=from.width+"px";card.style.height=from.height+"px";card.style.transform="none";
-      card.classList.add("is-flipped");scene.classList.add("card-open");
-      card.setAttribute("aria-pressed","true");resetTilt();
-      const mobile=matchMedia("(max-width:760px)").matches;
-      const w=mobile?Math.min(340,innerWidth-36):Math.min(420,innerWidth*.88);
-      const h=mobile?Math.min(390,innerHeight*.70):Math.min(420,innerHeight*.76);
-      const target={left:(innerWidth-w)/2,top:(innerHeight-h)/2,width:w,height:h};
-      // Force style/layout so the flip face and target geometry start in the same frame.
-      void card.offsetWidth;
-      moveCardTo(target,true);
-    }else{
-      const from=card.getBoundingClientRect();
-      // Measure the original in-flow location without ever painting the temporary state.
       const fixed={position:card.style.position,margin:card.style.margin,left:card.style.left,top:card.style.top,width:card.style.width,height:card.style.height,transform:card.style.transform};
-      card.style.position="";card.style.margin="";card.style.left="";card.style.top="";card.style.width="";card.style.height="";card.style.transform="";
-      card.classList.remove("is-flipped");scene.classList.remove("card-open");card.setAttribute("aria-pressed","false");
+      card.classList.remove("is-flipped");
+      scene.classList.remove("card-open");
+      card.setAttribute("aria-pressed","false");
+      cardInner.style.transform="";
       const target=card.getBoundingClientRect();
       Object.entries(fixed).forEach(([key,value])=>card.style[key]=value);
       returnCardTo(target);
-    }
+    });
+  }
+  card.addEventListener("click",()=>{
+    if(card.dataset.dragged==="true"){card.dataset.dragged="false";return;}
+    if(cardMotion||flipMotion)return;
+    if(card.classList.contains("is-flipped"))closeCard();
+    else openCard();
   });
 
   const gestureHint=$("gesture-hint"),recallButton=$("recall-card");
@@ -279,7 +308,7 @@
   scene.append(sensorButton);
   const versionLabel=document.createElement("div");
   versionLabel.className="site-version";
-  versionLabel.textContent="v1.3.0  ·  2026.12.05";
+  versionLabel.textContent="v1.3.1  ·  2026.12.05";
   versionLabel.setAttribute("aria-label","版本 1.3.0，日期 2026 年 12 月 5 日");
   scene.append(versionLabel);
   function onOrientation(event){
