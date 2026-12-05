@@ -1,0 +1,18 @@
+{
+  "pages": {
+    "about": {
+      "eyebrow": "A PERSONAL NOTE",
+      "title": "About ME",
+      "lead": "A small archive of things I like, places I remember, and stories still unfolding.",
+      "paragraphs": [
+        "目前還沒用好...好難"
+      ],
+      "links": []
+    }
+  },
+  "watchlist": {
+    "title": "Watchlist",
+    "subtitle": "A personal record of stories watched and still waiting.",
+    "items": []
+  }
+}
