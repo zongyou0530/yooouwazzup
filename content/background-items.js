@@ -49,5 +49,11 @@ window.BACKGROUND_ITEMS = [
     "title": "TWICE",
     "note": "2026.03.21 TWICE This is for world tour in Taipei 6800看台區",
     "image": "assets/background/twice-b046fbc4.png"
+  },
+  {
+    "id": "item-da3599d4",
+    "title": "高師大好",
+    "note": "高師大 電機在燕巢...好山好水啊",
+    "image": "assets/background/item-da3599d4.png"
   }
 ];
