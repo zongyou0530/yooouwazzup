@@ -617,3 +617,38 @@
   filter:none!important;
   -webkit-filter:none!important;
 }
+
+
+/* v1.2.6 — no filter effects on the card: iOS Safari can retain filtered compositing after recall. */
+.card{
+  filter:none!important;
+  -webkit-filter:none!important;
+  transform:translate3d(0,var(--drag-y,0px),0) rotate(var(--drag-rotate,0deg)) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg))!important;
+  transform-origin:50% 62%;
+  transition:transform .34s cubic-bezier(.2,.72,.18,1),opacity .55s ease!important;
+}
+.card.is-dragging{
+  transition:none!important;
+  will-change:transform;
+}
+.scene.card-away .card{
+  filter:none!important;
+  -webkit-filter:none!important;
+  transform:translate3d(0,-125svh,0) rotate(-9deg)!important;
+  opacity:0!important;
+  transition:transform .72s cubic-bezier(.18,.72,.18,1),opacity .48s ease!important;
+}
+.scene.card-recalled .card,
+.scene.card-returning .card{
+  filter:none!important;
+  -webkit-filter:none!important;
+  opacity:1!important;
+}
+.scene.card-recalled .card-face,
+.scene.card-recalled .card-front,
+.scene.card-recalled .card-back{
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  filter:none!important;
+  -webkit-filter:none!important;
+}
