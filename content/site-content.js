@@ -7,6 +7,7 @@ window.SITE_CONTENT = {
     backKicker: "", backTitle: "", backIntro: "", backHint: "",
     links: [
       { id: "about", label: "About ME", caption: "", symbol: "" },
+      { id: "watchlist", label: "WATCHLIST", caption: "Anime · Movies · Series", symbol: "" },
       { id: "gamehub", label: "GAMEHUB", caption: "", symbol: "", url: "https://zongyou0530.github.io/game-hub/" },
       { id: "admin", label: "管理內容", caption: "", symbol: "" }
     ]
