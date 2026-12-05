@@ -99,10 +99,15 @@
   const cardInner=card.querySelector(".card-inner");
   let flipMotion=null;
   function animateFlip(from,to,onfinish){
-    if(flipMotion)flipMotion.cancel();
+    if(flipMotion){flipMotion.cancel();flipMotion=null;}
+    scene.classList.add("card-flipping");
+    cardInner.style.willChange="transform";
     const animation=cardInner.animate(
-      [{transform:`rotateY(${from}deg)`},{transform:`rotateY(${to}deg)`}],
-      {duration:920,easing:"cubic-bezier(.22,.72,.16,1)",fill:"forwards"}
+      [
+        {transform:`translateZ(0) rotateY(${from}deg)`},
+        {transform:`translateZ(0) rotateY(${to}deg)`}
+      ],
+      {duration:780,easing:"cubic-bezier(.2,.72,.18,1)",fill:"forwards"}
     );
     flipMotion=animation;
     animation.onfinish=()=>{
@@ -110,6 +115,8 @@
       animation.commitStyles();
       animation.cancel();
       flipMotion=null;
+      cardInner.style.willChange="";
+      scene.classList.remove("card-flipping");
       onfinish?.();
     };
   }
