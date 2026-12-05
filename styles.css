@@ -813,3 +813,52 @@
 @media(prefers-reduced-motion:reduce){
   .ambient-item,.item-popover{transition-duration:.01ms!important}
 }
+
+
+/* v1.3.4 — clear entrance for item details and a continuous recall motion */
+.item-popover.is-entering{
+  animation:item-detail-arrive .68s cubic-bezier(.18,.72,.18,1) both!important;
+}
+@keyframes item-detail-arrive{
+  0%{opacity:0;visibility:visible;filter:blur(10px);transform:translate3d(0,18px,0) scale(.94)}
+  62%{opacity:1;filter:blur(1px);transform:translate3d(0,-2px,0) scale(1.008)}
+  100%{opacity:1;visibility:visible;filter:blur(0);transform:translate3d(0,0,0) scale(1)}
+}
+.site-version{
+  opacity:0!important;
+  visibility:hidden!important;
+  filter:blur(8px);
+  -webkit-filter:blur(8px);
+  transform:translate(-50%,8px);
+  transition:opacity .62s ease,filter .7s ease,-webkit-filter .7s ease,transform .7s cubic-bezier(.18,.72,.18,1),visibility .62s!important;
+}
+.site-version.is-visible{
+  opacity:1!important;
+  visibility:visible!important;
+  filter:blur(0);
+  -webkit-filter:blur(0);
+  transform:translate(-50%,0);
+}
+.site-version.is-leaving{
+  opacity:0!important;
+  visibility:visible!important;
+  filter:blur(9px);
+  -webkit-filter:blur(9px);
+  transform:translate(-50%,-5px);
+}
+.scene.card-away .site-version{display:block!important}
+.scene.card-returning .card{
+  transition:none!important;
+  filter:none!important;
+  -webkit-filter:none!important;
+}
+.scene.card-returning .card{opacity:unset!important}
+@media(max-width:760px){
+  .scene.card-away .site-version{display:block!important}
+  .site-version{bottom:18px!important}
+  .recall-card{bottom:48px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .item-popover.is-entering{animation-duration:.01ms!important}
+  .site-version{transition-duration:.01ms!important;filter:none!important;-webkit-filter:none!important}
+}
