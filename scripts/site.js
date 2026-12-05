@@ -148,7 +148,12 @@
     if(gestureHint)gestureHint.classList.remove("visible");
   }
   function recallCard(){
-    scene.classList.remove("card-away");card.removeAttribute("aria-hidden");
+    // Remove the away state, then explicitly clear the outgoing blur so the
+    // card cannot remain visually blurred after returning on mobile Safari.
+    scene.classList.remove("card-away");
+    card.removeAttribute("aria-hidden");
+    card.style.filter="drop-shadow(0 26px 34px rgba(0,0,0,.5))";
+    card.style.opacity="1";
     if(recallButton)recallButton.hidden=true;
     resetTilt();
   }
