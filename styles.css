@@ -558,3 +558,34 @@
 
 /* The expanded reverse card remains vertically scrollable; only the closed card captures swipes. */
 .card.is-flipped{touch-action:pan-y!important}
+
+
+/* v1.2.2 — separate the hint, sensor control and version stamp on mobile. */
+@media(max-width:760px){
+  .gesture-hint{
+    bottom:154px!important;
+    z-index:31!important;
+    max-width:calc(100vw - 32px);
+  }
+  .sensor-toggle{
+    top:auto!important;
+    right:auto!important;
+    left:50%!important;
+    bottom:66px!important;
+    transform:translateX(-50%)!important;
+    z-index:30!important;
+  }
+  .site-version{
+    top:auto!important;
+    right:auto!important;
+    left:50%!important;
+    bottom:22px!important;
+    transform:translateX(-50%)!important;
+    text-align:center!important;
+  }
+  /* In background mode the recall control takes the lower control position. */
+  .scene.card-away .sensor-toggle,
+  .scene.card-away .site-version{
+    display:none!important;
+  }
+}
