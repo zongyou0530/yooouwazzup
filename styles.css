@@ -589,3 +589,11 @@
     display:none!important;
   }
 }
+
+
+/* Keep the recalled card crisp on iOS Safari; skip the outgoing blur transition. */
+.scene.card-returning .card{
+  filter:drop-shadow(0 26px 34px rgba(0,0,0,.5))!important;
+  opacity:1!important;
+  transition-property:transform,opacity!important;
+}
