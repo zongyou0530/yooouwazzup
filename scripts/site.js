@@ -143,7 +143,7 @@
   },650);}
   function enterBackgroundMode(){
     if(card.classList.contains("is-flipped")||scene.classList.contains("card-away"))return;
-    hideItem();scene.classList.add("card-away");card.setAttribute("aria-hidden","true");
+    hideItem();scene.classList.remove("card-recalled");scene.classList.add("card-away");card.setAttribute("aria-hidden","true");
     if(recallButton)recallButton.hidden=false;
     if(gestureHint)gestureHint.classList.remove("visible");
   }
@@ -152,7 +152,7 @@
     // Switch to a crisp rendering state before restoring the card. Safari can
     // retain the outgoing CSS filter when the away class is removed mid-transition.
     if(recallCleanupTimer)clearTimeout(recallCleanupTimer);
-    scene.classList.add("card-returning");
+    scene.classList.add("card-returning","card-recalled");
     scene.classList.remove("card-away");
     card.removeAttribute("aria-hidden");
     card.style.removeProperty("filter");
