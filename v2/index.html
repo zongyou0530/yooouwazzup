@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#08090b">
+  <meta name="description" content="Zongyooou — a personal interactive archive.">
+  <title>ZONGYOOOU — A Personal Space</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://raw.githubusercontent.com" crossorigin>
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=v2.0.1">
+  <link rel="stylesheet" href="vendor/FluidGlass.css?v=v2.0.1">
+  <link rel="stylesheet" href="vendor/SpecularButton.css?v=v2.0.1">
+  <link rel="stylesheet" href="vendor/ReflectiveCard.css?v=v2.0.1">
+  <link rel="stylesheet" href="vendor/FolderFloat.css?v=v2.0.1">
+</head>
+<body>
+  <main id="app" class="site-shell">
+    <section id="welcome" class="welcome" aria-label="Welcome">
+      <header class="topline">
+        <a class="wordmark" href="./" aria-label="Zongyooou home">Z<span>.</span></a>
+        <span class="topline-meta">PERSONAL DIGITAL SPACE <i></i> 2026</span>
+      </header>
+      <div class="welcome-center">
+        <p class="eyebrow reveal">AN INTERACTIVE PERSONAL ARCHIVE</p>
+        <div class="glass-stage" id="glass-stage">
+          <div class="glass-fallback" aria-hidden="true"><span></span></div>
+          <div id="fluid-glass-root" class="fluid-glass-root" aria-hidden="true"></div>
+        </div>
+        <div class="welcome-copy">
+          <h1> A SPACE<br><span>OF MY OWN.</span></h1>
+          <p>Little things. Personal stories. Everything in one place.</p>
+        </div>
+        <div id="specular-root" class="enter-wrap">
+          <button id="enter-fallback" class="enter-fallback" type="button">ENTER THE SPACE <span>↗</span></button>
+        </div>
+        <p class="interaction-note"><span class="live-dot"></span> MOVE TO INTERACT <b>·</b> TAP TO ENTER</p>
+      </div>
+      <div class="welcome-bottom"><span>DESIGNED TO BE EXPLORED</span><span>SCROLL IS OPTIONAL <i>↗</i></span></div>
+    </section>
+
+    <section id="home" class="home" aria-label="Personal homepage" hidden>
+      <header class="home-header">
+        <a class="home-wordmark" href="./">Z<span>.</span></a>
+        <span class="home-edition">PERSONAL ARCHIVE <i>—</i> 001</span>
+        <a class="manage-link" href="../admin.html"><span class="manage-icon">↗</span> 管理</a>
+      </header>
+
+      <section class="identity-section">
+        <div class="section-kicker"><span>01 / IDENTITY</span><span>THE PERSON BEHIND THE SPACE</span></div>
+        <div class="identity-layout">
+          <div class="identity-copy">
+            <p class="eyebrow">HELLO, I'M</p>
+            <h1>Zongyooou<span>.</span></h1>
+            <p class="identity-lead">A little corner of the internet, collecting the things I like and the moments I want to keep.</p>
+            <p class="identity-hint">DRAG / MOVE TO CATCH THE LIGHT<br> TAP THE CARD TO EXPLORE</p>
+          </div>
+          <div id="reflective-card-root" class="reflective-card-root">
+            <div class="card-fallback">
+              <img src="../assets/images/鹿丸.jpeg" alt="Zongyooou portrait">
+              <b>Zongyooou</b><small>ELECTRICAL ENGINEERING</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="archive-section" id="archive">
+        <div class="section-kicker"><span>02 / ARCHIVE</span><span>OPEN A FOLDER TO DISCOVER</span></div>
+        <div class="archive-heading">
+          <h2>Things I keep<span>.</span></h2>
+          <p>Different interests, one personal space.</p>
+        </div>
+        <div id="folders-root" class="folders-grid">
+          <div class="folder-placeholder"><span>01</span><b>LIFE</b><small>DAILY NOTES</small></div>
+          <div class="folder-placeholder"><span>02</span><b>INTERESTS</b><small>THINGS I LOVE</small></div>
+          <div class="folder-placeholder"><span>03</span><b>CAMPUS</b><small>STUDY & LIFE</small></div>
+          <div class="folder-placeholder"><span>04</span><b>COLLECTIONS</b><small>ODDS & ENDS</small></div>
+        </div>
+      </section>
+
+      <footer class="home-footer">
+        <a href="../watchlist.html">WATCHLIST <span>↗</span></a>
+        <a href="https://zongyou0530.github.io/game-hub/" target="_blank" rel="noopener">GAME HUB <span>↗</span></a>
+        <span>MADE OF LITTLE THINGS · 2026</span>
+      </footer>
+    </section>
+
+    <div id="detail-modal" class="detail-modal" aria-hidden="true">
+      <button class="modal-backdrop" type="button" data-close aria-label="Close"></button>
+      <article class="detail-panel">
+        <button class="modal-close" type="button" data-close aria-label="Close">×</button>
+        <p class="eyebrow" id="modal-kicker">PERSONAL ARCHIVE</p>
+        <h2 id="modal-title">A little note.</h2>
+        <p id="modal-copy"></p>
+        <a id="modal-link" href="#" hidden>OPEN <span>↗</span></a>
+      </article>
+    </div>
+    <div id="load-status" class="load-status" role="status" aria-live="polite"></div>
+  </main>
+  <script src="app.js?v=v2.0.1" defer></script>
+</body>
+</html>
