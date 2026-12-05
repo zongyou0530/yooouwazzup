@@ -39,12 +39,6 @@ window.BACKGROUND_ITEMS = [
     "y": 18
   },
   {
-    "id": "twice-a2e7a54a",
-    "title": "TWICE",
-    "note": "2026.03.21 TWICE This is for world tour in Taipei 6800看台區",
-    "image": "assets/background/twice-a2e7a54a.png"
-  },
-  {
     "id": "nknu-964c8a13",
     "title": "NKNU",
     "note": "高師大好 燕巢 好山好水。",
