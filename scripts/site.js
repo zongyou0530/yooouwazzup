@@ -264,7 +264,7 @@
   scene.append(sensorButton);
   const versionLabel=document.createElement("div");
   versionLabel.className="site-version";
-  versionLabel.textContent="v1.2.8  ·  2026.12.05";
+  versionLabel.textContent="v1.2.9  ·  2026.12.05";
   versionLabel.setAttribute("aria-label","版本 1.2.8，日期 2026 年 12 月 5 日");
   scene.append(versionLabel);
   function onOrientation(event){
@@ -343,39 +343,47 @@
     const rect=scene.getBoundingClientRect();
     const width=rect.width,height=rect.height;
     const mobile=matchMedia("(max-width:760px)").matches;
-    const safeTop=mobile?72:62;
-    const safeBottom=mobile?86:64;
+    const safeTop=mobile?76:70;
+    const safeBottom=mobile?104:82;
     const usableHeight=Math.max(1,height-safeTop-safeBottom);
     if(!count)return [];
-    // A jittered, shuffled grid gives every item a fair share of the canvas
-    // without producing rigid rows. Coordinates stay fixed for this page load.
-    const columns=Math.max(1,Math.ceil(Math.sqrt(count*width/usableHeight)));
-    const rows=Math.ceil(count/columns);
-    const cellWidth=width/columns;
-    const cellHeight=usableHeight/rows;
-    const slots=Array.from({length:count},(_,i)=>i);
-    for(let i=slots.length-1;i>0;i--){
-      const j=Math.floor(Math.random()*(i+1));
-      [slots[i],slots[j]]=[slots[j],slots[i]];
-    }
-    return slots.map(slot=>{
-      const col=slot%columns,row=Math.floor(slot/columns);
-      const jitterX=(Math.random()-.5)*.56;
-      const jitterY=(Math.random()-.5)*.56;
-      const x=(col+.5+jitterX)*cellWidth;
-      const y=safeTop+(row+.5+jitterY)*cellHeight;
-      return {x:x/width*100,y:y/height*100,cellWidth,cellHeight};
+    // Variable-sized, free-form placement: choose well-spaced random candidates,
+    // not grid cells. Each item's position is fixed until the next page load.
+    const baseSize=Math.sqrt(width*usableHeight/count)*(mobile?.68:.72);
+    const entries=Array.from({length:count},(_,index)=>({
+      index,
+      size:clamp(baseSize*(.76+Math.random()*.58),mobile?90:116,mobile?166:224)
+    })).sort((a,b)=>b.size-a.size);
+    const result=new Array(count);
+    const occupied=[];
+    entries.forEach(entry=>{
+      const radius=entry.size*.46;
+      const minX=Math.max(10,radius+5),maxX=Math.max(minX,width-radius-5);
+      const minY=safeTop+radius*.72,maxY=Math.max(minY,height-safeBottom-radius*.72);
+      let candidates=[];
+      for(let attempt=0;attempt<90;attempt++){
+        const x=minX+Math.random()*(maxX-minX);
+        const y=minY+Math.random()*(maxY-minY);
+        const nearest=occupied.length
+          ?Math.min(...occupied.map(other=>Math.hypot(x-other.x,y-other.y)-(radius+other.radius)*.34))
+          :Infinity;
+        candidates.push({x,y,score:nearest});
+      }
+      candidates.sort((a,b)=>b.score-a.score);
+      const shortlist=candidates.slice(0,Math.min(7,candidates.length));
+      const chosen=shortlist[Math.floor(Math.random()*shortlist.length)]||{x:width/2,y:height/2};
+      occupied.push({x:chosen.x,y:chosen.y,radius});
+      result[entry.index]={x:chosen.x/width*100,y:chosen.y/height*100,size:entry.size};
     });
+    return result;
   }
   const positions=choosePositions(items.length);
   items.forEach((item,i)=>{
-    const place=positions[i]||{x:50,y:50,cellWidth:90,cellHeight:90};
+    const place=positions[i]||{x:50,y:50,size:110};
     const el=document.createElement("button");el.className="ambient-item";el.type="button";el.dataset.itemId=item.id||"";
     el.setAttribute("aria-label",item.title+"："+item.note);
     el.style.setProperty("--x",place.x+"%");el.style.setProperty("--y",place.y+"%");
-    const mobile=matchMedia("(max-width:760px)").matches;
-    const densitySize=Math.min(place.cellWidth,place.cellHeight)*.52;
-    const size=clamp(densitySize*(.86+Math.random()*.24),mobile?44:54,mobile?96:126);
+    const size=place.size;
     el.style.setProperty("--size",size+"px");
     el.style.setProperty("--rot",(item.rotate??(Math.random()*26-13))+"deg");
     el.style.setProperty("--delay",(-Math.random()*8)+"s");
