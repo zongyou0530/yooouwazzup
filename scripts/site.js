@@ -28,7 +28,7 @@
     backLinks.append(b);
   });
   let cardMotion=null;
-  function moveCardTo(targetRect,opening){
+  function moveCardTo(targetRect,opening,fromTransform="none"){
     if(cardMotion)cardMotion.cancel();
     const from=card.getBoundingClientRect();
 
@@ -44,8 +44,8 @@
 
     const animation=card.animate(
       [
-        {left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px"},
-        {left:targetRect.left+"px",top:targetRect.top+"px",width:targetRect.width+"px",height:targetRect.height+"px"}
+        {left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px",transform:fromTransform},
+        {left:targetRect.left+"px",top:targetRect.top+"px",width:targetRect.width+"px",height:targetRect.height+"px",transform:"none"}
       ],
       {duration:1050,easing:"cubic-bezier(.22,.72,.18,1)",fill:"forwards"}
     );
@@ -115,10 +115,10 @@
   }
   function openCard(){
     const from=card.getBoundingClientRect();
+    const initialTransform=getComputedStyle(card).transform;
     card.style.position="fixed";card.style.margin="0";
     card.style.left=from.left+"px";card.style.top=from.top+"px";
     card.style.width=from.width+"px";card.style.height=from.height+"px";
-    card.style.transform="none";
     card.classList.add("is-flipped");
     scene.classList.add("card-open");
     card.setAttribute("aria-pressed","true");
@@ -131,7 +131,7 @@
     cardInner.style.transform="rotateY(0deg)";
     void cardInner.offsetWidth;
     animateFlip(0,180);
-    moveCardTo(target,true);
+    moveCardTo(target,true,initialTransform);
   }
   function closeCard(){
     // Keep the expanded card in place while its reverse face rotates back.
@@ -357,7 +357,7 @@
       // If the browser silently withholds sensor events, tell the user rather than implying success.
       sensorWatchdog=setTimeout(()=>{
         if(sensorEnabled&&!sensorSeen){
-          sensorButton.textContent="沒有感應資料・點擊重試";
+          sensorButton.textContent="沒有感應資料・檢查 Safari 權限";
           console.warn("No deviceorientation events received. Check browser motion/orientation permissions.");
         }
       },2500);
@@ -370,7 +370,11 @@
     }
   }
   sensorButton.addEventListener("click",async()=>{
-    if(sensorEnabled){stopSensor();return;}
+    if(sensorEnabled){
+      if(!sensorSeen){stopSensor();sensorButton.textContent="重新連線中…";await startSensor();}
+      else stopSensor();
+      return;
+    }
     sensorButton.hidden=false;
     await startSensor();
   });
@@ -442,7 +446,8 @@
       const span=document.createElement("span");span.textContent=item.symbol;el.append(span);
     }
     const show=()=>{if(scene.classList.contains("card-away"))showItem(item,el);else showGestureHint("上滑卡片看背景",2300);};
-    el.addEventListener("pointerenter",show);el.addEventListener("focus",show);
+    if(matchMedia("(hover: hover) and (pointer: fine)").matches)el.addEventListener("pointerenter",show);
+    el.addEventListener("focus",()=>{if(scene.classList.contains("card-away"))show();});
     el.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();show();});
     el.addEventListener("pointerleave",()=>{if(document.activeElement!==el)hideItem();});
     el.addEventListener("blur",hideItem);ambient.append(el);placed.push({el,item});
