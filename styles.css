@@ -862,3 +862,34 @@
   .item-popover.is-entering{animation-duration:.01ms!important}
   .site-version{transition-duration:.01ms!important;filter:none!important;-webkit-filter:none!important}
 }
+
+
+/* v1.3.6 — reduce iOS Safari paint work during the 3D card flip. */
+.card-inner{
+  transform:translateZ(0);
+  -webkit-transform:translateZ(0);
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+}
+.scene.card-flipping .card{
+  filter:none!important;
+  -webkit-filter:none!important;
+  box-shadow:none!important;
+}
+.scene.card-flipping .card-face{
+  box-shadow:none!important;
+}
+.scene.card-flipping .card-face:before{
+  display:none!important;
+}
+.scene.card-flipping .card-sheen{
+  mix-blend-mode:normal!important;
+  opacity:.12!important;
+  transition:none!important;
+}
+.scene.card-flipping .portrait-frame{
+  box-shadow:none!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .card-inner{will-change:auto!important}
+}
