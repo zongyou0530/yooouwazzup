@@ -1,121 +1,129 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const state = { loaded: {}, roots: [], buttonRoots: {}, entered: false };
+  const VERSION = "2.2.0";
+  const state = {
+    loaded: Object.create(null),
+    loading: Object.create(null),
+    roots: [],
+    buttonRoots: Object.create(null),
+    entered: false
+  };
 
-  const loadScript = src => new Promise((resolve, reject) => {
-    const existing = [...document.scripts].find(script => script.src === src);
-    if (existing) {
-      if (existing.dataset.loaded === "1") return resolve();
-      existing.addEventListener("load", resolve, { once: true });
-      existing.addEventListener("error", reject, { once: true });
-      return;
+  function checkRuntime(withMatter = false) {
+    if (!window.React || !window.ReactDOM || !window.Babel) {
+      throw new Error("V2 local React runtime did not load.");
     }
-    const script = document.createElement("script");
-    script.src = src;
-    script.async = true;
-    script.onload = () => { script.dataset.loaded = "1"; resolve(); };
-    script.onerror = () => reject(new Error("Script load failed: " + src));
-    document.head.append(script);
-  });
-
-  async function runtime(withMatter = false) {
-    if (!window.React) await loadScript("https://unpkg.com/react@18/umd/react.production.min.js");
-    if (!window.ReactDOM) await loadScript("https://unpkg.com/react-dom@18/umd/react-dom.production.min.js");
-    if (!window.Babel) await loadScript("https://unpkg.com/@babel/standalone/babel.min.js");
-    if (withMatter && !window.Matter) await loadScript("https://cdn.jsdelivr.net/npm/matter-js@0.20.0/build/matter.min.js");
+    if (withMatter && !window.Matter) {
+      throw new Error("V2 local Matter.js runtime did not load.");
+    }
   }
 
   async function component(name) {
     if (state.loaded[name]) return state.loaded[name];
-    await runtime(name === "FolderFloat");
-    const response = await fetch("vendor/" + name + ".jsx?v=v2.1.1");
-    if (!response.ok) throw new Error("Component source unavailable: " + name);
-    let source = await response.text();
-    source = source.replace(/^\s*import\s+[^;]+;\s*$/gm, "").replace(/^\s*['"]use client['"];?\s*/, "");
-    const prefix = "const {memo,useEffect,useLayoutEffect,useRef,useState,useCallback}=React;\n" +
-      "const Matter=window.Matter;\n" +
-      "const CheckmarkBadge01Icon={kind:'badge'}, FingerPrintIcon={kind:'finger'};\n" +
-      "const HugeiconsIcon=({icon,size=16})=>React.createElement('svg',{width:size,height:size,viewBox:'0 0 24 24',fill:'none',stroke:'currentColor',strokeWidth:1.6,strokeLinecap:'round',strokeLinejoin:'round','aria-hidden':'true'},icon.kind==='badge'?React.createElement(React.Fragment,null,React.createElement('path',{d:'M12 3l2.2 1.4 2.6.2 1.1 2.3 2 1.7-.5 2.6.5 2.6-2 1.7-1.1 2.3-2.6.2L12 19.5l-2.2-1.4-2.6-.2-1.1-2.3-2-1.7.5-2.6-.5-2.6 2-1.7 1.1-2.3 2.6-.2L12 3z'}),React.createElement('path',{d:'m8.5 11.8 2.2 2.1 4.7-4.8'})):React.createElement('path',{d:'M7 8.5a5 5 0 0 1 10 0v1.3M5 10V8a7 7 0 0 1 14 0v2m-14 2v1a7 7 0 0 0 14 0v-1m-9-3v4a2 2 0 0 0 4 0V9'}));";
-    const register = {
-      FluidGlass: "window.__RB.FluidGlass = FluidGlass;",
-      SpecularButton: "window.__RB.SpecularButton = SpecularButton;",
-      ReflectiveCard: "window.__RB.ReflectiveCard = memo(ReflectiveCard);",
-      FolderFloat: "window.__RB.FolderFloat = FolderFloat;"
-    };
-    source = source.replace(/export default memo\(ReflectiveCard\);/, register[name])
-      .replace(/export default SpecularButton;/, register[name])
-      .replace(/export default FluidGlass;/, register[name])
-      .replace(/export default function FolderFloat\(/, "function FolderFloat(");
-    if (name === "FolderFloat") source += "\n" + register[name];
-    const compiled = Babel.transform(prefix + "\n" + source, { presets: ["react"] }).code;
-    window.__RB = window.__RB || {};
-    new Function("React", "window", compiled)(React, window);
-    state.loaded[name] = window.__RB[name];
-    if (!state.loaded[name]) throw new Error("Component registration failed: " + name);
-    return state.loaded[name];
+    if (state.loading[name]) return state.loading[name];
+
+    state.loading[name] = (async () => {
+      checkRuntime(name === "FolderFloat");
+
+      const response = await fetch("vendor/" + name + ".jsx?v=" + VERSION, { cache: "no-cache" });
+      if (!response.ok) throw new Error("Component source unavailable: " + name);
+
+      let source = await response.text();
+      source = source
+        .replace(/^\s*import\s+[^;]+;\s*$/gm, "")
+        .replace(/^\s*['"]use client['"];?\s*/, "");
+
+      const prefix = [
+        "const {memo,useEffect,useLayoutEffect,useRef,useState,useCallback}=React;",
+        "const Matter=window.Matter;",
+        "const CheckmarkBadge01Icon=[",
+        "  ['path',{d:'M18.9905 19H19M18.9905 19C18.3678 19.6175 17.2393 19.4637 16.4479 19.4637C15.4765 19.4637 15.0087 19.6537 14.3154 20.347C13.7251 20.9374 12.9337 22 12 22C11.0663 22 10.2749 20.9374 9.68457 20.347C8.99128 19.6537 8.52349 19.4637 7.55206 19.4637C6.76068 19.4637 5.63218 19.6175 5.00949 19C4.38181 18.3776 4.53628 17.2444 4.53628 16.4479C4.53628 15.4414 4.31616 14.9786 3.59938 14.2618C2.53314 13.1956 2.00002 12.6624 2 12C2.00001 11.3375 2.53312 10.8044 3.59935 9.73817C4.2392 9.09832 4.53628 8.46428 4.53628 7.55206C4.53628 6.76065 4.38249 5.63214 5 5.00944C5.62243 4.38178 6.7556 4.53626 7.55208 4.53626C8.46427 4.53626 9.09832 4.2392 9.73815 3.59937C10.8044 2.53312 11.3375 2 12 2C12.6625 2 13.1956 2.53312 14.2618 3.59937C14.9015 4.23907 15.5355 4.53626 16.4479 4.53626C17.2393 4.53626 18.3679 4.38247 18.9906 5C19.6182 5.62243 19.4637 6.75559 19.4637 7.55206C19.4637 8.55858 19.6839 9.02137 20.4006 9.73817C21.4669 10.8044 22 11.3375 22 12C22 12.6624 21.4669 13.1956 20.4006 14.2618C19.6838 14.9786 19.4637 15.4414 19.4637 16.4479C19.4637 17.2444 19.6182 18.3776 18.9905 19Z',stroke:'currentColor',strokeWidth:'1.5',key:'0'}],",
+        "  ['path',{d:'M9 12.8929C9 12.8929 10.2 13.5447 10.8 14.5C10.8 14.5 12.6 10.75 15 9.5',stroke:'currentColor',strokeLinecap:'round',strokeLinejoin:'round',strokeWidth:'1.5',key:'1'}]",
+        "];",
+        "const FingerPrintIcon=[",
+        "  ['path',{d:'M7.42857 3.36201C11.3996 0.664089 17.136 2.12432 19.2301 6.41803M10.8571 21.9236C15.5839 22.5822 20 18.8952 20 14.2103V10.3333M7.42857 20.6058C5.35602 19.1977 4 16.8583 4 14.2103V9.75757C4 8.57285 4.27144 7.44988 4.75704 6.44444',stroke:'currentColor',strokeLinecap:'round',strokeLinejoin:'round',strokeWidth:'1.5',key:'0'}],",
+        "  ['path',{d:'M16 13.8C16 16.1196 14.2091 18 12 18C9.79086 18 8 16.1196 8 13.8V10.2C8 9.55584 8.13811 8.94555 8.38493 8.4M12 6C14.2091 6 16 7.8804 16 10.2',stroke:'currentColor',strokeLinecap:'round',strokeLinejoin:'round',strokeWidth:'1.5',key:'1'}],",
+        "  ['path',{d:'M12 10.5L12 13.5',stroke:'currentColor',strokeLinecap:'round',strokeLinejoin:'round',strokeWidth:'1.5',key:'2'}]",
+        "];",
+        "const HugeiconsIcon=({icon,size=24,strokeWidth,...rest})=>{",
+        "  const strokeProps=strokeWidth===undefined?{}:{strokeWidth,stroke:'currentColor'};",
+        "  const paths=icon.map(([tag,attrs])=>React.createElement(tag,{...attrs,...strokeProps,key:attrs.key}));",
+        "  return React.createElement('svg',{xmlns:'http://www.w3.org/2000/svg',width:size,height:size,viewBox:'0 0 24 24',fill:'none',color:'currentColor',...rest,...strokeProps},...paths);",
+        "};"
+      ].join("\n");
+
+      const register = {
+        FluidGlass: "window.__RB.FluidGlass = FluidGlass;",
+        SpecularButton: "window.__RB.SpecularButton = SpecularButton;",
+        ReflectiveCard: "window.__RB.ReflectiveCard = memo(ReflectiveCard);",
+        FolderFloat: "window.__RB.FolderFloat = FolderFloat;"
+      };
+
+      if (name === "FolderFloat") {
+        source = source.replace(/export default function FolderFloat\(/, "function FolderFloat(");
+        source += "\n" + register[name];
+      } else {
+        const exports = {
+          FluidGlass: ["export default FluidGlass;", register.FluidGlass],
+          SpecularButton: ["export default SpecularButton;", register.SpecularButton],
+          ReflectiveCard: ["export default memo(ReflectiveCard);", register.ReflectiveCard]
+        };
+        source = source.replace(exports[name][0], exports[name][1]);
+      }
+
+      window.__RB = window.__RB || {};
+      const compiled = Babel.transform(prefix + "\n" + source, {
+        presets: ["react"],
+        sourceType: "script"
+      }).code;
+
+      new Function("React", "window", compiled)(window.React, window);
+
+      const result = window.__RB[name];
+      if (!result) throw new Error("Component registration failed: " + name);
+      state.loaded[name] = result;
+      return result;
+    })();
+
+    try {
+      return await state.loading[name];
+    } finally {
+      delete state.loading[name];
+    }
   }
 
-  function mountButton(rootId, label, onClick, options = {}) {
+  function mountButton(rootId, label, onClick) {
     let root = state.buttonRoots[rootId];
     if (!root) {
       root = ReactDOM.createRoot($(rootId));
       state.buttonRoots[rootId] = root;
       state.roots.push(root);
     }
-    root.render(React.createElement(window.__RB.SpecularButton, {
-      size: options.size || "md",
-      radius: 999,
-      tint: "#dce7f5",
-      tintOpacity: 0.07,
-      blur: 9,
-      textColor: "#f1f4f8",
-      lineColor: "#d9e5f2",
-      baseColor: "#718297",
-      intensity: 0.92,
-      idleIntensity: 0.24,
-      shineSize: 11,
-      shineFade: 34,
-      thickness: 1.15,
-      glow: 0.8,
-      speed: 0.38,
-      followMouse: true,
-      proximity: 220,
-      autoAnimate: false,
-      onClick
-    }, label));
+    root.render(React.createElement(window.__RB.SpecularButton, { onClick }, label));
   }
 
   async function welcome() {
     try {
-      const [FluidGlass] = await Promise.all([component("FluidGlass"), component("SpecularButton")]);
-      const glass = ReactDOM.createRoot($("fluid-glass-root"));
-      state.roots.push(glass);
-      glass.render(React.createElement(FluidGlass, {
-        text: "WELCOME",
+      const [FluidGlass] = await Promise.all([
+        component("FluidGlass"),
+        component("SpecularButton")
+      ]);
+
+      const glassRoot = ReactDOM.createRoot($("fluid-glass-root"));
+      state.roots.push(glassRoot);
+      glassRoot.render(React.createElement(FluidGlass, {
+        text: "this is zongyou , welcome",
+        src: "https://raw.githubusercontent.com/DavidHDev/react-bits/main/public/assets/demo/night-sky.webp",
         shape: "torus",
-        shapes: ["torus", "lens", "blob", "diamond"],
-        size: 300,
-        refraction: 1.18,
-        dispersion: 0.38,
-        reflection: 1.25,
-        frost: 0,
-        color: "#dbe6f2",
-        shadow: 0.48,
-        elevation: 0.45,
+        size: 210,
         interaction: "follow",
-        smoothness: 0.58,
-        wobble: 0.48,
-        spin: 0.22,
-        idle: true,
-        morphOnClick: true,
-        intro: true,
-        maxDevicePixelRatio: 1.5,
         style: { width: "100%", height: "100%" }
       }));
-      mountButton("welcome-button", "enter", enterHome, { size: "lg" });
+
+      mountButton("welcome-button", "enter", enterHome);
     } catch (error) {
-      console.error(error);
-      $("welcome-fallback").addEventListener("click", enterHome);
+      console.error("V2 welcome components failed:", error);
+      document.documentElement.dataset.componentError = "welcome";
     }
   }
 
@@ -123,11 +131,18 @@
     if (state.entered) return;
     state.entered = true;
     $("welcome").classList.add("leaving");
-    setTimeout(async () => {
+
+    window.setTimeout(async () => {
       $("welcome").hidden = true;
       $("home").hidden = false;
+      requestAnimationFrame(() => $("home").classList.add("visible"));
       window.scrollTo(0, 0);
-      try { await home(); } catch (error) { console.error(error); }
+      try {
+        await home();
+      } catch (error) {
+        console.error("V2 home components failed:", error);
+        document.documentElement.dataset.componentError = "home";
+      }
     }, 420);
   }
 
@@ -141,10 +156,12 @@
     $("modal-content").replaceChildren();
     $("detail-modal").classList.add("open");
     $("detail-modal").setAttribute("aria-hidden", "false");
-    mountButton("modal-action", "返回", closeDetail, { size: "md" });
   }
 
-  document.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", closeDetail));
+  document.querySelectorAll("[data-close]").forEach(element => {
+    element.addEventListener("click", closeDetail);
+  });
+
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") closeDetail();
   });
@@ -155,41 +172,31 @@
       component("FolderFloat")
     ]);
 
-    const card = ReactDOM.createRoot($("reflective-card-root"));
-    state.roots.push(card);
-    card.render(React.createElement(ReflectiveCard, {
+    const cardRoot = ReactDOM.createRoot($("reflective-card-root"));
+    state.roots.push(cardRoot);
+    cardRoot.render(React.createElement(ReflectiveCard, {
       name: "蔡宗佑",
       role: "major in electrical engineering",
-      badge: "",
-      status: "",
-      idLabel: "",
-      idValue: "",
-      width: 300,
-      height: 420,
-      radius: 18,
       theme: "dark",
-      tint: "#dce6f2",
-      metalness: 0.98,
-      roughness: 0.22,
-      blurStrength: 7,
-      grayscale: 0.9,
-      warp: 0.62,
-      shine: 1.2,
-      bevel: 4,
-      glare: 0.5,
-      enableTilt: true,
-      tiltStrength: 10,
-      intro: true
+      videoSrc: "https://raw.githubusercontent.com/DavidHDev/react-bits/main/public/assets/demo/reflection-night.mp4",
+      width: 320,
+      height: 500,
+      radius: 24
     }));
 
-    mountButton("manage-root", "管理", () => {
-      window.location.href = "../admin.html";
-    });
-
     const folders = [
-      { label: "關於我", items: [{ label: "開啟", value: { action: "about" } }] },
-      { label: "game-hub", items: [{ label: "開啟", value: { url: "https://zongyou0530.github.io/game-hub/" } }] },
-      { label: "觀影", items: [] }
+      {
+        label: "關於我",
+        items: [{ label: "開啟", value: { action: "about" } }]
+      },
+      {
+        label: "game-hub",
+        items: [{ label: "開啟", value: { url: "https://zongyou0530.github.io/game-hub/" } }]
+      },
+      {
+        label: "觀影",
+        items: []
+      }
     ];
 
     const host = $("folders-root");
@@ -198,6 +205,7 @@
     folders.forEach(group => {
       const cell = document.createElement("div");
       cell.className = "folder-cell";
+
       const mount = document.createElement("div");
       mount.className = "folder-mount";
       cell.append(mount);
@@ -208,34 +216,17 @@
       root.render(React.createElement(FolderFloat, {
         items: group.items,
         label: group.label,
-        sublabel: " ",
         trigger: "hover",
-        defaultOpen: false,
-        closeOnSelect: true,
         physics: group.items.length > 0,
-        drift: 0.24,
-        folderColor: "#303944",
-        frontColor: "#45515f",
-        paperColor: "#dce3eb",
-        itemColor: "#e7edf4",
-        itemTextColor: "#202832",
-        labelColor: "#f2f5f8",
-        width: 160,
-        height: 118,
-        radius: 13,
-        spread: 138,
-        lift: 24,
-        tilt: 7,
-        flapAngle: 31,
-        restAngle: 14,
-        openDuration: 480,
-        stagger: 42,
-        bounce: 0.24,
         onSelect: value => {
           if (value && value.action === "about") openAbout();
           else if (value && value.url) window.location.href = value.url;
         }
       }));
+    });
+
+    mountButton("manage-root", "管理", () => {
+      window.location.href = "../admin.html";
     });
   }
 
