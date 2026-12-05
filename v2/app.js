@@ -142,6 +142,7 @@
       R.createElement("div",{className:"v2-card-bottom"},R.createElement("span",null,"A PERSONAL SPACE"),R.createElement("span",null,"✳"))
     );
     const cardRoot=ReactDOM.createRoot($("reflective-card-root"));
+    $("reflective-card-root").addEventListener("click",()=>openDetail({title:"About ME",note:"A little corner of the internet, collecting the things I like and the moments I want to keep."}),{once:true});
     cardRoot.render(R.createElement(ReflectiveCard,{
       name:"",role:"",badge:"",status:"",idLabel:"",idValue:"",
       width:330,height:470,radius:20,theme:"dark",tint:"#dce6f2",
