@@ -390,6 +390,8 @@ export default function FolderFloat({
                 {ItemButton ? (
                   <ItemButton
                     className="folder-float__glass-button"
+                    tabIndex={open ? 0 : -1}
+                    aria-hidden={!open}
                     size="sm"
                     radius={17}
                     tint="#dce7f5"
@@ -416,7 +418,7 @@ export default function FolderFloat({
                     {item.label}
                   </ItemButton>
                 ) : (
-                  <button type="button" onClick={e => {
+                  <button type="button" tabIndex={open ? 0 : -1} onClick={e => {
                     if (!world.current.live || e.detail === 0) pick(item, i);
                   }}>{item.label}</button>
                 )}
