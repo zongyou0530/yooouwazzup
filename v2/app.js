@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.5.1";
+  const VERSION = "3.5.2";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -342,8 +342,8 @@
       const [FluidGlass] = await Promise.all([component("FluidGlass"), component("SpecularButton")]);
       const image = resolveImage(state.settings.image);
       applyCoverBackground(image || DEFAULTS.image);
-      const welcomeTitle = state.settings.title || DEFAULTS.title;
-      document.title = welcomeTitle.replace(/\\n/g, " ").replace(/\n/g, " ");
+      const welcomeTitle = String(state.settings.title || DEFAULTS.title).replace(/\\n/g, "\n").replace(/\r\n?/g, "\n");
+      document.title = welcomeTitle.replace(/\n/g, " ");
       if (document.fonts && document.fonts.load) {
         try { await document.fonts.load('400 48px "Archivo Black"'); } catch (_) {}
       }
@@ -422,6 +422,7 @@
       state.galleryLoadCleanup();
       state.galleryLoadCleanup = null;
     }
+    $("detail-modal")?.querySelector(".gallery-loader")?.remove();
   }
 
   function startGalleryPreload(items, loader) {
@@ -430,55 +431,56 @@
     if (!loader || !total) return () => {};
     const percentNode = loader.querySelector(".gallery-loader__percent");
     const fillNode = loader.querySelector(".gallery-loader__fill");
-    const images = [], timers = [];
-    let completed = 0, active = true;
+    const activeImages = new Set(), timers = [];
+    let nextIndex = 0, completed = 0, active = true;
     const update = () => {
       if (!active) return;
       const percent = Math.min(100, Math.round((completed / total) * 100));
       if (percentNode) percentNode.textContent = percent + "%";
       if (fillNode) fillNode.style.width = percent + "%";
       loader.setAttribute("aria-valuenow", String(percent));
-      if (completed >= total) {
-        loader.classList.add("is-complete");
+      if (completed >= total) timers.push(window.setTimeout(() => {
+        if (!active) return;
+        loader.classList.add("is-progress-hidden");
         timers.push(window.setTimeout(() => {
           if (!active) return;
-          loader.classList.add("is-progress-hidden");
-          timers.push(window.setTimeout(() => {
-            if (!active) return;
-            loader.classList.add("is-leaving");
-            timers.push(window.setTimeout(() => { if (active) loader.remove(); }, 650));
-          }, 280));
-        }, 2000));
+          loader.classList.add("is-leaving");
+          timers.push(window.setTimeout(() => { if (active) loader.remove(); }, 650));
+        }, 280));
+      }, 2000));
+    };
+    const pump = () => {
+      if (!active) return;
+      while (activeImages.size < 2 && nextIndex < total) {
+        const image = new Image();
+        activeImages.add(image);
+        image.decoding = "async";
+        try { image.fetchPriority = "low"; } catch (_) {}
+        let settled = false;
+        const settle = () => {
+          if (settled || !active) return;
+          settled = true;
+          image.onload = null; image.onerror = null;
+          activeImages.delete(image);
+          image.removeAttribute("src");
+          completed += 1; update(); pump();
+        };
+        const decoded = () => {
+          if (typeof image.decode !== "function") { settle(); return; }
+          try { Promise.resolve(image.decode()).catch(() => {}).then(settle); }
+          catch (_) { settle(); }
+        };
+        image.onload = decoded; image.onerror = settle;
+        image.src = urls[nextIndex++];
+        if (image.complete) { if (image.naturalWidth > 0) decoded(); else settle(); }
       }
     };
-    urls.forEach(url => {
-      const image = new Image();
-      images.push(image);
-      image.decoding = "async";
-      try { image.fetchPriority = "low"; } catch (_) {}
-      let settled = false;
-      const settle = () => {
-        if (settled || !active) return;
-        settled = true;
-        completed += 1;
-        update();
-      };
-      const decoded = () => {
-        if (typeof image.decode !== "function") { settle(); return; }
-        Promise.resolve().then(() => image.decode()).catch(() => {}).then(settle);
-      };
-      image.onload = decoded;
-      image.onerror = settle;
-      image.src = url;
-      if (image.complete) {
-        if (image.naturalWidth > 0) decoded();
-        else settle();
-      }
-    });
+    pump();
     return () => {
       active = false;
       timers.forEach(timer => window.clearTimeout(timer));
-      images.forEach(image => { image.onload = null; image.onerror = null; });
+      activeImages.forEach(image => { image.onload = null; image.onerror = null; image.removeAttribute("src"); });
+      activeImages.clear();
     };
   }
 
@@ -558,8 +560,8 @@
     $("modal-title").textContent = "";
     $("modal-content").replaceChildren();
     document.body.style.overflow = "hidden";
-    $("detail-modal").classList.add("gallery-opening");
-    $("detail-modal").setAttribute("aria-hidden", "false");
+    modal.classList.add("gallery-opening");
+    modal.setAttribute("aria-hidden", "false");
 
     const gallery = state.settings.gallery || DEFAULTS.gallery;
     const items = (gallery.items || []).filter(item => item && item.image).map(item => ({
@@ -587,15 +589,12 @@
       empty.className = "gallery-empty";
       empty.textContent = "GALLERY 尚未新增圖片";
       $("modal-content").append(empty);
-      requestAnimationFrame(() => $("detail-modal").classList.add("open"));
-      $("detail-modal").setAttribute("aria-hidden", "false");
+      requestAnimationFrame(() => { modal.classList.add("open"); modal.setAttribute("aria-hidden", "false"); });
       return;
     }
 
     const stage = document.createElement("div");
     stage.className = "gallery-stage dome-gallery-stage";
-    const galleryHost = document.createElement("div");
-    galleryHost.className = "dome-gallery-root";
     const loader = document.createElement("div");
     loader.className = "gallery-loader";
     loader.setAttribute("role", "progressbar");
@@ -604,30 +603,32 @@
     loader.setAttribute("aria-valuemax", "100");
     loader.setAttribute("aria-valuenow", "0");
     loader.innerHTML = '<div class="gallery-loader__backdrop"></div><div class="gallery-loader__content"><span class="gallery-loader__percent">0%</span><span class="gallery-loader__track"><span class="gallery-loader__fill"></span></span></div>';
-    stage.append(galleryHost, loader);
     $("modal-content").append(stage);
-    state.galleryLoadCleanup = startGalleryPreload(items, loader);
+    modal.append(loader);
 
     requestAnimationFrame(() => {
       if (openToken !== state.galleryOpenToken) return;
-      $("detail-modal").classList.add("open");
-      $("detail-modal").setAttribute("aria-hidden", "false");
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
     });
 
     try {
       const DomeGallery = await component("DomeGallery");
       if (openToken !== state.galleryOpenToken) return;
-      const root = ReactDOM.createRoot(galleryHost);
+      const root = ReactDOM.createRoot(stage);
       state.galleryRoot = root;
       root.render(React.createElement(DomeGallery, { items }));
+      requestAnimationFrame(() => {
+        if (openToken !== state.galleryOpenToken || !loader.isConnected) return;
+        state.galleryLoadCleanup = startGalleryPreload(items, loader);
+      });
     } catch (error) {
       if (openToken !== state.galleryOpenToken) return;
       console.error("DomeGallery failed:", error);
       stopGalleryPreload();
       stage.remove();
       $("modal-content").textContent = "GALLERY 載入失敗，請稍後再試。";
-      requestAnimationFrame(() => $("detail-modal").classList.add("open"));
-      $("detail-modal").setAttribute("aria-hidden", "false");
+      requestAnimationFrame(() => { modal.classList.add("open"); modal.setAttribute("aria-hidden", "false"); });
     }
   }
 
@@ -686,6 +687,13 @@
       theme: "dark",
       imageSrc: state.settings.cardReflectionImage ? resolveImage(state.settings.cardReflectionImage) : "",
       videoSrc: state.settings.cardReflectionImage ? "" : "https://raw.githubusercontent.com/DavidHDev/react-bits/main/public/assets/demo/reflection-night.mp4",
+      metalness: .14,
+      roughness: .92,
+      blurStrength: 18,
+      shine: .08,
+      glare: .035,
+      bevel: 1.4,
+      warp: .22,
       width: 320,
       height: 500,
       radius: 24
