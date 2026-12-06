@@ -927,3 +927,12 @@ body>.detail-modal:has(>.detail-panel.gallery-panel) .gallery-stage,body>.detail
   object-fit: cover !important;
   object-position: 50% 50%;
 }
+
+/* 3.2.4 — gallery detail titles use Noto Serif TC with a stronger editorial weight. */
+.dome-project-content h2 {
+  font-family: "Noto Serif TC", "Songti TC", "PMingLiU", "STSong", serif !important;
+  font-weight: 600 !important;
+}
+@media (max-width: 767px) {
+  .dome-project-content h2 { font-weight: 600 !important; }
+}
