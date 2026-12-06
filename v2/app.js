@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "2.8.5";
+  const VERSION = "2.9.0";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -85,6 +85,7 @@
         window.__MorphDeps = { ...(window.__MorphDeps || {}), gsap };
         window.__AnimDeps = { ScrollTrigger };
       }
+      if (name === "DomeGallery" && !window.__DomeDeps?.gsap) { const mod = await import("https://esm.sh/gsap@3.13.0"); window.__DomeDeps = { gsap: mod.gsap || mod.default?.gsap || mod.default }; }
       if (name === "MorphSlider" && !window.__MorphDeps?.Renderer) {
         const [oglModule, gsapModule] = await Promise.all([
           import("https://esm.sh/ogl@1.0.11"),
@@ -126,11 +127,12 @@
         ReflectiveCard: "window.__RB.ReflectiveCard = memo(ReflectiveCard);",
         FolderFloat: "window.__RB.FolderFloat = FolderFloat;",
         MorphSlider: "window.__RB.MorphSlider = MorphSlider;",
+        DomeGallery: "window.__RB.DomeGallery = DomeGallery;",
         Masonry: "window.__RB.Masonry = Masonry;",
         AnimatedContent: "window.__RB.AnimatedContent = AnimatedContent;"
       };
 
-      if (name === "FolderFloat" || name === "MorphSlider") {
+      if (name === "FolderFloat" || name === "MorphSlider" || name === "DomeGallery") {
         source = source.replace(new RegExp("export default function " + name + "\\("), "function " + name + "(");
         source += "\n" + register[name];
       } else if (name === "Masonry") {
@@ -277,7 +279,6 @@
         className: "detail-home-button", size: "md", radius: 999,
         "aria-label": "回到首頁", title: "回到首頁"
       });
-      const AnimatedContent = await component("AnimatedContent");
       const about = state.about || {};
       const paragraphs = Array.isArray(about.paragraphs) ? about.paragraphs.filter(Boolean) : [];
       const children = [
@@ -288,10 +289,7 @@
       ].filter(Boolean);
       const root = ReactDOM.createRoot($("modal-content"));
       state.aboutRoot = root;
-      root.render(React.createElement(AnimatedContent, {
-        className: "about-editorial", trigger: "mount", distance: 24,
-        duration: 0.9, ease: "power3.out", blur: 8, stagger: 0.12
-      }, ...children));
+      root.render(React.createElement("div", { className: "about-editorial about-editorial-visible" }, ...children));
       requestAnimationFrame(() => {
         $("detail-modal").classList.add("open");
         $("detail-modal").setAttribute("aria-hidden", "false");
@@ -334,54 +332,20 @@
       return;
     }
     try {
-      const MorphSlider = await component("MorphSlider");
+      const DomeGallery = await component("DomeGallery");
       const stage = document.createElement("div");
-      stage.className = "gallery-stage";
+      stage.className = "gallery-stage dome-gallery-stage";
       $("modal-content").append(stage);
       const root = ReactDOM.createRoot(stage);
       state.galleryRoot = root;
-      root.render(React.createElement(MorphSlider, {
-        items, transition: gallery.transition || "melt",
-        duration: Number(gallery.duration) || 1.1,
-        autoplay: Boolean(gallery.autoplay),
-        autoplayDelay: Number(gallery.autoplayDelay) || 4,
-        loop: true, radius: 16, showCaptions: true,
-        showControls: true, showIndicators: true
-      }));
+      root.render(React.createElement(DomeGallery, { items }));
       requestAnimationFrame(() => {
         $("detail-modal").classList.add("open");
         $("detail-modal").setAttribute("aria-hidden", "false");
       });
     } catch (error) {
-      console.error("MorphSlider failed; using image fallback:", error);
-      const host = $("modal-content");
-      host.replaceChildren();
-      const fallback = document.createElement("div");
-      fallback.className = "gallery-fallback";
-      const image = document.createElement("img");
-      image.alt = "";
-      const caption = document.createElement("p");
-      caption.className = "gallery-fallback-caption";
-      const previous = document.createElement("button");
-      previous.type = "button";
-      previous.className = "gallery-fallback-control";
-      previous.setAttribute("aria-label", "上一張");
-      previous.textContent = "‹";
-      const next = document.createElement("button");
-      next.type = "button";
-      next.className = "gallery-fallback-control";
-      next.setAttribute("aria-label", "下一張");
-      next.textContent = "›";
-      let index = 0;
-      const show = () => {
-        image.src = items[index].image;
-        caption.textContent = items[index].caption || "";
-      };
-      previous.addEventListener("click", () => { index = (index - 1 + items.length) % items.length; show(); });
-      next.addEventListener("click", () => { index = (index + 1) % items.length; show(); });
-      fallback.append(previous, image, next, caption);
-      host.append(fallback);
-      show();
+      console.error("DomeGallery failed:", error);
+      $("modal-content").textContent = "GALLERY 載入失敗，請稍後再試。";
       requestAnimationFrame(() => {
         $("detail-modal").classList.add("open");
         $("detail-modal").setAttribute("aria-hidden", "false");
