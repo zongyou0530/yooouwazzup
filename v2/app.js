@@ -151,7 +151,6 @@
       state.roots.push(glassRoot);
       glassRoot.render(React.createElement(FluidGlass, {
         text: state.settings.title || DEFAULTS.title,
-        fontFamily: '"Space Grotesk", "Noto Sans TC", sans-serif',
         fontWeight: 600,
         src: image || DEFAULTS.image,
         shape: "torus",
