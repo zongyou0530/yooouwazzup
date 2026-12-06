@@ -49,13 +49,8 @@ void main() {
   vec2 w = gl_FragCoord.xy / uRatio;
   vec2 uv = vec2(w.x, uView.y - w.y) / uView;
   vec4 color = uBackground;
-  if (uMediaOn > 0.5) {
-    vec2 m = (uv - uMediaRect.xy) / uMediaRect.zw;
-    if (m.x >= 0.0 && m.y >= 0.0 && m.x <= 1.0 && m.y <= 1.0) {
-      vec4 media = texture(uMedia, m);
-      color = media + color * (1.0 - media.a);
-    }
-  }
+  // The photograph is rendered once by #cover-image underneath this canvas.
+  // Keep only text in the fallback pass; media remains available to the lens shader.
   if (uTextOn > 0.5) {
     vec4 text = texture(uText, uv);
     color = text + color * (1.0 - text.a);
@@ -189,6 +184,18 @@ vec4 content(vec2 w, vec2 gx, vec2 gy) {
     vec4 media = textureGrad(uMedia, m, dx / uMediaRect.zw, dy / uMediaRect.zw) * inside.x * inside.y;
     color = media + color * (1.0 - media.a);
   }
+  if (uTextOn > 0.5) {
+    vec4 text = textureGrad(uText, uv, dx, dy);
+    color = text + color * (1.0 - text.a);
+  }
+  return color;
+}
+
+vec4 overlayContent(vec2 w, vec2 gx, vec2 gy) {
+  vec2 uv = vec2(w.x, uView.y - w.y) / uView;
+  vec2 dx = vec2(gx.x, -gx.y) / uView;
+  vec2 dy = vec2(gy.x, -gy.y) / uView;
+  vec4 color = uBackground;
   if (uTextOn > 0.5) {
     vec4 text = textureGrad(uText, uv, dx, dy);
     color = text + color * (1.0 - text.a);
@@ -456,7 +463,7 @@ void main() {
   vec2 wx = dFdx(w);
   vec2 wy = dFdy(w);
 
-  vec4 background = shade(content(w, wx, wy), lighting(w, 1.0));
+  vec4 background = overlayContent(w, wx, wy);
   vec4 tone = tr.mode > 0.5 ? content(uCenter.xy, vec2(uBound * 1.4, 0.0), vec2(0.0, uBound * 1.4)) : vec4(0.0);
   vec4 color = shadeTrace(tr, rd, background, tone, w, tx, ty, rx, ry);
   ${supersample ? SUPERSAMPLE : ''}
