@@ -731,7 +731,7 @@ html, body, #app {
   -webkit-backdrop-filter: blur(12px) brightness(.52);
   backdrop-filter: blur(12px) brightness(.52);
   opacity: 1;
-  pointer-events: none;
+  pointer-events: auto;
   transition: opacity 680ms ease;
 }
 #lanyard-root { z-index: 1; }
@@ -749,7 +749,7 @@ html, body, #app {
   height: 100dvh;
   overflow: hidden;
   background: transparent;
-  pointer-events: none;
+  pointer-events: auto;
 }
 #lanyard-root {
   position: absolute;
