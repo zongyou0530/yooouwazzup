@@ -652,7 +652,7 @@ html:has(.detail-modal.open .detail-panel.gallery-panel) #app { width:100%; heig
 .dome-project-content{min-width:0;display:flex;flex-direction:column;justify-content:center;padding:clamp(10px,2vw,30px) clamp(8px,1vw,18px);color:#191a18}
 .dome-project-kicker{display:flex;align-items:center;gap:14px;color:#85867f;font:11px/1.4 ui-monospace,monospace;letter-spacing:.12em}
 .dome-project-kicker i{font:inherit;font-family:inherit;padding:5px 9px;border-radius:99px;background:#e8e8e2;color:#55564f}
-.dome-project-content h2{margin:clamp(22px,4vh,48px) 0 18px;font-size:clamp(30px,4vw,58px);line-height:1.02;font-weight:550;letter-spacing:-.045em;overflow-wrap:anywhere}
+.dome-project-content h2{margin:clamp(22px,4vh,48px) 0 18px;font-family:"Songti TC","Noto Serif TC","PMingLiU","STSong",serif;font-size:clamp(30px,4vw,58px);line-height:1.18;font-weight:500;letter-spacing:.015em;overflow-wrap:anywhere}
 .dome-project-description{margin:0;color:#666860;font-size:clamp(14px,1.25vw,16px);line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
 .dome-project-fields{display:grid;gap:14px;margin:clamp(24px,5vh,54px) 0 0;padding-top:18px;border-top:1px solid #d9dad3}
 .dome-project-fields>div{display:grid;grid-template-columns:82px 1fr;gap:10px;font-size:13px;line-height:1.6}
@@ -662,7 +662,7 @@ html:has(.detail-modal.open .detail-panel.gallery-panel) #app { width:100%; heig
  .dome-project-panel{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:14px;padding:10px}
  .dome-project-photo{height:100%;min-height:0;border-radius:13px}
  .dome-project-content{padding:4px 8px 8px;max-height:34%;overflow:auto}
- .dome-project-content h2{margin:10px 0 8px;font-size:clamp(23px,7vw,34px)}
+ .dome-project-content h2{margin:10px 0 8px;font-family:"Songti TC","Noto Serif TC","PMingLiU","STSong",serif;font-size:clamp(23px,7vw,34px);line-height:1.25}
  .dome-project-description{font-size:13px;line-height:1.65}
  .dome-project-fields{grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;padding-top:10px}
  .dome-project-fields>div{grid-template-columns:1fr;gap:2px;font-size:11px}
