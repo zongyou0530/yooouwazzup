@@ -125,6 +125,18 @@
         "client": "",
         "services": [],
         "alt": ""
+      },
+      {
+        "id": "gallery-fa11b1ec",
+        "image": "assets/archive/cover-9de1fde3-bf1.jpg",
+        "caption": "歸燕 咖喱卡拉雞烏龍麵",
+        "title": "歸燕 咖喱卡拉雞烏龍麵",
+        "category": "food",
+        "year": "2026",
+        "description": "超好吃 只要90塊 而且有紅蘿蔔馬鈴薯花椰菜玉米\n但已經兩次我點卡拉雞他做成雞腿 雞腿就很普通\n但咖喱是超級濃的 好吃",
+        "client": "",
+        "services": [],
+        "alt": ""
       }
     ],
     "transition": "melt",
