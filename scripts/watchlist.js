@@ -7,13 +7,16 @@ const statusLabels={completed:"WATCHED",watching:"IN PROGRESS",planned:"ON THE L
 async function loadSpecularButton(){
   if(window.__WatchSpecularButton)return window.__WatchSpecularButton;
   if(!window.React||!window.ReactDOM||!window.Babel)throw new Error("React runtime unavailable");
-  const response=await fetch("v2/vendor/SpecularButton.jsx?v=2.8.2",{cache:"no-cache"});
+  const response=await fetch(new URL("v2/vendor/SpecularButton.jsx?v=2.8.4",window.__WATCHLIST_BASE||document.baseURI).href,{cache:"no-cache"});
   if(!response.ok)throw new Error("SpecularButton source unavailable");
   let source=await response.text();
-  source=source.replace(/^\\s*import\\s+[^;]+;\\s*$/gm,"").replace(/^\\s*['"]use client['"];?\\s*/,"");
+  source=source
+    .replace(/^\s*import\s+[^;]+;\s*$/gm,"")
+    .replace(/^\s*["']use client["'];?\s*/,"");
   source=source.replace("export default SpecularButton;","window.__WatchSpecularButton=SpecularButton;");
-  const compiled=Babel.transform("const {useEffect,useRef}=React;\\n"+source,{presets:["react"],sourceType:"script"}).code;
+  const compiled=Babel.transform("const {useEffect,useRef}=React;\n"+source,{presets:["react"],sourceType:"script"}).code;
   new Function("React","window",compiled)(window.React,window);
+  if(!window.__WatchSpecularButton)throw new Error("SpecularButton registration failed");
   return window.__WatchSpecularButton;
 }
 function mountArchiveHome(){
@@ -34,7 +37,7 @@ async function loadMasonry(){
     if(!window.React||!window.ReactDOM||!window.Babel)throw new Error("React runtime unavailable");
     const icons=await import("https://esm.sh/@hugeicons/core-free-icons@4.3.3");
     window.__MasonryDeps={ArrowLeft01Icon:icons.ArrowLeft01Icon,ArrowRight01Icon:icons.ArrowRight01Icon,ArrowUpRight01Icon:icons.ArrowUpRight01Icon,Cancel01Icon:icons.Cancel01Icon};
-    const response=await fetch("v2/vendor/Masonry.jsx?v=2.7.0",{cache:"no-cache"});
+    const response=await fetch(new URL("v2/vendor/Masonry.jsx?v=2.7.0",window.__WATCHLIST_BASE||document.baseURI).href,{cache:"no-cache"});
     if(!response.ok)throw new Error("Masonry source unavailable");
     let source=await response.text();
     source=source.replace(/^\s*import\s+[^;]+;\s*$/gm,"").replace(/^\s*['"]use client['"];?\s*/,"");
@@ -55,7 +58,7 @@ async function loadMasonry(){
 
 async function init(){
   try{
-    const r=await fetch("content/archive-data.json?v="+Date.now());
+    const r=await fetch(new URL("content/archive-data.json?v="+Date.now(),window.__WATCHLIST_BASE||document.baseURI).href);
     if(!r.ok)throw Error();
     const data=await r.json();
     items=data.watchlist?.items||[];
@@ -63,7 +66,7 @@ async function init(){
     await render();
   }catch(error){
     $("watch-empty").hidden=false;
-    $("watch-empty").textContent="暫時無法載入收藏清單，請稍後重新整理。";
+    $("watch-empty").hidden=false;
     console.error(error);
   }
 }
@@ -113,7 +116,7 @@ async function render(){
   }catch(error){
     console.error("Masonry failed:",error);
     $("watch-empty").hidden=false;
-    $("watch-empty").textContent="圖片牆載入失敗，請重新整理。";
+    $("watch-empty").hidden=false;
   }
 }
 
@@ -144,9 +147,9 @@ document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click"
   document.querySelectorAll("[data-filter]").forEach(x=>x.classList.toggle("active",x===b));
   render();
 }));
-document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",close));
+document.querySelectorAll("#watch-modal [data-close]").forEach(b=>b.addEventListener("click",close));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 window.addEventListener("resize",()=>{if(items.length)render()});
-mountArchiveHome();
-init();
+if($("archive-home-root"))mountArchiveHome();
+if($("archive-subtitle"))init();
 })();
