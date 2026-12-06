@@ -156,16 +156,20 @@
   position: absolute;
   top: 0;
   left: 50%;
-  margin: 0;
-  padding: 0 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: max-content;
   height: 34px;
+  margin: 0;
+  padding: 0;
   border: 0;
   border-radius: 17px;
-  background: var(--ff-item);
+  background: transparent;
   color: var(--ff-item-ink);
   font: inherit;
   white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
+  box-shadow: none;
   cursor: pointer;
   outline: none;
   opacity: 0;
@@ -275,3 +279,21 @@
     animation: none;
   }
 }
+
+
+.folder-float__glass-button {
+  min-width:0 !important;
+  height:34px !important;
+  min-height:34px !important;
+  padding:0 14px !important;
+  border-radius:17px !important;
+  font-size:12px !important;
+  font-weight:600 !important;
+  letter-spacing:.045em !important;
+  color:#f4f7fb !important;
+  background:rgba(220,231,245,.1) !important;
+  -webkit-backdrop-filter:blur(6px);
+  backdrop-filter:blur(6px);
+  box-shadow:0 8px 22px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.12) !important;
+}
+.folder-float__glass-button .specular-button__label { white-space:nowrap; }
