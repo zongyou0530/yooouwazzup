@@ -173,6 +173,18 @@
         "client": "",
         "services": [],
         "alt": ""
+      },
+      {
+        "id": "gallery-d6b74998",
+        "image": "assets/archive/cover-3a5aa782-02c.png",
+        "caption": "燕巢宿舍 = 燕窩",
+        "title": "燕巢宿舍 = 燕窩",
+        "category": "NKNU",
+        "year": "2026",
+        "description": "我悟了！",
+        "client": "",
+        "services": [],
+        "alt": ""
       }
     ],
     "transition": "melt",
