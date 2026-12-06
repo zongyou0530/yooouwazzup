@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "2.8.4";
+  const VERSION = "2.8.5";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -207,17 +207,17 @@
         shape: "torus",
         shapes: ["torus", "lens", "blob", "diamond"],
         size: 270,
-        refraction: 1.12,
-        dispersion: .34,
-        reflection: 1.2,
+        refraction: .96,
+        dispersion: .14,
+        reflection: .88,
         frost: 0,
         color: "#dbe6f2",
-        shadow: .48,
-        elevation: .45,
+        shadow: .28,
+        elevation: .24,
         interaction: "follow",
-        smoothness: .58,
-        wobble: .48,
-        spin: .22,
+        smoothness: .7,
+        wobble: .22,
+        spin: .14,
         idle: true,
         morphOnClick: true,
         intro: true,
@@ -226,7 +226,7 @@
         style: { width: "100%", height: "100%" }
       }));
       mountButton("welcome-button", "ENTER", enterHome, {
-        size: "lg", radius: 999, tint: "#dce7f5", tintOpacity: .13, blur: 10,
+        size: "lg", radius: 999, tint: "#dce7f5", tintOpacity: .09, blur: 4,
         textColor: "#ffffff", lineColor: "#eef5ff", baseColor: "#65778d",
         intensity: 1.18, idleIntensity: .5, shineSize: 13, shineFade: 36,
         thickness: 1.45, glow: 1.15, speed: .3, followMouse: true,
@@ -311,13 +311,17 @@
     $("modal-content").replaceChildren();
     $("detail-modal").classList.remove("open");
     $("detail-modal").setAttribute("aria-hidden", "true");
-    await component("SpecularButton");
-    mountButton("detail-home-root", homeIcon(), closeDetail, {
-      className: "detail-home-button", size: "md", radius: 999,
-      "aria-label": "回到首頁", title: "回到首頁"
-    });
     const gallery = state.settings.gallery || DEFAULTS.gallery;
     const items = (gallery.items || []).filter(item => item && item.image).map(item => ({ image: resolveImage(item.image), caption: item.caption || "" }));
+    try {
+      await component("SpecularButton");
+      mountButton("detail-home-root", homeIcon(), closeDetail, {
+        className: "detail-home-button", size: "md", radius: 999,
+        "aria-label": "回到首頁", title: "回到首頁"
+      });
+    } catch (error) {
+      console.warn("Gallery navigation button unavailable:", error);
+    }
     if (!items.length) {
       const empty = document.createElement("p");
       empty.className = "gallery-empty";
@@ -349,16 +353,47 @@
         $("detail-modal").setAttribute("aria-hidden", "false");
       });
     } catch (error) {
-      console.error("MorphSlider failed:", error);
-      $("modal-content").textContent = "GALLERY 載入失敗，請稍後再試。";
-      requestAnimationFrame(() => $("detail-modal").classList.add("open"));
+      console.error("MorphSlider failed; using image fallback:", error);
+      const host = $("modal-content");
+      host.replaceChildren();
+      const fallback = document.createElement("div");
+      fallback.className = "gallery-fallback";
+      const image = document.createElement("img");
+      image.alt = "";
+      const caption = document.createElement("p");
+      caption.className = "gallery-fallback-caption";
+      const previous = document.createElement("button");
+      previous.type = "button";
+      previous.className = "gallery-fallback-control";
+      previous.setAttribute("aria-label", "上一張");
+      previous.textContent = "‹";
+      const next = document.createElement("button");
+      next.type = "button";
+      next.className = "gallery-fallback-control";
+      next.setAttribute("aria-label", "下一張");
+      next.textContent = "›";
+      let index = 0;
+      const show = () => {
+        image.src = items[index].image;
+        caption.textContent = items[index].caption || "";
+      };
+      previous.addEventListener("click", () => { index = (index - 1 + items.length) % items.length; show(); });
+      next.addEventListener("click", () => { index = (index + 1) % items.length; show(); });
+      fallback.append(previous, image, next, caption);
+      host.append(fallback);
+      show();
+      requestAnimationFrame(() => {
+        $("detail-modal").classList.add("open");
+        $("detail-modal").setAttribute("aria-hidden", "false");
+      });
     }
   }
 
   async function home() {
-    const [ReflectiveCard, FolderFloat] = await Promise.all([
+    const [ReflectiveCard, FolderFloat, SpecularButton] = await Promise.all([
       component("ReflectiveCard"),
-      component("FolderFloat")
+      component("FolderFloat"),
+      component("SpecularButton")
     ]);
 
     const cardRoot = ReactDOM.createRoot($("reflective-card-root"));
@@ -385,6 +420,7 @@
       sublabel: "4 paths",
       trigger: "hover",
       physics: true,
+      ItemButton: SpecularButton,
       items: [
         { label: "ABOUT ME", value: { action: "about" } },
         { label: "GAME HUB", value: { url: "https://zongyou0530.github.io/game-hub/" } },
@@ -400,6 +436,13 @@
 
     mountButton("manage-root", "管理", () => {
       window.location.href = new URL("../admin.html", ASSET_BASE).href;
+    }, {
+      className: "manage-glass-button", size: "md", radius: 999,
+      tint: "#dce7f5", tintOpacity: .1, blur: 6,
+      textColor: "#ffffff", lineColor: "#eef5ff", baseColor: "#65778d",
+      intensity: .96, idleIntensity: .34, shineSize: 11, shineFade: 36,
+      thickness: 1.3, glow: .9, speed: .32, followMouse: true,
+      proximity: 190, autoAnimate: true
     });
   }
 
