@@ -1,10 +1,10 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "2.7.0";
+  const VERSION = "2.8.0";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
-    title: "this is zongyou , welcome",
+    title: "This is Zongyou,\nwelcome.",
     image: "https://raw.githubusercontent.com/DavidHDev/react-bits/main/public/assets/demo/night-sky.webp",
     cardName: "蔡宗佑",
     cardRole: "major in electrical engineering",
@@ -19,7 +19,8 @@
     settings: { ...DEFAULTS },
     about: {},
     aboutRoot: null,
-    galleryRoot: null
+    galleryRoot: null,
+    welcomeCopyRoot: null
   };
 
   function checkRuntime(withMatter = false) {
@@ -166,22 +167,23 @@
     }
   }
 
-  function mountButton(rootId, label, onClick) {
+  function mountButton(rootId, label, onClick, options = {}) {
     let root = state.buttonRoots[rootId];
     if (!root) {
       root = ReactDOM.createRoot($(rootId));
       state.buttonRoots[rootId] = root;
       state.roots.push(root);
     }
-    root.render(React.createElement(window.__RB.SpecularButton, { onClick }, label));
+    root.render(React.createElement(window.__RB.SpecularButton, { onClick, ...options }, label));
   }
 
   async function welcome() {
     try {
       await loadSettings();
-      const [FluidGlass] = await Promise.all([
+      const [FluidGlass, AnimatedContent] = await Promise.all([
         component("FluidGlass"),
-        component("SpecularButton")
+        component("SpecularButton"),
+        component("AnimatedContent")
       ]);
 
       const image = resolveImage(state.settings.image);
@@ -192,19 +194,34 @@
         $("welcome").style.backgroundPosition = "center";
         $("welcome").style.backgroundRepeat = "no-repeat";
       }
-      document.title = state.settings.title || DEFAULTS.title;
+      const welcomeTitle = state.settings.title || DEFAULTS.title;
+      document.title = welcomeTitle.replace(/\\n/g, " ").replace(/\n/g, " ");
 
       const glassRoot = ReactDOM.createRoot($("fluid-glass-root"));
       state.roots.push(glassRoot);
       glassRoot.render(React.createElement(FluidGlass, {
-        text: state.settings.title || DEFAULTS.title,
-        fontWeight: 600,
+        text: "",
         src: image || DEFAULTS.image,
-        shape: "torus",
+        shape: "lens",
         size: 210,
-        interaction: "follow",
+        interaction: "drag",
+        morphOnClick: true,
         style: { width: "100%", height: "100%" }
       }));
+
+      const copyRoot = ReactDOM.createRoot($("welcome-copy-root"));
+      state.welcomeCopyRoot = copyRoot;
+      const titleNode = React.createElement("h1", { className: "welcome-title", key: "title" }, welcomeTitle);
+      const hintNode = React.createElement("p", { className: "welcome-hint", key: "hint" }, "點擊或拉動玻璃來互動");
+      copyRoot.render(React.createElement(AnimatedContent, {
+        className: "welcome-copy",
+        trigger: "mount",
+        distance: 24,
+        duration: 1,
+        ease: "power3.out",
+        blur: 10,
+        stagger: 0.14
+      }, titleNode, hintNode));
 
       mountButton("welcome-button", "ENTER", enterHome);
     } catch (error) {
@@ -281,6 +298,14 @@
     $("modal-content").replaceChildren();
     $("detail-modal").classList.remove("open");
     $("detail-modal").setAttribute("aria-hidden", "true");
+    mountButton("gallery-home-root", React.createElement("svg", { viewBox: "0 0 24 24", width: 19, height: 19, "aria-hidden": "true", focusable: "false" },
+      React.createElement("path", { d: "M3 10.8 12 3l9 7.8v9.1a1.1 1.1 0 0 1-1.1 1.1h-5.2v-6.2H9.3V21H4.1A1.1 1.1 0 0 1 3 19.9z", fill: "none", stroke: "currentColor", strokeWidth: "1.65", strokeLinecap: "round", strokeLinejoin: "round" })), closeDetail, {
+      className: "gallery-home-button",
+      size: "md",
+      radius: 999,
+      "aria-label": "回到首頁",
+      title: "回到首頁"
+    });
     const gallery = state.settings.gallery || DEFAULTS.gallery;
     const items = (gallery.items || []).filter(item => item && item.image).map(item => ({ image: resolveImage(item.image), caption: item.caption || "" }));
     if (!items.length) {
