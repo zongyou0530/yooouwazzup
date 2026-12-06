@@ -7,13 +7,16 @@ const statusLabels={completed:"WATCHED",watching:"IN PROGRESS",planned:"ON THE L
 async function loadSpecularButton(){
   if(window.__WatchSpecularButton)return window.__WatchSpecularButton;
   if(!window.React||!window.ReactDOM||!window.Babel)throw new Error("React runtime unavailable");
-  const response=await fetch("v2/vendor/SpecularButton.jsx?v=2.8.3",{cache:"no-cache"});
+  const response=await fetch("v2/vendor/SpecularButton.jsx?v=2.8.4",{cache:"no-cache"});
   if(!response.ok)throw new Error("SpecularButton source unavailable");
   let source=await response.text();
-  source=source.replace(/^\\s*import\\s+[^;]+;\\s*$/gm,"").replace(/^\\s*['"]use client['"];?\\s*/,"");
+  source=source
+    .replace(/^\s*import\s+[^;]+;\s*$/gm,"")
+    .replace(/^\s*["']use client["'];?\s*/,"");
   source=source.replace("export default SpecularButton;","window.__WatchSpecularButton=SpecularButton;");
-  const compiled=Babel.transform("const {useEffect,useRef}=React;\\n"+source,{presets:["react"],sourceType:"script"}).code;
+  const compiled=Babel.transform("const {useEffect,useRef}=React;\n"+source,{presets:["react"],sourceType:"script"}).code;
   new Function("React","window",compiled)(window.React,window);
+  if(!window.__WatchSpecularButton)throw new Error("SpecularButton registration failed");
   return window.__WatchSpecularButton;
 }
 function mountArchiveHome(){
