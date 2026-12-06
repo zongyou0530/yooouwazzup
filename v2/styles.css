@@ -400,34 +400,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 
-/* Welcome hero: left-aligned title, React Bits AnimatedContent reveal. */
-.welcome-copy-root {
-  position: absolute;
-  z-index: 2;
-  top: clamp(64px, 9vh, 112px);
-  bottom: auto;
-  left: clamp(24px, 8vw, 120px);
-  width: min(78vw, 900px);
-  pointer-events: none;
-}
-.welcome-copy {
-  width: 100%;
-  text-align: left;
-}
-.welcome-title {
-  max-width: 900px;
-  margin: 0;
-  color: #f7f7f4;
-  font-family: var(--hero-font, var(--site-font)) !important;
-  font-size: clamp(48px, 8.2vw, 112px);
-  font-weight: 800;
-  letter-spacing: -.075em;
-  line-height: .98;
-  white-space: pre-line;
-  text-wrap: balance;
-  text-shadow: 0 3px 28px rgba(0,0,0,.24);
-}
-
 /* Gallery return control uses the existing React Bits SpecularButton source. */
 .detail-home-root { display: none; }
  .detail-panel.about-panel .detail-home-root,
