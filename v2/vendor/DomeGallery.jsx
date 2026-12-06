@@ -54,7 +54,7 @@ function DomeGallery({ items = [] }) {
       const width = Math.min(window.innerWidth - (mobile ? 28 : 96), mobile ? 620 : 1120);
       const height = Math.min(window.innerHeight - (mobile ? 36 : 100), mobile ? window.innerHeight - 36 : 760);
       const left = (window.innerWidth - width) / 2, top = (window.innerHeight - height) / 2;
-      gsap.set(panel, { left: rect.left, top: rect.top, width: rect.width, height: rect.height, borderRadius: originRef.current.radius, opacity: 1 });
+      gsap.set(panel, { left: rect.left, top: rect.top, width: rect.width, height: rect.height, borderRadius: originRef.current.radius, opacity: 1, visibility: "visible" });
       gsap.set(modal, { backgroundColor: "rgba(3,5,8,0)", backdropFilter: "blur(0px)" });
       gsap.set(contentRef.current?.querySelectorAll("[data-reveal]") || [], { opacity: 0, y: 22 });
       gsap.set(panel, { overflow: "hidden" });
