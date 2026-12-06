@@ -81,7 +81,7 @@ async function api(request, env, origin) {
     const body = await request.json();
     if (!body.data || typeof body.data !== "object" || !body.sha) return json({ error: "內容格式或版本資訊不完整。" }, 400, cors(origin));
     const app = await installationToken(env);
-    const content = JSON.stringify(body.data, null, 2) + "\\n";
+    const content = JSON.stringify(body.data, null, 2) + "\n";
     const r = await gh(env, ARCHIVE_PATH, app, { method: "PUT", body: JSON.stringify({ message: "Update personal archive content", content: btoa(unescape(encodeURIComponent(content))), sha: body.sha }) });
     if (!r.ok) throw new Error("Could not save archive content: " + (await r.text()).slice(0, 240));
     return json({ ok: true }, 200, cors(origin));
