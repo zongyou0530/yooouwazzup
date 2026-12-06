@@ -21,7 +21,11 @@
     "cardName": "蔡宗佑",
     "cardRole": "major in electrical engineering",
     "introText": "原本有寫好幾點，但我覺得你應該可以憑直覺操作發現，讚喔",
-    "introTitle": "Guidelines（還在測試）"
+    "introTitle": "Guidelines（還在測試）",
+    "imagePosition": {
+      "x": 48,
+      "y": 91
+    }
   },
   "gallery": {
     "items": [
