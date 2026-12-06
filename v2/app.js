@@ -310,7 +310,7 @@
     $("detail-modal").classList.remove("open");
     $("detail-modal").setAttribute("aria-hidden", "true");
     const gallery = state.settings.gallery || DEFAULTS.gallery;
-    const items = (gallery.items || []).filter(item => item && item.image).map(item => ({ image: resolveImage(item.image), caption: item.caption || "" }));
+    const items = (gallery.items || []).filter(item => item && item.image).map(item => ({ id: item.id || item.image, image: resolveImage(item.image), caption: item.caption || "", alt: item.alt || item.caption || "" }));
     try {
       await component("SpecularButton");
       mountButton("detail-home-root", homeIcon(), closeDetail, {
