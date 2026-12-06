@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "2.4.0";
+  const VERSION = "2.5.0";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -151,6 +151,8 @@
       state.roots.push(glassRoot);
       glassRoot.render(React.createElement(FluidGlass, {
         text: state.settings.title || DEFAULTS.title,
+        fontFamily: '"Space Grotesk", "Noto Sans TC", sans-serif',
+        fontWeight: 600,
         src: image || DEFAULTS.image,
         shape: "torus",
         size: 210,
