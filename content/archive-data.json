@@ -185,6 +185,18 @@
         "client": "",
         "services": [],
         "alt": ""
+      },
+      {
+        "id": "gallery-661b8bfa",
+        "image": "assets/archive/cover-5854464d-746.jpg",
+        "caption": "畢業典禮",
+        "title": "畢業典禮",
+        "category": "HCHS",
+        "year": "2026",
+        "description": "班長要跟老師最後入場 然後前一天完全沒彩排。",
+        "client": "",
+        "services": [],
+        "alt": ""
       }
     ],
     "transition": "melt",
