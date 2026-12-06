@@ -940,3 +940,9 @@ body>.detail-modal:has(>.detail-panel.gallery-panel) .gallery-stage,body>.detail
   font-weight: 600 !important;
   letter-spacing: .015em;
 }
+
+
+/* 3.2.8 — smooth return transition, Songti About page, and landing lens motion. */
+.detail-modal.open.closing{opacity:0!important;visibility:visible!important;filter:blur(14px)!important;transform:scale(.985)!important;pointer-events:none!important;transition:opacity .42s ease,filter .42s ease,transform .42s ease,visibility 0s linear .44s!important;}
+.detail-panel.about-panel .about-editorial,.detail-panel.about-panel .about-editorial *{font-family:"Songti TC","Noto Serif TC","PMingLiU","STSong",serif!important;}
+.detail-panel.about-panel .about-eyebrow{display:none!important;}
