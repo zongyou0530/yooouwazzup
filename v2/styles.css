@@ -788,3 +788,33 @@ html, body, #app {
   #lanyard-root { transition-duration: 1ms; }
   .welcome { transition-duration: 1ms; }
 }
+
+
+/* 3.1.2 — gallery page entrance: reveal the full-screen layer first, then bring the gallery in. */
+.detail-modal.gallery-opening {
+  opacity: 0;
+  filter: blur(10px);
+  transform: scale(1.012);
+  transition: opacity .38s ease, filter .55s ease, transform .65s cubic-bezier(.2,.8,.2,1), visibility .38s ease;
+}
+.detail-modal.gallery-opening.open {
+  opacity: 1;
+  filter: blur(0);
+  transform: scale(1);
+}
+.detail-modal.gallery-opening .dome-gallery-stage {
+  animation: gallery-stage-arrive .9s cubic-bezier(.2,.8,.2,1) both;
+}
+@keyframes gallery-stage-arrive {
+  from { opacity: 0; transform: scale(1.035); filter: blur(14px); }
+  to { opacity: 1; transform: scale(1); filter: blur(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .detail-modal.gallery-opening,
+  .detail-modal.gallery-opening .dome-gallery-stage {
+    animation: none;
+    transition: none;
+    filter: none;
+    transform: none;
+  }
+}
