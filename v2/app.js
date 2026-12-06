@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.0.4";
+  const VERSION = "3.0.5";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -232,7 +232,7 @@
     ctx.textBaseline = "middle";
     ctx.fillStyle = "#25231f";
     ctx.font = '500 58px ' + serif;
-    ctx.fillText("互動指南", 512, 300);
+    ctx.fillText("Guidelines", 512, 300);
     ctx.strokeStyle = "rgba(119,113,102,.42)";
     ctx.lineWidth = 2;
     ctx.beginPath();
