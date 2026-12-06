@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.0.8";
+  const VERSION = "3.0.9";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -548,14 +548,13 @@
     state.roots.push(folderRoot);
     folderRoot.render(React.createElement(FolderFloat, {
       label: "LINKS",
-      sublabel: "4 paths",
+      sublabel: "3 paths",
       trigger: "click",
       physics: true,
       ItemButton: SpecularButton,
       items: [
         { label: "ABOUT ME", value: { action: "about" } },
         { label: "GAME HUB", value: { url: "https://zongyou0530.github.io/game-hub/" } },
-        { label: "WATCHLIST", value: { action: "watchlist" } },
         { label: "GALLERY", value: { action: "gallery" } }
       ],
       onSelect: value => {
