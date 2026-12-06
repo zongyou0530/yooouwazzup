@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.5.5";
+  const VERSION = "3.5.6";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -24,6 +24,8 @@
     galleryRoot: null,
     galleryLoadCleanup: null,
     galleryOpenToken: 0,
+    galleryImageCache: new Set(),
+    galleryPreloadStarted: false,
     glassRoot: null,
     fluidGlassComponent: null,
     glassProps: null,
@@ -432,8 +434,9 @@
     if (!loader || !total) return () => {};
     const percentNode = loader.querySelector(".gallery-loader__percent");
     const fillNode = loader.querySelector(".gallery-loader__fill");
+    const pendingUrls = urls.filter(url => !state.galleryImageCache.has(url));
     const activeImages = new Set(), timers = [];
-    let nextIndex = 0, completed = 0, active = true;
+    let nextIndex = 0, completed = total - pendingUrls.length, active = true;
     const update = () => {
       if (!active) return;
       const percent = Math.min(100, Math.round((completed / total) * 100));
@@ -452,7 +455,7 @@
     };
     const pump = () => {
       if (!active) return;
-      while (activeImages.size < 2 && nextIndex < total) {
+      while (activeImages.size < 2 && nextIndex < pendingUrls.length) {
         const image = new Image();
         activeImages.add(image);
         image.decoding = "async";
@@ -463,7 +466,7 @@
           settled = true;
           image.onload = null; image.onerror = null;
           activeImages.delete(image);
-          image.removeAttribute("src");
+          if (image.naturalWidth > 0) state.galleryImageCache.add(image.src);
           completed += 1; update(); pump();
         };
         const decoded = () => {
@@ -472,10 +475,11 @@
           catch (_) { settle(); }
         };
         image.onload = decoded; image.onerror = settle;
-        image.src = urls[nextIndex++];
+        image.src = pendingUrls[nextIndex++];
         if (image.complete) { if (image.naturalWidth > 0) decoded(); else settle(); }
       }
     };
+    update();
     pump();
     return () => {
       active = false;
@@ -736,8 +740,61 @@
     });
   }
 
+  function preloadGalleryInBackground() {
+    if (state.galleryPreloadStarted) return;
+    state.galleryPreloadStarted = true;
+    const items = state.settings.gallery?.items || [];
+    const urls = Array.from(new Set(items
+      .filter(item => item && item.image)
+      .map(item => resolveImage(item.image))
+      .filter(Boolean)))
+      .filter(url => !state.galleryImageCache.has(url));
+    if (!urls.length) return;
+
+    let nextIndex = 0;
+    const worker = async () => {
+      while (nextIndex < urls.length) {
+        const url = urls[nextIndex++];
+        await new Promise(resolve => {
+          const image = new Image();
+          let settled = false;
+          const finish = async success => {
+            if (settled) return;
+            settled = true;
+            image.onload = null;
+            image.onerror = null;
+            if (success && typeof image.decode === "function") {
+              try { await image.decode(); } catch (_) {}
+            }
+            if (success) state.galleryImageCache.add(url);
+            resolve();
+          };
+          image.decoding = "async";
+          image.loading = "eager";
+          try { image.fetchPriority = "low"; } catch (_) {}
+          image.onload = () => finish(true);
+          image.onerror = () => finish(false);
+          image.src = url;
+          if (image.complete) finish(image.naturalWidth > 0);
+        });
+      }
+    };
+    Promise.all([worker(), worker()]).catch(error => {
+      console.warn("Background gallery preload stopped:", error);
+    });
+  }
+
+  function scheduleGalleryPreload() {
+    if ("requestIdleCallback" in window) {
+      window.requestIdleCallback(preloadGalleryInBackground, { timeout: 3500 });
+    } else {
+      window.setTimeout(preloadGalleryInBackground, 1800);
+    }
+  }
+
   async function boot() {
     await loadSettings();
+    scheduleGalleryPreload();
     await Promise.allSettled([welcome(), startIntro()]);
   }
 
