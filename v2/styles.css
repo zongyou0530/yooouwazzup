@@ -2,7 +2,6 @@
   color-scheme: dark;
   --page-bg: #090a0d;
   --page-ink: #f4f5f7;
-  font-family: "Space Grotesk", "Noto Sans TC", sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-width: 320px; min-height: 100%; background: var(--page-bg); color: var(--page-ink); }
@@ -190,13 +189,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
     transition-duration: .01ms !important;
   }
 }
-/* Typography system: Space Grotesk + Noto Sans TC */
-body, button, input, textarea, select { font-family: "Space Grotesk", "Noto Sans TC", sans-serif; }
-.reflective-card, .reflective-card * { font-family: "Space Grotesk", "Noto Sans TC", sans-serif; }
-
 /* Refined SpecularButton typography */
 .specular-button {
-  font-family: "Space Grotesk", "Noto Sans TC", sans-serif;
   font-weight: 600;
   letter-spacing: 0.06em;
 }
