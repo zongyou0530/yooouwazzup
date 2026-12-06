@@ -981,3 +981,9 @@ body>.detail-modal:has(>.detail-panel.gallery-panel) .gallery-stage,body>.detail
 @keyframes gallery-loader-shimmer{from{left:-45%}to{left:110%}}
 @media(max-width:380px){.gallery-loader{width:calc(100vw - 104px);left:calc(max(14px,env(safe-area-inset-left)) + 56px);padding:0 10px}}
 @media(prefers-reduced-motion:reduce){.gallery-loader,.gallery-loader__content,.gallery-loader__fill{transition:none}.gallery-loader__fill::after{animation:none}}
+
+
+/* V3.5.3 — keep the welcome title on its intended two lines and reduce gallery work per frame. */
+#welcome .fluid-glass-stage canvas{max-width:100%;}
+.dome-gallery .dome-tile img{backface-visibility:hidden;-webkit-backface-visibility:hidden;}
+.dome-gallery .dome-tile{contain:layout paint style;}
