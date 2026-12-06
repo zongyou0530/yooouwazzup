@@ -16,7 +16,7 @@
     "items": []
   },
   "homepage": {
-    "title": "This is Zongyou,\nWELCOME.",
+    "title": "This is Zongyou,WELCOME.",
     "image": "assets/archive/cover-dfb46fc8-bdd.jpg",
     "cardName": "蔡宗佑",
     "cardRole": "major in electrical engineering",
@@ -26,7 +26,8 @@
       "x": 50,
       "y": 71
     },
-    "imageZoom": 121
+    "imageZoom": 121,
+    "cardReflectionImage": "assets/archive/cover-b6292178-5f9.jpg"
   },
   "gallery": {
     "items": [
