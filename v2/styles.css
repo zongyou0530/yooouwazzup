@@ -4,8 +4,8 @@
   --page-ink: #f4f5f7;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; min-width: 320px; min-height: 100%; background: var(--page-bg); color: var(--page-ink); }
-body { overflow-x: hidden; }
+html, body { margin: 0; width: 100%; max-width: 100%; min-width: 320px; min-height: 100%; background: var(--page-bg); color: var(--page-ink); overflow-x: clip; overscroll-behavior-x: none; }
+body { touch-action: pan-y pinch-zoom; }
 button, a { -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
 
@@ -62,7 +62,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 .home {
+  width: 100%;
+  max-width: 100%;
   min-height: 100svh;
+  overflow-x: clip;
+  touch-action: pan-y pinch-zoom;
   padding: 0 24px 52px;
   background: radial-gradient(ellipse at 50% 25%, #1b2027 0%, #101317 42%, #090a0d 82%);
   opacity: 0;
@@ -71,6 +75,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .home.visible { opacity: 1; }
 .home-content {
   width: min(100%, 1080px);
+  max-width: 100%;
+  overflow-x: clip;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -92,6 +98,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .folder-stage {
   width: 100%;
   height: 420px;
+  margin-top: 42px;
   display: grid;
   place-items: center;
   overflow: visible;
@@ -174,7 +181,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .reflective-card-root { width: min(320px, 100vw); }
   .folder-stage {
     height: auto;
-    padding: 12px 0 4px;
+    margin-top: 28px;
+    padding: 76px 0 4px;
   }
   .folders-grid {
     grid-template-columns: 200px;
@@ -206,14 +214,18 @@ button, a { -webkit-tap-highlight-color: transparent; }
   font-weight: 600;
   letter-spacing: .22em;
   text-indent: .22em;
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
-  box-shadow: 0 12px 34px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.14);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 10px 28px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.12);
 }
 .manage-stage .specular-button {
-  padding: 12px 25px;
+  min-width: 112px;
+  padding: 13px 26px;
   font-size: 0.82rem;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 12px 32px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.12);
 }
 
 
@@ -462,8 +474,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .detail-home-root { display:none; }
 .detail-panel.about-panel .detail-home-root,
 .detail-panel.gallery-panel .detail-home-root {
-  position:absolute; z-index:12;
-  left:clamp(18px,3vw,32px); bottom:clamp(18px,3vw,32px);
+  position:fixed; z-index:40;
+  left:max(18px,env(safe-area-inset-left)); bottom:max(18px,env(safe-area-inset-bottom));
+  top:auto; right:auto;
   display:block;
 }
 .detail-home-button {
@@ -475,3 +488,33 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 .detail-home-button .specular-button__label { display:grid; place-items:center; }
 
+
+
+/* Keep the V2 site vertically scrollable without horizontal page movement. */
+#app, #home, .home-content { max-width:100%; overflow-x:clip; }
+
+/* Gallery fallback stays available if WebGL dependencies fail to load. */
+.gallery-fallback {
+  position:relative;
+  width:min(100%,54svh,560px);
+  aspect-ratio:3 / 4;
+  margin:0 auto;
+  display:grid;
+  place-items:center;
+  background:#0b0d11;
+}
+.gallery-fallback img { width:100%; height:100%; object-fit:contain; }
+.gallery-fallback-caption {
+  position:absolute; left:16px; right:16px; bottom:12px;
+  margin:0; padding:10px 12px; color:#fff; text-align:center;
+  background:rgba(8,10,14,.48); backdrop-filter:blur(8px);
+}
+.gallery-fallback-control {
+  position:absolute; z-index:2; top:50%; transform:translateY(-50%);
+  width:40px; height:40px; border:1px solid rgba(255,255,255,.28);
+  border-radius:50%; color:#fff; background:rgba(15,20,28,.42);
+  backdrop-filter:blur(8px); font-size:26px; line-height:1;
+}
+.gallery-fallback-control:first-child { left:10px; }
+.gallery-fallback-control:nth-of-type(2) { right:10px; }
+@media(max-width:700px) { .gallery-fallback { width:min(100%,55svh,420px); } }
