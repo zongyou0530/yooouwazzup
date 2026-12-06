@@ -1,0 +1,9 @@
+/* Global typography: edit only this file to change the site's fonts. */
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap");
+:root { --site-font: "Space Grotesk", "Noto Sans TC", sans-serif; }
+html, body, button, input, textarea, select,
+.reflective-card, .reflective-card *,
+.specular-button, .specular-button *,
+.fluid-glass__label {
+  font-family: var(--site-font) !important;
+}
