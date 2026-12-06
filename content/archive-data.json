@@ -20,7 +20,8 @@
     "image": "assets/archive/cover-633946de-ac5.jpg",
     "cardName": "蔡宗佑",
     "cardRole": "major in electrical engineering",
-    "introText": "點擊玻璃切換形狀樣式\n拖曳玻璃可以移動\n輕拉名片轉角度\n點擊資料夾看詳情\n\n（但目前還沒做完。）"
+    "introText": "點擊玻璃切換形狀樣式\n拖曳玻璃可以移動\n輕拉名片轉角度\n點擊資料夾看詳情\n\n（但目前還沒做完。）",
+    "introTitle": "Guidelines（還在測試）"
   },
   "gallery": {
     "items": [
