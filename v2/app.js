@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.1.1";
+  const VERSION = "3.1.2";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -437,8 +437,10 @@
     $("detail-panel").classList.add("gallery-panel");
     $("modal-title").textContent = "";
     $("modal-content").replaceChildren();
-    $("detail-modal").classList.remove("open");
-    $("detail-modal").setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "hidden";
+    $("detail-modal").classList.add("gallery-opening");
+    $("detail-modal").setAttribute("aria-hidden", "false");
+    requestAnimationFrame(() => $("detail-modal").classList.add("open"));
     const gallery = state.settings.gallery || DEFAULTS.gallery;
     const items = (gallery.items || []).filter(item => item && item.image).map(item => ({ id: item.id || item.image, image: resolveImage(item.image), title: item.title || item.caption || "", caption: item.title || item.caption || "", category: item.category || "", year: item.year || "", description: item.description || "", client: item.client || "", services: item.services || [], alt: item.alt || item.title || item.caption || "" }));
     try {
