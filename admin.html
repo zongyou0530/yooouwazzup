@@ -143,6 +143,14 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
       </div>
       <label class="field">卡片姓名<input id="homepage-card-name" maxlength="80"></label>
       <label class="field">卡片職稱／介紹<input id="homepage-card-role" maxlength="120"></label>
+      <div class="subsection" style="padding:18px 0 0;margin-top:18px">
+        <h3>卡片反光彩蛋（選填）</h3>
+        <p class="panel-description">上傳一張圖片作為卡片金屬表面的反射環境，不會直接顯示在卡片上。未設定時維持原本的動態反光。</p>
+        <label class="field">反射環境圖片（PNG、JPG 或 WebP，最大 4 MB）<input id="card-reflection-image" type="file" accept="image/png,image/jpeg,image/webp"></label>
+        <div class="cover-preview-frame" style="max-width:360px;aspect-ratio:16/9"><img id="card-reflection-preview" alt="卡片反射環境預覽"></div>
+        <small id="card-reflection-current">尚未設定反射圖片</small>
+        <label class="field" style="display:flex;align-items:center;gap:9px"><input id="card-reflection-clear" type="checkbox" style="width:auto">清除反射圖片，恢復原本效果</label>
+      </div>
       <div class="actions"><button type="submit">儲存首頁設定</button></div>
     </form>
     <p id="homepage-status" class="notice" role="status"></p>
