@@ -7,7 +7,7 @@ const statusLabels={completed:"WATCHED",watching:"IN PROGRESS",planned:"ON THE L
 async function loadSpecularButton(){
   if(window.__WatchSpecularButton)return window.__WatchSpecularButton;
   if(!window.React||!window.ReactDOM||!window.Babel)throw new Error("React runtime unavailable");
-  const response=await fetch("v2/vendor/SpecularButton.jsx?v=2.8.2",{cache:"no-cache"});
+  const response=await fetch("v2/vendor/SpecularButton.jsx?v=2.8.3",{cache:"no-cache"});
   if(!response.ok)throw new Error("SpecularButton source unavailable");
   let source=await response.text();
   source=source.replace(/^\\s*import\\s+[^;]+;\\s*$/gm,"").replace(/^\\s*['"]use client['"];?\\s*/,"");
@@ -63,7 +63,7 @@ async function init(){
     await render();
   }catch(error){
     $("watch-empty").hidden=false;
-    $("watch-empty").textContent="暫時無法載入收藏清單，請稍後重新整理。";
+    $("watch-empty").hidden=false;
     console.error(error);
   }
 }
@@ -113,7 +113,7 @@ async function render(){
   }catch(error){
     console.error("Masonry failed:",error);
     $("watch-empty").hidden=false;
-    $("watch-empty").textContent="圖片牆載入失敗，請重新整理。";
+    $("watch-empty").hidden=false;
   }
 }
 
