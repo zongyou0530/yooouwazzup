@@ -41,7 +41,7 @@
     ],
     "transition": "melt",
     "duration": 1.1,
-    "autoplay": false,
+    "autoplay": true,
     "autoplayDelay": 4
   }
 }
