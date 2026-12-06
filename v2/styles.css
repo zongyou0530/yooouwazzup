@@ -622,3 +622,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media(prefers-reduced-motion:reduce) {
   .dome-viewer-card,.dome-viewer-image { transition:none!important; }
 }
+
+
+/* 2.9.4 — compact build metadata below the management control. */
+.manage-stage { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.build-meta { display:flex; flex-direction:column; align-items:center; gap:4px; margin-top:2px; color:rgba(232,237,244,.48); font-family:Inter,Manrope,sans-serif; font-size:10px; line-height:1.45; letter-spacing:.12em; font-variant-numeric:tabular-nums; text-align:center; user-select:text; }
+.build-meta time { color:rgba(232,237,244,.36); font-size:9px; letter-spacing:.055em; }
