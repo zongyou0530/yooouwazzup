@@ -310,25 +310,10 @@
     }, 780);
   }
 
-  function applyCoverBackground(src) {
-    const welcome = $("welcome");
-    const coverImage = $("cover-image");
-    const x = Math.max(0, Math.min(100, Number(state.settings.imagePosition?.x ?? 50)));
-    const y = Math.max(0, Math.min(100, Number(state.settings.imagePosition?.y ?? 50)));
-    const zoom = Math.max(1, Math.min(2, Number(state.settings.imageZoom ?? 100) / 100));
-    welcome.style.setProperty("--cover-position", x + "% " + y + "%");
-    welcome.style.setProperty("--cover-origin", x + "% " + y + "%");
-    welcome.style.setProperty("--cover-zoom", String(zoom));
-    if (coverImage) coverImage.src = src;
-  }
-
   async function welcome() {
     try {
       const [FluidGlass] = await Promise.all([component("FluidGlass"), component("SpecularButton")]);
       const image = resolveImage(state.settings.image);
-      if (image) {
-        applyCoverBackground(image);
-      }
       const welcomeTitle = state.settings.title || DEFAULTS.title;
       document.title = welcomeTitle.replace(/\\n/g, " ").replace(/\n/g, " ");
       const glassRoot = ReactDOM.createRoot($("fluid-glass-root"));
