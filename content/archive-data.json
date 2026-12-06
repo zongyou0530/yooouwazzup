@@ -161,6 +161,18 @@
         "client": "",
         "services": [],
         "alt": ""
+      },
+      {
+        "id": "gallery-0a3f0805",
+        "image": "assets/archive/cover-e0709e13-8de.jpg",
+        "caption": "皮克敏",
+        "title": "皮克敏",
+        "category": "NKNU",
+        "year": "2026",
+        "description": "圖書館外面的",
+        "client": "",
+        "services": [],
+        "alt": ""
       }
     ],
     "transition": "melt",
