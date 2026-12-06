@@ -4,7 +4,7 @@
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
-    title: "This is Zongyou,\nwelcome.",
+    title: "This is Zongyou,\nWELCOME.",
     image: "https://raw.githubusercontent.com/DavidHDev/react-bits/main/public/assets/demo/night-sky.webp",
     cardName: "蔡宗佑",
     cardRole: "major in electrical engineering",
@@ -22,6 +22,11 @@
     about: {},
     aboutRoot: null,
     galleryRoot: null,
+    glassRoot: null,
+    fluidGlassComponent: null,
+    glassProps: null,
+    glassShouldLand: false,
+    detailClosing: false,
     watchlistLoading: null,
     welcomeCopyRoot: null,
     introRoot: null,
@@ -271,6 +276,13 @@
     return canvas;
   }
 
+  function landGlass() {
+    state.glassShouldLand = true;
+    if (!state.glassRoot || !state.fluidGlassComponent || !state.glassProps) return;
+    state.glassProps = { ...state.glassProps, position: [0.5, 0.5] };
+    state.glassRoot.render(React.createElement(state.fluidGlassComponent, state.glassProps));
+  }
+
   function fallbackIntro(error) {
     if (state.introLeaving) return;
     state.introLeaving = true;
@@ -278,6 +290,7 @@
     window.setTimeout(() => {
       if (state.introRoot) { state.introRoot.unmount(); state.introRoot = null; }
       $("lanyard-intro").hidden = true;
+      landGlass();
     }, 0);
   }
 
@@ -307,6 +320,7 @@
     window.setTimeout(() => {
       if (state.introRoot) { state.introRoot.unmount(); state.introRoot = null; }
       $("lanyard-intro").hidden = true;
+      landGlass();
     }, 780);
   }
 
@@ -328,19 +342,24 @@
       applyCoverBackground(image || DEFAULTS.image);
       const welcomeTitle = state.settings.title || DEFAULTS.title;
       document.title = welcomeTitle.replace(/\\n/g, " ").replace(/\n/g, " ");
-      const glassRoot = ReactDOM.createRoot($("fluid-glass-root"));
-      state.roots.push(glassRoot);
-      glassRoot.render(React.createElement(FluidGlass, {
+      if (document.fonts && document.fonts.load) {
+        try { await document.fonts.load('400 48px "Archivo Black"'); } catch (_) {}
+      }
+      state.glassRoot = ReactDOM.createRoot($("fluid-glass-root"));
+      state.fluidGlassComponent = FluidGlass;
+      state.roots.push(state.glassRoot);
+      state.glassProps = {
         text: welcomeTitle,
         textColor: "#f7f7f4",
-        fontFamily: "Manrope, Noto Sans TC, sans-serif",
-        fontWeight: 800,
+        fontFamily: '"Archivo Black", Manrope, sans-serif',
+        fontWeight: 400,
+        fontSize: Math.min(68, Math.max(30, window.innerWidth * 0.085)),
         src: image || DEFAULTS.image,
         fit: "cover",
         mediaPosition: [(state.settings.imagePosition?.x ?? 50) / 100, (state.settings.imagePosition?.y ?? 50) / 100],
         mediaZoom: (state.settings.imageZoom ?? 100) / 100,
-        shape: "torus",
-        shapes: ["torus", "lens", "blob", "diamond"],
+        shape: "lens",
+        shapes: ["lens", "torus", "blob", "diamond"],
         size: 270,
         refraction: .96,
         dispersion: .14,
@@ -357,9 +376,10 @@
         morphOnClick: true,
         intro: true,
         maxDevicePixelRatio: 1.5,
-        position: [0.5, 0.5],
+        position: state.glassShouldLand ? [0.5, 0.5] : [0.14, 0.14],
         style: { width: "100%", height: "100%" }
-      }));
+      };
+      state.glassRoot.render(React.createElement(FluidGlass, state.glassProps));
       mountButton("welcome-button", "ENTER", enterHome, {
         size: "lg", radius: 999, tint: "#dce7f5", tintOpacity: .09, blur: 4,
         textColor: "#ffffff", lineColor: "#eef5ff", baseColor: "#65778d",
@@ -393,19 +413,26 @@
   }
 
   function closeDetail() {
-    if (state.galleryRoot) { state.galleryRoot.unmount(); state.galleryRoot = null; }
-    if (state.aboutRoot) { state.aboutRoot.unmount(); state.aboutRoot = null; }
-    $("detail-panel").classList.remove("gallery-panel", "about-panel", "watchlist-panel");
-    $("watchlist-root").hidden = true;
-    if ($("watch-modal")) { $("watch-modal").classList.remove("open"); $("watch-modal").setAttribute("aria-hidden", "true"); }
-    document.body.style.overflow = "";
-    $("detail-modal").classList.remove("open", "gallery-opening");
-    $("detail-modal").setAttribute("aria-hidden", "true");
-    if (state.detailModalParent) {
-      state.detailModalParent.insertBefore($("detail-modal"), state.detailModalNextSibling);
-      state.detailModalParent = null;
-      state.detailModalNextSibling = null;
-    }
+    const modal = $("detail-modal");
+    if (state.detailClosing || !modal.classList.contains("open")) return;
+    state.detailClosing = true;
+    modal.classList.add("closing");
+    modal.setAttribute("aria-hidden", "true");
+    window.setTimeout(() => {
+      if (state.galleryRoot) { state.galleryRoot.unmount(); state.galleryRoot = null; }
+      if (state.aboutRoot) { state.aboutRoot.unmount(); state.aboutRoot = null; }
+      $("detail-panel").classList.remove("gallery-panel", "about-panel", "watchlist-panel");
+      $("watchlist-root").hidden = true;
+      if ($("watch-modal")) { $("watch-modal").classList.remove("open"); $("watch-modal").setAttribute("aria-hidden", "true"); }
+      document.body.style.overflow = "";
+      modal.classList.remove("open", "closing", "gallery-opening");
+      if (state.detailModalParent) {
+        state.detailModalParent.insertBefore(modal, state.detailModalNextSibling);
+        state.detailModalParent = null;
+        state.detailModalNextSibling = null;
+      }
+      state.detailClosing = false;
+    }, 440);
   }
 
   async function openAbout() {
@@ -425,7 +452,6 @@
       const about = state.about || {};
       const paragraphs = Array.isArray(about.paragraphs) ? about.paragraphs.filter(Boolean) : [];
       const children = [
-        React.createElement("p", { className: "about-eyebrow", key: "eyebrow" }, about.eyebrow || "A PERSONAL NOTE"),
         React.createElement("h1", { className: "about-title", key: "title" }, about.title || "About ME"),
         about.lead ? React.createElement("p", { className: "about-lead", key: "lead" }, about.lead) : null,
         ...paragraphs.map((paragraph, index) => React.createElement("p", { className: "about-paragraph", key: "p-" + index }, paragraph))
