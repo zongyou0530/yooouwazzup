@@ -518,3 +518,20 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .gallery-fallback-control:first-child { left:10px; }
 .gallery-fallback-control:nth-of-type(2) { right:10px; }
 @media(max-width:700px) { .gallery-fallback { width:min(100%,55svh,420px); } }
+
+/* Infinite Dome Grid gallery — full-screen */
+.detail-modal:has(.detail-panel.gallery-panel){padding:0;background:#050608;backdrop-filter:none}
+.detail-panel.gallery-panel{position:fixed;inset:0;width:100vw;height:100dvh;min-height:0;max-width:none;margin:0;padding:0;overflow:hidden;border:0;border-radius:0;background:#050608;box-shadow:none}
+.detail-panel.gallery-panel #modal-content,.detail-panel.gallery-panel .gallery-stage,.detail-panel.gallery-panel .dome-gallery-stage{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0}
+.dome-gallery{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;perspective:1400px;transform-style:preserve-3d;cursor:grab;touch-action:none;outline:none;background:radial-gradient(ellipse at center,#15191f 0%,#080a0d 72%)}
+.dome-gallery:active{cursor:grabbing}
+.dome-tile{position:absolute;top:50%;left:50%;display:block;padding:0;border:0;overflow:hidden;border-radius:8px;background:#11151a;transform-style:preserve-3d;transform-origin:center;will-change:transform;cursor:pointer}
+.dome-tile img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
+.dome-caption{position:absolute;inset:auto 0 0;display:flex;align-items:flex-end;min-height:26%;padding:8% 7% 6%;color:#fff;font-size:clamp(11px,1vw,15px);background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:none}
+.dome-caption-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dome-shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+.dome-viewer{position:absolute;inset:0;z-index:5000;display:grid;place-items:center;padding:5vw;background:rgba(0,0,0,.82);backdrop-filter:blur(16px)}
+.dome-viewer img{max-width:min(88vw,1200px);max-height:82vh;object-fit:contain;box-shadow:0 24px 80px #0009}
+.dome-viewer p{position:absolute;bottom:4vh;color:#fff;font-size:14px}
+.dome-viewer button{position:absolute;top:24px;right:24px;width:46px;height:46px;border:1px solid #ffffff44;border-radius:50%;background:#ffffff18;color:white;font-size:30px;z-index:2}
+.detail-panel.gallery-panel .detail-home-root{position:fixed!important;z-index:10000!important;left:max(18px,env(safe-area-inset-left))!important;bottom:max(18px,env(safe-area-inset-bottom))!important;top:auto!important;right:auto!important;display:block!important}
