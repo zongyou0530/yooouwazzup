@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.1.4";
+  const VERSION = "3.1.6";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -310,19 +310,14 @@
 
   function applyCoverBackground(src) {
     const welcome = $("welcome");
+    const coverImage = $("cover-image");
     const x = Math.max(0, Math.min(100, Number(state.settings.imagePosition?.x ?? 50)));
     const y = Math.max(0, Math.min(100, Number(state.settings.imagePosition?.y ?? 50)));
     const zoom = Math.max(1, Math.min(2, Number(state.settings.imageZoom ?? 100) / 100));
-    const image = new Image();
-    const apply = () => {
-      const rect = welcome.getBoundingClientRect();
-      const scale = Math.max(rect.width / image.naturalWidth, rect.height / image.naturalHeight) * zoom;
-      welcome.style.backgroundSize = "100% 100%, " + (image.naturalWidth * scale) + "px " + (image.naturalHeight * scale) + "px";
-      welcome.style.backgroundPosition = "0 0, " + x + "% " + y + "%";
-    };
-    image.onload = apply;
-    image.src = src;
-    window.addEventListener("resize", () => { if (image.complete && image.naturalWidth) apply(); }, { passive: true });
+    welcome.style.setProperty("--cover-position", x + "% " + y + "%");
+    welcome.style.setProperty("--cover-origin", x + "% " + y + "%");
+    welcome.style.setProperty("--cover-zoom", String(zoom));
+    if (coverImage) coverImage.src = src;
   }
 
   async function welcome() {
@@ -331,8 +326,6 @@
       const image = resolveImage(state.settings.image);
       if (image) {
         applyCoverBackground(image);
-        $("welcome").style.backgroundImage = 'linear-gradient(180deg, rgba(5,7,10,.24), rgba(5,7,10,.48)), url(' + JSON.stringify(image) + ')';
-        $("welcome").style.backgroundRepeat = "no-repeat";
       }
       const welcomeTitle = state.settings.title || DEFAULTS.title;
       document.title = welcomeTitle.replace(/\\n/g, " ").replace(/\n/g, " ");
