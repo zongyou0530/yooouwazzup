@@ -1,13 +1,14 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "2.5.0";
+  const VERSION = "2.6.0";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
     title: "this is zongyou , welcome",
     image: "https://raw.githubusercontent.com/DavidHDev/react-bits/main/public/assets/demo/night-sky.webp",
     cardName: "蔡宗佑",
-    cardRole: "major in electrical engineering"
+    cardRole: "major in electrical engineering",
+    gallery: { items: [], transition: "melt", duration: 1.1, autoplay: false, autoplayDelay: 4 }
   };
   const state = {
     loaded: Object.create(null),
@@ -32,7 +33,7 @@
       const response = await fetch(new URL("../content/archive-data.json?v=" + VERSION, ASSET_BASE), { cache: "no-store" });
       if (!response.ok) throw new Error("Homepage settings unavailable");
       const data = await response.json();
-      state.settings = { ...DEFAULTS, ...(data.homepage || {}) };
+      state.settings = { ...DEFAULTS, ...(data.homepage || {}), gallery: { ...DEFAULTS.gallery, ...(data.gallery || {}) } };
     } catch (error) {
       console.warn("Using default V2 homepage settings:", error);
     }
@@ -60,8 +61,21 @@
         .replace(/^\s*import\s+[^;]+;\s*$/gm, "")
         .replace(/^\s*['"]use client['"];?\s*/, "");
 
+      if (name === "MorphSlider" && !window.__MorphDeps) {
+        const [oglModule, gsapModule] = await Promise.all([
+          import("https://esm.sh/ogl@1.0.11"),
+          import("https://esm.sh/gsap@3.13.0")
+        ]);
+        window.__MorphDeps = {
+          Renderer: oglModule.Renderer, Triangle: oglModule.Triangle, Program: oglModule.Program,
+          Mesh: oglModule.Mesh, Texture: oglModule.Texture,
+          gsap: gsapModule.gsap || gsapModule.default?.gsap || gsapModule.default
+        };
+      }
+
       const prefix = [
         "const {memo,useEffect,useLayoutEffect,useRef,useState,useCallback}=React;",
+        "const {Renderer,Triangle,Program,Mesh,Texture,gsap}=window.__MorphDeps||{};",
         "const Matter=window.Matter;",
         "const CheckmarkBadge01Icon=[",
         "  ['path',{d:'M18.9905 19H19M18.9905 19C18.3678 19.6175 17.2393 19.4637 16.4479 19.4637C15.4765 19.4637 15.0087 19.6537 14.3154 20.347C13.7251 20.9374 12.9337 22 12 22C11.0663 22 10.2749 20.9374 9.68457 20.347C8.99128 19.6537 8.52349 19.4637 7.55206 19.4637C6.76068 19.4637 5.63218 19.6175 5.00949 19C4.38181 18.3776 4.53628 17.2444 4.53628 16.4479C4.53628 15.4414 4.31616 14.9786 3.59938 14.2618C2.53314 13.1956 2.00002 12.6624 2 12C2.00001 11.3375 2.53312 10.8044 3.59935 9.73817C4.2392 9.09832 4.53628 8.46428 4.53628 7.55206C4.53628 6.76065 4.38249 5.63214 5 5.00944C5.62243 4.38178 6.7556 4.53626 7.55208 4.53626C8.46427 4.53626 9.09832 4.2392 9.73815 3.59937C10.8044 2.53312 11.3375 2 12 2C12.6625 2 13.1956 2.53312 14.2618 3.59937C14.9015 4.23907 15.5355 4.53626 16.4479 4.53626C17.2393 4.53626 18.3679 4.38247 18.9906 5C19.6182 5.62243 19.4637 6.75559 19.4637 7.55206C19.4637 8.55858 19.6839 9.02137 20.4006 9.73817C21.4669 10.8044 22 11.3375 22 12C22 12.6624 21.4669 13.1956 20.4006 14.2618C19.6838 14.9786 19.4637 15.4414 19.4637 16.4479C19.4637 17.2444 19.6182 18.3776 18.9905 19Z',stroke:'currentColor',strokeWidth:'1.5',key:'0'}],",
@@ -83,11 +97,12 @@
         FluidGlass: "window.__RB.FluidGlass = FluidGlass;",
         SpecularButton: "window.__RB.SpecularButton = SpecularButton;",
         ReflectiveCard: "window.__RB.ReflectiveCard = memo(ReflectiveCard);",
-        FolderFloat: "window.__RB.FolderFloat = FolderFloat;"
+        FolderFloat: "window.__RB.FolderFloat = FolderFloat;",
+        MorphSlider: "window.__RB.MorphSlider = MorphSlider;"
       };
 
-      if (name === "FolderFloat") {
-        source = source.replace(/export default function FolderFloat\(/, "function FolderFloat(");
+      if (name === "FolderFloat" || name === "MorphSlider") {
+        source = source.replace(new RegExp("export default function " + name + "\\("), "function " + name + "(");
         source += "\n" + register[name];
       } else {
         const exports = {
@@ -186,15 +201,66 @@
   }
 
   function closeDetail() {
+    if (state.galleryRoot) {
+      state.galleryRoot.unmount();
+      state.galleryRoot = null;
+    }
+    $("detail-panel").classList.remove("gallery-panel");
     $("detail-modal").classList.remove("open");
     $("detail-modal").setAttribute("aria-hidden", "true");
   }
 
   function openAbout() {
+    if (state.galleryRoot) {
+      state.galleryRoot.unmount();
+      state.galleryRoot = null;
+    }
+    $("detail-panel").classList.remove("gallery-panel");
     $("modal-title").textContent = "ABOUT ME";
     $("modal-content").replaceChildren();
     $("detail-modal").classList.add("open");
     $("detail-modal").setAttribute("aria-hidden", "false");
+  }
+
+  async function openGallery() {
+    $("modal-title").textContent = "GALLERY";
+    $("modal-content").replaceChildren();
+    $("detail-panel").classList.add("gallery-panel");
+    $("detail-modal").classList.add("open");
+    $("detail-modal").setAttribute("aria-hidden", "false");
+    const gallery = state.settings.gallery || DEFAULTS.gallery;
+    const items = (gallery.items || []).filter(item => item && item.image).map(item => ({ image: resolveImage(item.image), caption: item.caption || "" }));
+    if (!items.length) {
+      const empty = document.createElement("p");
+      empty.className = "gallery-empty";
+      empty.textContent = "GALLERY 尚未新增圖片";
+      $("modal-content").append(empty);
+      return;
+    }
+    try {
+      const MorphSlider = await component("MorphSlider");
+      if (!$("detail-modal").classList.contains("open")) return;
+      const stage = document.createElement("div");
+      stage.className = "gallery-stage";
+      $("modal-content").append(stage);
+      const root = ReactDOM.createRoot(stage);
+      state.galleryRoot = root;
+      root.render(React.createElement(MorphSlider, {
+        items,
+        transition: gallery.transition || "melt",
+        duration: Number(gallery.duration) || 1.1,
+        autoplay: Boolean(gallery.autoplay),
+        autoplayDelay: Number(gallery.autoplayDelay) || 4,
+        loop: true,
+        radius: 16,
+        showCaptions: true,
+        showControls: true,
+        showIndicators: true
+      }));
+    } catch (error) {
+      console.error("MorphSlider failed:", error);
+      $("modal-content").textContent = "GALLERY 載入失敗，請稍後再試。";
+    }
   }
 
   document.querySelectorAll("[data-close]").forEach(element => {
@@ -232,16 +298,18 @@
     state.roots.push(folderRoot);
     folderRoot.render(React.createElement(FolderFloat, {
       label: "LINKS",
-      sublabel: "3 paths",
+      sublabel: "4 paths",
       trigger: "hover",
       physics: true,
       items: [
         { label: "ABOUT ME", value: { action: "about" } },
         { label: "GAME HUB", value: { url: "https://zongyou0530.github.io/game-hub/" } },
-        { label: "WATCHLIST", value: { url: new URL("../watchlist.html", ASSET_BASE).href } }
+        { label: "WATCHLIST", value: { url: new URL("../watchlist.html", ASSET_BASE).href } },
+        { label: "GALLERY", value: { action: "gallery" } }
       ],
       onSelect: value => {
         if (value && value.action === "about") openAbout();
+        else if (value && value.action === "gallery") openGallery();
         else if (value && value.url) window.location.href = value.url;
       }
     }));
