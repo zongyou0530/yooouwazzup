@@ -439,7 +439,8 @@ export default function FolderFloat({
           className="folder-float__trigger"
           aria-expanded={open}
           aria-label={`${label}, ${sub}`}
-          onClick={() => set(!open)}
+          onPointerDown={e => { if (trigger === 'hover' && e.pointerType !== 'mouse') set(true); }}
+          onClick={e => { if (trigger !== 'hover' || e.detail === 0) set(!open); }}
         />
       </div>
     </div>
