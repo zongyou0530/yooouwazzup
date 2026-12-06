@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.5.2";
+  const VERSION = "3.5.3";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -342,7 +342,8 @@
       const [FluidGlass] = await Promise.all([component("FluidGlass"), component("SpecularButton")]);
       const image = resolveImage(state.settings.image);
       applyCoverBackground(image || DEFAULTS.image);
-      const welcomeTitle = String(state.settings.title || DEFAULTS.title).replace(/\\n/g, "\n").replace(/\r\n?/g, "\n");
+      let welcomeTitle = String(state.settings.title || DEFAULTS.title).replace(/\\n/g, "\n").replace(/\r\n?/g, "\n");
+      if (!welcomeTitle.includes("\n") && welcomeTitle.includes(",")) welcomeTitle = welcomeTitle.replace(/,\s*/, ",\n");
       document.title = welcomeTitle.replace(/\n/g, " ");
       if (document.fonts && document.fonts.load) {
         try { await document.fonts.load('400 48px "Archivo Black"'); } catch (_) {}
@@ -687,13 +688,13 @@
       theme: "dark",
       imageSrc: state.settings.cardReflectionImage ? resolveImage(state.settings.cardReflectionImage) : "",
       videoSrc: state.settings.cardReflectionImage ? "" : "https://raw.githubusercontent.com/DavidHDev/react-bits/main/public/assets/demo/reflection-night.mp4",
-      metalness: .14,
-      roughness: .92,
+      metalness: .035,
+      roughness: .985,
       blurStrength: 18,
-      shine: .08,
-      glare: .035,
+      shine: .025,
+      glare: .008,
       bevel: 1.4,
-      warp: .22,
+      warp: .12,
       width: 320,
       height: 500,
       radius: 24
@@ -706,8 +707,9 @@
       label: "LINKS",
       sublabel: "3 paths",
       trigger: "hover",
+      folderColor: "#3f3f46",
+      frontColor: "#52525b",
       physics: true,
-      ItemButton: SpecularButton,
       items: [
         { label: "ABOUT ME", value: { action: "about" } },
         { label: "GAME HUB", value: { url: "https://zongyou0530.github.io/game-hub/" } },
