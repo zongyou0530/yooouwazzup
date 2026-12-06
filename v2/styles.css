@@ -249,3 +249,45 @@ button, a { -webkit-tap-highlight-color: transparent; }
     min-height: 260px;
   }
 }
+
+
+/* GALLERY: keep the slider as the only visual panel. */
+.detail-modal:has(.detail-panel.gallery-panel) {
+  padding: clamp(12px, 3vw, 28px);
+}
+.detail-panel.gallery-panel {
+  width: min(1120px, 100%);
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.detail-panel.gallery-panel #modal-title {
+  display: none;
+}
+.detail-panel.gallery-panel #modal-content {
+  width: 100%;
+  min-height: 0;
+  flex: 0 1 auto;
+}
+.detail-panel.gallery-panel .gallery-stage {
+  height: min(78vh, 760px);
+  min-height: 300px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+@media (max-width: 700px) {
+  .detail-modal:has(.detail-panel.gallery-panel) {
+    padding: 12px;
+  }
+  .detail-panel.gallery-panel {
+    padding: 0;
+  }
+  .detail-panel.gallery-panel .gallery-stage {
+    height: 70svh;
+    min-height: 260px;
+  }
+}
