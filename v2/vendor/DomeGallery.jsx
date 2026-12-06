@@ -28,7 +28,8 @@ function DomeGallery({ items = [] }) {
       if (activeTileRef.current) activeTileRef.current.style.visibility = "";
       setSelected(null); phaseRef.current = "closed";
     }});
-    tl.to(contentRef.current?.querySelectorAll("[data-reveal]") || [], { opacity: 0, y: -8, duration: .18, stagger: .015 }, 0)
+    tl.to(contentRef.current, { opacity: 0, duration: .18 }, 0)
+      .to(contentRef.current?.querySelectorAll("[data-reveal]") || [], { opacity: 0, y: -8, duration: .18, stagger: .015 }, 0)
       .to(imageRef.current, { scale: 1, duration: .55 }, 0)
       .to(panel, {
         left: rect.left, top: rect.top, width: rect.width, height: rect.height,
@@ -63,10 +64,11 @@ function DomeGallery({ items = [] }) {
         .to(panel, { left, top, width, height, borderRadius: mobile ? 20 : 26, duration: .92, ease: "expo.inOut" }, 0)
         .to(photoRef.current, mobile ? { bottom: "38%", duration: .78, ease: "power3.inOut" } : { right: "46%", duration: .82, ease: "power3.inOut" }, .28)
         .fromTo(imageRef.current, { scale: 1.08 }, { scale: 1, duration: .85, ease: "power3.out" }, .05)
+        .to(contentRef.current, { opacity: 1, duration: .45, ease: "power2.out" }, .4)
         .to(contentRef.current?.querySelectorAll("[data-reveal]") || [], { opacity: 1, y: 0, duration: .62, stagger: .075, ease: "power3.out" }, .48);
       timelineRef.current = tl;
     });
-  }, [phase]);
+  }, []);
 
   useEffect(() => {
     if (!selected) return;
