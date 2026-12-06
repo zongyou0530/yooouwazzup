@@ -556,6 +556,8 @@ const FluidGlass = ({
   fontSize,
   src,
   fit = 'cover',
+  mediaPosition = [0.5, 0.5],
+  mediaZoom = 1,
   background = 'transparent',
   shape = 'torus',
   shapes,
@@ -597,6 +599,8 @@ const FluidGlass = ({
     fontSize,
     src,
     fit,
+    mediaPosition: [clamp(mediaPosition?.[0] ?? 0.5, 0, 1), clamp(mediaPosition?.[1] ?? 0.5, 0, 1)],
+    mediaZoom: clamp(mediaZoom ?? 1, 1, 2),
     background: parseColor(background) || [0, 0, 0, 0],
     shape: SHAPES.includes(shape) ? shape : 'torus',
     cycle: cycle.length ? cycle : SHAPES,
@@ -917,11 +921,11 @@ const FluidGlass = ({
         const boxRatio = view.width / view.height;
         const mediaRatio = media.width / media.height;
         if (mediaRatio > boxRatio === (s.fit !== 'contain')) {
-          const w = mediaRatio / boxRatio;
-          rect = [(1 - w) / 2, 0, w, 1];
+          const w = mediaRatio / boxRatio / s.mediaZoom;
+          rect = [(1 - w) * s.mediaPosition[0], 0, w, 1 / s.mediaZoom];
         } else {
-          const h = boxRatio / mediaRatio;
-          rect = [0, (1 - h) / 2, 1, h];
+          const h = boxRatio / mediaRatio / s.mediaZoom;
+          rect = [0, (1 - h) * s.mediaPosition[1], 1 / s.mediaZoom, h];
         }
       }
       gl.uniform4f(u.uMediaRect, rect[0], rect[1], rect[2], rect[3]);
