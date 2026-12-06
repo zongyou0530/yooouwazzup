@@ -48,15 +48,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   width: 100%;
   height: 100%;
 }
-/* The FluidGlass canvas is the single full-screen image layer. */
-.fluid-glass-stage::after {
-  content: "";
-  position: absolute;
-  z-index: 1;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(5,7,10,.24), rgba(5,7,10,.48));
-  pointer-events: none;
-}
 .welcome-button {
   position: absolute;
   z-index: 4;
@@ -861,3 +852,59 @@ body>.detail-modal:has(>.detail-panel.gallery-panel) .gallery-stage,body>.detail
 @supports(height:100dvh){body>.detail-modal:has(>.detail-panel.gallery-panel),body>.detail-modal:has(>.detail-panel.gallery-panel)>.detail-panel.gallery-panel,body>.detail-modal:has(>.detail-panel.gallery-panel) #modal-content,body>.detail-modal:has(>.detail-panel.gallery-panel) .gallery-stage,body>.detail-modal:has(>.detail-panel.gallery-panel) .dome-gallery-stage,body>.detail-modal:has(>.detail-panel.gallery-panel) .dome-gallery{height:100dvh!important;}}
 
 
+
+
+/* 3.2.1 — full-bleed photograph beneath the interactive FluidGlass lens. */
+#welcome {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: #090a0d !important;
+}
+#welcome > .cover-media {
+  position: absolute !important;
+  z-index: 0 !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+}
+#welcome > .cover-media > #cover-image {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  object-fit: cover !important;
+  object-position: 50% 50%;
+  transform-origin: center center;
+}
+#welcome > .cover-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(5,7,10,.22), rgba(5,7,10,.42));
+  pointer-events: none;
+}
+#welcome > .fluid-glass-stage {
+  position: absolute !important;
+  z-index: 2 !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  background: transparent !important;
+}
+#welcome > .fluid-glass-stage .fluid-glass {
+  width: 100% !important;
+  height: 100% !important;
+  background: transparent !important;
+}
