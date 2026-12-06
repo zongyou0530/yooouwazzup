@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.0.0";
+  const VERSION = "3.0.1";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -210,6 +210,18 @@
     return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
   }
 
+  function fallbackIntro(error) {
+    if (state.introLeaving) return;
+    state.introLeaving = true;
+    if (error) console.error("V2 Lanyard renderer unavailable:", error);
+    window.setTimeout(() => {
+      if (state.introRoot) { state.introRoot.unmount(); state.introRoot = null; }
+      $("lanyard-intro").hidden = true;
+      $("welcome").hidden = false;
+      welcome();
+    }, 0);
+  }
+
   async function startIntro() {
     try {
       await loadSettings();
@@ -233,13 +245,10 @@
         finish: "matte", size: .62, anchor: "center", strapLength: .48,
         strapColor: "#24272c", strapWidth: .68, metal: "silver", gravity: .92,
         damping: .62, elasticity: .42, breeze: .12, interactive: true, intro: true,
-        onAction: dismissIntro, style: { width: "100%", height: "100%" }
+        onAction: dismissIntro, onError: fallbackIntro, style: { width: "100%", height: "100%" }
       }));
     } catch (error) {
-      console.error("V2 Lanyard intro failed:", error);
-      $("lanyard-intro").hidden = true;
-      $("welcome").hidden = false;
-      welcome();
+      fallbackIntro(error);
     }
   }
 
