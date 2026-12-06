@@ -53,7 +53,7 @@ function DomeGallery({ items = [] }) {
       if (!modal || !panel || !gsap) { phaseRef.current = "open"; return; }
       const mobile = window.innerWidth < 768;
       const width = Math.min(window.innerWidth - (mobile ? 28 : 96), mobile ? 620 : 1120);
-      const height = Math.min(window.innerHeight - (mobile ? 108 : 100), mobile ? window.innerHeight - 108 : 760);
+      const height = Math.min(window.innerHeight - (mobile ? 144 : 100), mobile ? window.innerHeight - 144 : 760);
       const left = mobile ? 18 : (window.innerWidth - width) / 2;
       const top = mobile ? 18 : (window.innerHeight - height) / 2;
       gsap.set(panel, { left: rect.left, top: rect.top, width: rect.width, height: rect.height, borderRadius: originRef.current.radius, opacity: 1, visibility: "visible" });
