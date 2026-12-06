@@ -19,7 +19,18 @@ function DomeGallery({ items = [] }) {
     const modal = modalRef.current;
     const origin = originRef.current;
     if (!gsap || !panel || !modal || !origin) {
-      if (activeTileRef.current) activeTileRef.current.style.visibility = "";
+      if (activeTileRef.current) {
+        const tile = activeTileRef.current;
+        const title = tile.querySelector(".dome-caption-title");
+        tile.style.visibility = "";
+        if (title && gsap) {
+          gsap.killTweensOf(title);
+          gsap.fromTo(title,
+            { opacity: 0, y: 9, filter: "blur(5px)" },
+            { opacity: 1, y: 0, filter: "blur(0px)", duration: .58, delay: .04, ease: "power3.out", clearProps: "filter,transform" }
+          );
+        }
+      }
       setSelected(null); phaseRef.current = "closed"; return;
     }
     timelineRef.current?.kill();
@@ -154,7 +165,11 @@ function DomeGallery({ items = [] }) {
       <article className="dome-project-panel" ref={panelRef} onClick={e=>e.stopPropagation()}>
         <div className="dome-project-photo" ref={photoRef}><img ref={imageRef} src={selected.image} alt={selected.alt||title}/></div>
         <div className="dome-project-content" ref={contentRef}>
-          
+          {(selected.category || selected.year || selected.tags?.length > 0) && <div className="dome-project-tags" data-reveal>
+            {selected.category && <span className="dome-project-tag">{selected.category}</span>}
+            {selected.year && <span className="dome-project-tag dome-project-tag--muted">{selected.year}</span>}
+            {(selected.tags || []).filter(Boolean).map((tag, index) => <span className="dome-project-tag" key={index}>{tag}</span>)}
+          </div>}
           <h2 data-reveal>{title}</h2>
           {selected.description&&<p className="dome-project-description" data-reveal>{selected.description}</p>}
           <dl className="dome-project-fields" data-reveal>
