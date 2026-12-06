@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.2.0";
+  const VERSION = "3.2.1";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -310,10 +310,22 @@
     }, 780);
   }
 
+  function applyCoverBackground(src) {
+    const coverImage = $("cover-image");
+    if (!coverImage) return;
+    const x = Math.max(0, Math.min(100, Number(state.settings.imagePosition?.x ?? 50)));
+    const y = Math.max(0, Math.min(100, Number(state.settings.imagePosition?.y ?? 50)));
+    const zoom = Math.max(1, Math.min(2, Number(state.settings.imageZoom ?? 100) / 100));
+    coverImage.style.objectPosition = x + "% " + y + "%";
+    coverImage.style.transform = "scale(" + zoom + ")";
+    coverImage.src = src;
+  }
+
   async function welcome() {
     try {
       const [FluidGlass] = await Promise.all([component("FluidGlass"), component("SpecularButton")]);
       const image = resolveImage(state.settings.image);
+      applyCoverBackground(image || DEFAULTS.image);
       const welcomeTitle = state.settings.title || DEFAULTS.title;
       document.title = welcomeTitle.replace(/\\n/g, " ").replace(/\n/g, " ");
       const glassRoot = ReactDOM.createRoot($("fluid-glass-root"));
