@@ -317,8 +317,8 @@
     const apply = () => {
       const rect = welcome.getBoundingClientRect();
       const scale = Math.max(rect.width / image.naturalWidth, rect.height / image.naturalHeight) * zoom;
-      welcome.style.backgroundSize = (image.naturalWidth * scale) + "px " + (image.naturalHeight * scale) + "px";
-      welcome.style.backgroundPosition = x + "% " + y + "%";
+      welcome.style.backgroundSize = "100% 100%, " + (image.naturalWidth * scale) + "px " + (image.naturalHeight * scale) + "px";
+      welcome.style.backgroundPosition = "0 0, " + x + "% " + y + "%";
     };
     image.onload = apply;
     image.src = src;
