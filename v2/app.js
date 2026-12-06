@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.5.4";
+  const VERSION = "3.5.5";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
