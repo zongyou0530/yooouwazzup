@@ -97,7 +97,7 @@
       }
 
       const prefix = [
-        "const {memo,useEffect,useLayoutEffect,useRef,useState,useCallback}=React;",
+        "const {memo,useEffect,useLayoutEffect,useMemo,useRef,useState,useCallback}=React;",
         "const {Renderer,Triangle,Program,Mesh,Texture,gsap}=window.__MorphDeps||{};",
         "const Matter=window.Matter;",
         "const {ScrollTrigger}=window.__AnimDeps||{};",
@@ -269,7 +269,7 @@
     } catch (error) {
       console.error("About page component failed:", error);
       $("modal-content").textContent = "ABOUT ME 載入失敗，請稍後再試。";
-      requestAnimationFrame(() => $("detail-modal").classList.add("open"));
+      requestAnimationFrame(() => { $("detail-modal").classList.add("open"); $("detail-modal").setAttribute("aria-hidden", "false"); });
     }
   }
 
