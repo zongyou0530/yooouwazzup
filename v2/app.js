@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.3.0";
+  const VERSION = "3.3.1";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -380,12 +380,13 @@
         style: { width: "100%", height: "100%" }
       };
       state.glassRoot.render(React.createElement(FluidGlass, state.glassProps));
-      mountButton("welcome-button", "ENTER", enterHome, {
-        size: "lg", radius: 999, tint: "#dce7f5", tintOpacity: .09, blur: 4,
-        textColor: "#ffffff", lineColor: "#eef5ff", baseColor: "#65778d",
-        intensity: 1.18, idleIntensity: .5, shineSize: 13, shineFade: 36,
-        thickness: 1.45, glow: 1.15, speed: .3, followMouse: true,
-        proximity: 240, autoAnimate: true
+      mountButton("welcome-button", React.createElement("svg", { viewBox: "0 0 24 24", width: 20, height: 20, fill: "none", stroke: "currentColor", strokeWidth: 1.55, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, React.createElement("path", { d: "M4.75 12h14.5M13 5.75 19.25 12 13 18.25" })), enterHome, {
+        size: "sm", radius: 999, tint: "#e4edf7", tintOpacity: .025, blur: .35,
+        textColor: "#f4f7fb", lineColor: "#e6eef8", baseColor: "#718197",
+        intensity: .78, idleIntensity: .22, shineSize: 9, shineFade: 42,
+        thickness: .8, glow: .48, speed: .24, followMouse: true,
+        proximity: 190, autoAnimate: true,
+        "aria-label": "進入首頁"
       });
     } catch (error) {
       console.error("V2 welcome components failed:", error);
