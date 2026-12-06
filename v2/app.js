@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "2.9.0";
+  const VERSION = "2.9.1";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -20,6 +20,7 @@
     about: {},
     aboutRoot: null,
     galleryRoot: null,
+    watchlistLoading: null,
     welcomeCopyRoot: null
   };
 
@@ -262,14 +263,19 @@
   function closeDetail() {
     if (state.galleryRoot) { state.galleryRoot.unmount(); state.galleryRoot = null; }
     if (state.aboutRoot) { state.aboutRoot.unmount(); state.aboutRoot = null; }
-    $("detail-panel").classList.remove("gallery-panel", "about-panel");
+    $("detail-panel").classList.remove("gallery-panel", "about-panel", "watchlist-panel");
+    $("watchlist-root").hidden = true;
+    if ($("watch-modal")) { $("watch-modal").classList.remove("open"); $("watch-modal").setAttribute("aria-hidden", "true"); }
+    document.body.style.overflow = "";
     $("detail-modal").classList.remove("open");
     $("detail-modal").setAttribute("aria-hidden", "true");
   }
 
   async function openAbout() {
     if (state.galleryRoot) { state.galleryRoot.unmount(); state.galleryRoot = null; }
-    $("detail-panel").classList.remove("gallery-panel");
+    $("detail-panel").classList.remove("gallery-panel", "watchlist-panel");
+    $("watchlist-root").hidden = true;
+    $("modal-content").hidden = false;
     $("detail-panel").classList.add("about-panel");
     $("modal-title").textContent = "";
     $("modal-content").replaceChildren();
@@ -303,7 +309,9 @@
 
   async function openGallery() {
     if (state.aboutRoot) { state.aboutRoot.unmount(); state.aboutRoot = null; }
-    $("detail-panel").classList.remove("about-panel");
+    $("detail-panel").classList.remove("about-panel", "watchlist-panel");
+    $("watchlist-root").hidden = true;
+    $("modal-content").hidden = false;
     $("detail-panel").classList.add("gallery-panel");
     $("modal-title").textContent = "";
     $("modal-content").replaceChildren();
@@ -353,6 +361,43 @@
     }
   }
 
+  async function openWatchlist() {
+    if (state.galleryRoot) { state.galleryRoot.unmount(); state.galleryRoot = null; }
+    if (state.aboutRoot) { state.aboutRoot.unmount(); state.aboutRoot = null; }
+    $("detail-panel").classList.remove("about-panel", "gallery-panel");
+    $("detail-panel").classList.add("watchlist-panel");
+    $("modal-title").textContent = "";
+    $("modal-content").hidden = true;
+    $("watchlist-root").hidden = false;
+    try {
+      await component("SpecularButton");
+      mountButton("detail-home-root", homeIcon(), closeDetail, {
+        className: "detail-home-button", size: "md", radius: 999,
+        "aria-label": "回到首頁", title: "回到首頁"
+      });
+      if (!state.watchlistLoading) {
+        window.__WATCHLIST_BASE = new URL("../", document.baseURI).href;
+        state.watchlistLoading = new Promise((resolve, reject) => {
+          const script = document.createElement("script");
+          script.src = "../scripts/watchlist.js?v=3.1.0";
+          script.onload = resolve;
+          script.onerror = () => reject(new Error("Watchlist script failed to load"));
+          document.body.appendChild(script);
+        });
+      }
+      await state.watchlistLoading;
+      requestAnimationFrame(() => {
+        $("detail-modal").classList.add("open");
+        $("detail-modal").setAttribute("aria-hidden", "false");
+      });
+    } catch (error) {
+      console.error("Watchlist failed:", error);
+      $("watchlist-root").textContent = "WATCHLIST 載入失敗，請稍後再試。";
+      $("detail-modal").classList.add("open");
+      $("detail-modal").setAttribute("aria-hidden", "false");
+    }
+  }
+
   async function home() {
     const [ReflectiveCard, FolderFloat, SpecularButton] = await Promise.all([
       component("ReflectiveCard"),
@@ -388,12 +433,13 @@
       items: [
         { label: "ABOUT ME", value: { action: "about" } },
         { label: "GAME HUB", value: { url: "https://zongyou0530.github.io/game-hub/" } },
-        { label: "WATCHLIST", value: { url: new URL("../watchlist.html", ASSET_BASE).href } },
+        { label: "WATCHLIST", value: { action: "watchlist" } },
         { label: "GALLERY", value: { action: "gallery" } }
       ],
       onSelect: value => {
         if (value && value.action === "about") openAbout();
         else if (value && value.action === "gallery") openGallery();
+        else if (value && value.action === "watchlist") openWatchlist();
         else if (value && value.url) window.location.href = value.url;
       }
     }));
