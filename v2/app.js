@@ -202,7 +202,7 @@
   function makeIntroCardArtwork() {
     const name = escapeXml(state.settings.cardName || DEFAULTS.cardName);
     const role = escapeXml(state.settings.cardRole || "高師大電機系");
-    const description = Array.from(String(state.settings.introText || DEFAULTS.introText).trim()).slice(0, 72);
+    const description = Array.from(String(state.settings.introText || DEFAULTS.introText).trim()).slice(0, 56);
     const lines = [];
     for (let i = 0; i < description.length; i += 14) lines.push(description.slice(i, i + 14).join(""));
     const descriptionSvg = lines.slice(0, 4).map((line, i) => `<tspan x="512" dy="${i === 0 ? 0 : 76}">${escapeXml(line)}</tspan>`).join("");
