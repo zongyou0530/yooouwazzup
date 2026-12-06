@@ -154,7 +154,7 @@ function DomeGallery({ items = [] }) {
       <article className="dome-project-panel" ref={panelRef} onClick={e=>e.stopPropagation()}>
         <div className="dome-project-photo" ref={photoRef}><img ref={imageRef} src={selected.image} alt={selected.alt||title}/></div>
         <div className="dome-project-content" ref={contentRef}>
-          <div className="dome-project-kicker" data-reveal><span>{String((items.indexOf(selected)+1)).padStart(2,"0")} / {String(items.length).padStart(2,"0")}</span>{selected.category&&<i>{selected.category}</i>}</div>
+          
           <h2 data-reveal>{title}</h2>
           {selected.description&&<p className="dome-project-description" data-reveal>{selected.description}</p>}
           <dl className="dome-project-fields" data-reveal>
