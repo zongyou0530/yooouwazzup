@@ -4,6 +4,29 @@ let items=[],filter="all",masonryRoot=null,masonryReady=null;
 const labels={anime:"ANIME",movie:"MOVIE",series:"SERIES"};
 const statusLabels={completed:"WATCHED",watching:"IN PROGRESS",planned:"ON THE LIST"};
 
+async function loadSpecularButton(){
+  if(window.__WatchSpecularButton)return window.__WatchSpecularButton;
+  if(!window.React||!window.ReactDOM||!window.Babel)throw new Error("React runtime unavailable");
+  const response=await fetch("v2/vendor/SpecularButton.jsx?v=2.8.2",{cache:"no-cache"});
+  if(!response.ok)throw new Error("SpecularButton source unavailable");
+  let source=await response.text();
+  source=source.replace(/^\\s*import\\s+[^;]+;\\s*$/gm,"").replace(/^\\s*['"]use client['"];?\\s*/,"");
+  source=source.replace("export default SpecularButton;","window.__WatchSpecularButton=SpecularButton;");
+  const compiled=Babel.transform("const {useEffect,useRef}=React;\\n"+source,{presets:["react"],sourceType:"script"}).code;
+  new Function("React","window",compiled)(window.React,window);
+  return window.__WatchSpecularButton;
+}
+function mountArchiveHome(){
+  loadSpecularButton().then(Button=>{
+    const icon=React.createElement("svg",{viewBox:"0 0 24 24",width:19,height:19,"aria-hidden":"true",focusable:"false"},
+      React.createElement("path",{d:"M3 10.8 12 3l9 7.8v9.1a1.1 1.1 0 0 1-1.1 1.1h-5.2v-6.2H9.3V21H4.1A1.1 1.1 0 0 1 3 19.9z",fill:"none",stroke:"currentColor",strokeWidth:"1.65",strokeLinecap:"round",strokeLinejoin:"round"}));
+    ReactDOM.createRoot($("archive-home-root")).render(React.createElement(Button,{
+      className:"archive-home-button",size:"md",radius:999,blur:16,tintOpacity:.08,
+      "aria-label":"回到首頁",title:"回到首頁",onClick:()=>{window.location.href="./v2/"}
+    },icon));
+  }).catch(error=>console.error("Homepage button failed:",error));
+}
+
 async function loadMasonry(){
   if(window.__WatchMasonry)return window.__WatchMasonry;
   if(masonryReady)return masonryReady;
@@ -124,5 +147,6 @@ document.querySelectorAll("[data-filter]").forEach(b=>b.addEventListener("click"
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",close));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
 window.addEventListener("resize",()=>{if(items.length)render()});
+mountArchiveHome();
 init();
 })();
