@@ -396,3 +396,114 @@ button, a { -webkit-tap-highlight-color: transparent; }
     transform: none;
   }
 }
+
+
+/* Welcome hero: left-aligned title, React Bits AnimatedContent reveal. */
+.welcome-copy-root {
+  position: absolute;
+  z-index: 2;
+  top: clamp(25vh, 34vh, 39vh);
+  left: clamp(24px, 8vw, 120px);
+  width: min(78vw, 900px);
+  pointer-events: none;
+}
+.welcome-copy {
+  width: 100%;
+  text-align: left;
+}
+.welcome-title {
+  max-width: 900px;
+  margin: 0;
+  color: #f7f7f4;
+  font-family: var(--hero-font, var(--site-font)) !important;
+  font-size: clamp(48px, 8.2vw, 112px);
+  font-weight: 800;
+  letter-spacing: -.075em;
+  line-height: .98;
+  white-space: pre-line;
+  text-wrap: balance;
+  text-shadow: 0 3px 28px rgba(0,0,0,.24);
+}
+.welcome-hint {
+  display: inline-flex;
+  align-items: center;
+  margin: clamp(18px, 3vh, 30px) 0 0;
+  padding: 10px 16px;
+  border: 1px solid rgba(235,242,248,.24);
+  border-radius: 999px;
+  color: rgba(247,249,251,.88);
+  background: linear-gradient(135deg, rgba(255,255,255,.13), rgba(255,255,255,.035));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 10px 32px rgba(0,0,0,.16);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+  font: 500 12px/1.45 var(--site-font);
+  letter-spacing: .045em;
+}
+
+/* Gallery return control uses the existing React Bits SpecularButton source. */
+.gallery-home-root { display: none; }
+.detail-panel.gallery-panel .gallery-home-root {
+  position: absolute;
+  z-index: 8;
+  top: clamp(8px, 2vw, 20px);
+  right: clamp(8px, 2vw, 20px);
+  display: block;
+}
+.gallery-home-button {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  background: rgba(20,25,31,.34) !important;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: #f5f7fa;
+}
+.gallery-home-button .specular-button__label { display: grid; place-items: center; }
+
+/* Gallery always uses a portrait 3:4 frame on every viewport. */
+.detail-panel.gallery-panel .gallery-stage {
+  width: min(100%, 54svh, 560px);
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 3 / 4;
+  margin-inline: auto;
+  overflow: hidden;
+}
+.detail-panel.gallery-panel .morph-slider {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 3 / 4;
+  border-radius: 0;
+}
+.detail-panel.gallery-panel .morph-slider-stage,
+.detail-panel.gallery-panel .morph-slider-canvas {
+  width: 100%;
+  height: 100%;
+}
+@media (max-width: 700px) {
+  .welcome-copy-root {
+    top: clamp(24vh, 32vh, 38vh);
+    left: 24px;
+    width: calc(100% - 48px);
+  }
+  .welcome-title {
+    font-size: clamp(42px, 11.5vw, 70px);
+    letter-spacing: -.07em;
+  }
+  .welcome-hint {
+    margin-top: 18px;
+    padding: 9px 13px;
+    font-size: 11px;
+  }
+  .detail-panel.gallery-panel .gallery-stage {
+    width: min(100%, 55svh, 420px);
+    aspect-ratio: 3 / 4;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-copy-root,
+  .welcome-title,
+  .welcome-hint { transition: none; }
+}
