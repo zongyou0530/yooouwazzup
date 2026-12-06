@@ -724,6 +724,7 @@ const Lanyard = ({
   interactive = true,
   intro = true,
   onAction,
+  onError,
   className = '',
   style
 }) => {
@@ -752,7 +753,8 @@ const Lanyard = ({
     breeze,
     interactive,
     intro,
-    onAction
+    onAction,
+    onError
   };
 
   useEffect(() => {
@@ -766,7 +768,8 @@ const Lanyard = ({
     let renderer;
     try {
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    } catch {
+    } catch (error) {
+      settingsRef.current.onError?.(error);
       return undefined;
     }
     renderer.setClearColor(0x000000, 0);
