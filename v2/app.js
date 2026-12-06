@@ -486,7 +486,7 @@
     $("detail-modal").classList.add("gallery-opening");
     $("detail-modal").setAttribute("aria-hidden", "false");
     const gallery = state.settings.gallery || DEFAULTS.gallery;
-    const items = (gallery.items || []).filter(item => item && item.image).map(item => ({ id: item.id || item.image, image: resolveImage(item.image), title: item.title || item.caption || "", caption: item.title || item.caption || "", category: item.category || "", year: item.year || "", description: item.description || "", client: item.client || "", services: item.services || [], alt: item.alt || item.title || item.caption || "" }));
+    const items = (gallery.items || []).filter(item => item && item.image).map(item => ({ id: item.id || item.image, image: resolveImage(item.image), title: item.title || item.caption || "", caption: item.title || item.caption || "", category: item.category || "", tags: Array.isArray(item.tags) ? item.tags : [], year: item.year || "", description: item.description || "", client: item.client || "", services: item.services || [], alt: item.alt || item.title || item.caption || "" }));
     try {
       await component("SpecularButton");
       mountButton("detail-home-root", homeIcon(), closeDetail, {
