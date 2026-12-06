@@ -209,6 +209,18 @@
         "client": "",
         "services": [],
         "alt": ""
+      },
+      {
+        "id": "gallery-ddf74c6e",
+        "image": "assets/archive/cover-07808aef-4e5.jpg",
+        "caption": "攝影社來果貿",
+        "title": "攝影社來果貿",
+        "category": "HCHS",
+        "year": "2023",
+        "description": "年底來的 滿滿的中華民國國旗",
+        "client": "",
+        "services": [],
+        "alt": ""
       }
     ],
     "transition": "melt",
