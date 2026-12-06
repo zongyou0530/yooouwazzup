@@ -197,6 +197,18 @@
         "client": "",
         "services": [],
         "alt": ""
+      },
+      {
+        "id": "gallery-fca78b7f",
+        "image": "assets/archive/cover-bdb87db1-d38.jpg",
+        "caption": "新莊高中魔法門",
+        "title": "新莊高中魔法門",
+        "category": "HCHS",
+        "year": "2023",
+        "description": "單純炫而已。\n裡面就是教室 但天花板有特別的圖案",
+        "client": "",
+        "services": [],
+        "alt": ""
       }
     ],
     "transition": "melt",
