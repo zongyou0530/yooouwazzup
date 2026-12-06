@@ -908,3 +908,22 @@ body>.detail-modal:has(>.detail-panel.gallery-panel) .gallery-stage,body>.detail
   height: 100% !important;
   background: transparent !important;
 }
+
+/* 3.2.2 — WELCOME uses one full-bleed image; no side-fill background layers. */
+#welcome {
+  background-image: none !important;
+}
+#welcome::before,
+#welcome > .cover-media::before {
+  content: none !important;
+  display: none !important;
+}
+#welcome > .cover-media {
+  background: none !important;
+}
+#welcome > .cover-media > #cover-image {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: 50% 50%;
+}
