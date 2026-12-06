@@ -1,6 +1,26 @@
 function DomeGallery({ items = [] }) {
   const hostRef = useRef(null);
   const [selected, setSelected] = useState(null);
+  const viewerRef = useRef(null);
+  const viewerCardRef = useRef(null);
+  const closeViewer = () => {
+    const node = viewerRef.current;
+    const gsap = window.__DomeDeps?.gsap;
+    if (!node || !gsap) { setSelected(null); return; }
+    gsap.to(node, { autoAlpha: 0, duration: .22, ease: 'power2.in', onComplete: () => setSelected(null) });
+  };
+  useEffect(() => {
+    if (!selected || !viewerRef.current) return;
+    const gsap = window.__DomeDeps?.gsap;
+    if (!gsap) return;
+    const card = viewerCardRef.current;
+    const image = card?.querySelector('.dome-viewer-image');
+    const timeline = gsap.timeline();
+    timeline.fromTo(viewerRef.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: .28, ease: 'power2.out' });
+    if (card) timeline.fromTo(card, { y: 34, scale: .94, filter: 'blur(12px)' }, { y: 0, scale: 1, filter: 'blur(0px)', duration: .56, ease: 'expo.out' }, 0.02);
+    if (image) timeline.fromTo(image, { scale: 1.08 }, { scale: 1, duration: .72, ease: 'power3.out' }, 0);
+    return () => timeline.kill();
+  }, [selected]);
   useEffect(() => {
     const host=hostRef.current, gsap=window.__DomeDeps?.gsap;
     if(!host||!gsap||!items.length)return;
@@ -16,7 +36,7 @@ function DomeGallery({ items = [] }) {
       while(nodes.length<count){
         const b=document.createElement('button'); b.type='button'; b.className='dome-tile';
         b.innerHTML='<img draggable="false" alt=""><span class="dome-caption"><span class="dome-caption-title"></span></span><span class="dome-shade"></span>';
-        b.addEventListener('click',()=>{if(!s.moved&&b.__project)setSelected(b.__project);});
+        b.addEventListener('click',e=>{e.stopPropagation();if(!s.moved&&b.__project)setSelected(b.__project);});
         host.appendChild(b); nodes.push(b);
       }
       nodes.forEach((b,i)=>{b.style.width=cw+'px';b.style.height=ch+'px';if(i>=count)b.remove();});
@@ -56,6 +76,15 @@ function DomeGallery({ items = [] }) {
     return()=>{gsap.ticker.remove(paint);intro.kill();ro.disconnect();host.removeEventListener('pointerdown',down);window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);host.removeEventListener('pointerleave',leave);host.removeEventListener('wheel',wheel);host.removeEventListener('keydown',key);nodes.forEach(n=>n.remove());};
   },[items]);
   return <section className="dome-gallery" ref={hostRef} tabIndex={0} role="region" aria-label="Infinite image gallery. Drag, scroll or use arrow keys to explore.">
-    {selected&&<div className="dome-viewer" onClick={()=>setSelected(null)}><button type="button" aria-label="Close" onClick={()=>setSelected(null)}>×</button><img src={selected.image} alt={selected.alt||selected.caption||''}/>{selected.caption&&<p>{selected.caption}</p>}</div>}
+    {selected&&<div className="dome-viewer" ref={viewerRef} role="dialog" aria-modal="true" aria-label={selected.caption||'Image details'} onClick={closeViewer}>
+      <button className="dome-viewer-close" type="button" aria-label="Close image details" onClick={e=>{e.stopPropagation();closeViewer();}}>×</button>
+      <article className="dome-viewer-card" ref={viewerCardRef} onClick={e=>e.stopPropagation()}>
+        <div className="dome-viewer-media"><img className="dome-viewer-image" src={selected.image} alt={selected.alt||selected.caption||''}/></div>
+        <div className="dome-viewer-copy">
+          {selected.caption&&<h2>{selected.caption}</h2>}
+          {selected.description&&<p>{selected.description}</p>}
+        </div>
+      </article>
+    </div>}
   </section>;
 }
