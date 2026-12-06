@@ -120,12 +120,12 @@ function DomeGallery({ items = [] }) {
     if (!host || !gsap || !items.length) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const s = { x:0,y:0,tx:0,ty:0,fx:0,fy:0,ftx:0,fty:0,strength:.55,targetStrength:.55,dragging:false,moved:false };
-    const nodes=[]; let w=1,h=1,cw=220,ch=250,gx=238,gy=270,cols=0,rows=0,lastX=0,lastY=0,lastT=0,vx=0,vy=0;
+    const nodes=[]; let w=1,h=1,cw=220,ch=250,gx=238,gy=270,cols=0,rows=0,lastX=0,lastY=0,lastT=0,vx=0,vy=0,lastPaintAt=0;
     const wrap=(v,n)=>((((v+n/2)%n)+n)%n)-n/2, mod=(n,m)=>((n%m)+m)%m;
     const layout=()=>{
       w=host.clientWidth||innerWidth; h=host.clientHeight||innerHeight;
       cw=Math.round(Math.max(150,Math.min(360,w*.21))); ch=Math.round(cw*1.14); gx=cw*1.08; gy=ch*1.08;
-      cols=Math.ceil(w*1.4/gx)+4; rows=Math.ceil(h*1.4/gy)+4;
+      cols=Math.ceil(w*1.12/gx)+2; rows=Math.ceil(h*1.12/gy)+2;
       const count=cols*rows;
       while(nodes.length<count){
         const b=document.createElement("button"); b.type="button"; b.className="dome-tile";
@@ -137,6 +137,10 @@ function DomeGallery({ items = [] }) {
       nodes.length=count;
     };
     const paint=(_t,ms)=>{
+      const now=performance.now();
+      const frameInterval=window.innerWidth<768?1000/30:1000/45;
+      if(now-lastPaintAt<frameInterval)return;
+      lastPaintAt=now;
       if(phaseRef.current!=="closed")return;
       const dt=Math.min(ms||16,64)/1000,a=reduce?1:1-Math.exp(-8*dt);
       s.x+=(s.tx-s.x)*a;s.y+=(s.ty-s.y)*a;s.fx+=(s.ftx-s.fx)*a;s.fy+=(s.fty-s.fy)*a;s.strength+=(s.targetStrength-s.strength)*a;
@@ -149,7 +153,7 @@ function DomeGallery({ items = [] }) {
         b.style.visibility=off?"hidden":"visible";if(off)return;
         const col=Math.round((x-s.x)/gx),row=Math.round((y-s.y)/gy),idx=mod(col+row*Math.max(1,Math.round(items.length*.4)),items.length),p=items[idx];
         if(b.__id!==p.id){
-          b.__id=p.id;b.__project=p;const img=b.querySelector("img");img.src=p.image;img.alt=p.alt||p.title||p.caption||"";
+          b.__id=p.id;b.__project=p;const img=b.querySelector("img");img.decoding="async";img.loading="eager";try{img.fetchPriority="low";}catch(_){}img.src=p.image;img.alt=p.alt||p.title||p.caption||"";
           b.querySelector(".dome-caption-title").textContent=p.title||p.caption||"";
           b.setAttribute("aria-label","Open "+(p.title||p.caption||"image"));
         }
