@@ -1,19 +1,63 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#11120f">
-<title>Watchlist — Zongyoo</title>
-<link rel="stylesheet" href="styles.css?v=archive-editorial-1"><link rel="stylesheet" href="watchlist.css?v=archive-editorial-1">
-<link rel="stylesheet" href="v2/vendor/Masonry.css?v=2.7.0"><link rel="stylesheet" href="v2/vendor/SpecularButton.css?v=2.5.0"></head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080a0e">
+<title>Watchlist — Zongyou</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="v2/vendor/Masonry.css?v=2.7.0">
+<link rel="stylesheet" href="v2/vendor/SpecularButton.css?v=2.5.0">
+<link rel="stylesheet" href="watchlist.css?v=3.0.0">
+</head>
 <body class="archive-page">
 <main class="archive-shell">
-<header class="archive-header"><div id="archive-home-root" class="archive-home-root"></div><span class="archive-index">PERSONAL ARCHIVE / 001</span></header>
-<section class="archive-intro"><p class="archive-kicker">A COLLECTION OF STORIES</p><h1>Watchlist<span>.</span></h1><p id="archive-subtitle">A personal record of stories watched and still waiting.</p></section>
-<nav class="archive-filters" aria-label="分類"><button class="active" data-filter="all">全部 <span>ALL</span></button><button data-filter="anime">動畫 <span>ANIME</span></button><button data-filter="movie">電影 <span>MOVIE</span></button><button data-filter="series">影集 <span>SERIES</span></button></nav>
-<div class="archive-count"><span id="archive-count">0 TITLES</span><span>SELECT A COVER TO EXPLORE</span></div>
-<section id="watch-grid" class="watch-grid" aria-live="polite"></section>
-<div id="watch-empty" class="watch-empty" hidden>這裡還沒有收藏。之後可以從管理頁新增第一部作品。</div>
+  <header class="archive-header"><span class="archive-index">PERSONAL COLLECTION / 001</span></header>
+  <section class="archive-intro">
+    <p class="archive-kicker">A COLLECTION OF STORIES</p>
+    <h1>Watchlist<span>.</span></h1>
+    <p id="archive-subtitle">A personal record of stories watched and still waiting.</p>
+  </section>
+  <section class="archive-toolbar" aria-label="Collection controls">
+    <nav class="archive-filters" aria-label="分類">
+      <button class="active" data-filter="all">全部 <span>ALL</span></button>
+      <button data-filter="anime">動畫 <span>ANIME</span></button>
+      <button data-filter="movie">電影 <span>MOVIE</span></button>
+      <button data-filter="series">影集 <span>SERIES</span></button>
+    </nav>
+    <div class="archive-count"><span id="archive-count">00 TITLES</span><span>EXPLORE THE COLLECTION</span></div>
+  </section>
+  <section id="watch-grid" class="watch-grid" aria-live="polite"></section>
+  <div id="watch-empty" class="watch-empty" hidden>
+    <div class="watch-empty-inner"><span class="watch-empty-mark"></span><span>收藏內容即將在這裡展開</span><small>COLLECTION IN PROGRESS</small></div>
+  </div>
 </main>
-<div id="watch-modal" class="watch-modal" aria-hidden="true"><button class="modal-backdrop" data-close aria-label="關閉"></button><article class="watch-detail"><button class="modal-close" data-close aria-label="關閉">×</button><div class="detail-cover-wrap"><img id="modal-cover" alt=""></div><div class="watch-detail-copy"><p id="modal-type" class="archive-kicker"></p><h2 id="modal-title"></h2><p id="modal-year" class="modal-year"></p><div class="detail-rule"></div><div class="detail-stats"><div><span>MY RATING</span><b id="modal-rating">—</b></div><div><span>PROGRESS</span><b id="modal-progress">—</b></div><div><span>STATUS</span><b id="modal-status">—</b></div></div><div class="progress-track" aria-label="觀看進度"><i id="modal-progress-bar"></i></div><p id="modal-note" class="modal-note"></p></div></article></div>
-<script defer src="v2/vendor/react.production.min.js"></script><script defer src="v2/vendor/react-dom.production.min.js"></script><script defer src="v2/vendor/babel.min.js"></script><script defer src="scripts/watchlist.js?v=2.8.2"></script>
-</body></html>
+<div id="archive-home-root" class="archive-home-root"></div>
+<div id="watch-modal" class="watch-modal" aria-hidden="true">
+  <button class="modal-backdrop" data-close aria-label="關閉"></button>
+  <article class="watch-detail">
+    <button class="modal-close" data-close aria-label="關閉">×</button>
+    <div class="detail-cover-wrap"><img id="modal-cover" alt=""></div>
+    <div class="watch-detail-copy">
+      <p id="modal-type" class="archive-kicker"></p>
+      <h2 id="modal-title"></h2>
+      <p id="modal-year" class="modal-year"></p>
+      <div class="detail-rule"></div>
+      <div class="detail-stats">
+        <div><span>MY RATING</span><b id="modal-rating">—</b></div>
+        <div><span>PROGRESS</span><b id="modal-progress">—</b></div>
+        <div><span>STATUS</span><b id="modal-status">—</b></div>
+      </div>
+      <div class="progress-track" aria-label="觀看進度"><i id="modal-progress-bar"></i></div>
+      <p id="modal-note" class="modal-note"></p>
+    </div>
+  </article>
+</div>
+<script defer src="v2/vendor/react.production.min.js"></script>
+<script defer src="v2/vendor/react-dom.production.min.js"></script>
+<script defer src="v2/vendor/babel.min.js"></script>
+<script defer src="scripts/watchlist.js?v=3.0.0"></script>
+</body>
+</html>
