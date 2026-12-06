@@ -75,7 +75,8 @@ export default function FolderFloat({
   openDuration = 520,
   stagger = 45,
   bounce = 0.3,
-  className = ''
+  className = '',
+  ItemButton = null
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const [popped, setPopped] = useState(-1);
@@ -366,14 +367,12 @@ export default function FolderFloat({
         {list.map((item, i) => {
           const p = pos[i];
           return (
-            <button
+            <div
               key={`${item.value}-${i}`}
               ref={el => {
                 pillRefs.current[i] = el;
               }}
-              type="button"
               className="folder-float__item"
-              tabIndex={open ? 0 : -1}
               aria-hidden={!open}
               data-pop={popped === i ? '' : undefined}
               style={{
@@ -386,12 +385,45 @@ export default function FolderFloat({
               onPointerMove={e => move(e, i)}
               onPointerUp={e => up(e, i, item)}
               onPointerCancel={e => up(e, i, item)}
-              onClick={e => {
-                if (!world.current.live || e.detail === 0) pick(item, i);
-              }}
             >
-              <span className="folder-float__drift">{item.label}</span>
-            </button>
+              <span className="folder-float__drift">
+                {ItemButton ? (
+                  <ItemButton
+                    className="folder-float__glass-button"
+                    tabIndex={open ? 0 : -1}
+                    aria-hidden={!open}
+                    size="sm"
+                    radius={17}
+                    tint="#dce7f5"
+                    tintOpacity={0.11}
+                    blur={6}
+                    textColor="#f4f7fb"
+                    lineColor="#eef5ff"
+                    baseColor="#60758b"
+                    intensity={0.92}
+                    idleIntensity={0.3}
+                    shineSize={10}
+                    shineFade={34}
+                    thickness={1.15}
+                    glow={0.8}
+                    speed={0.32}
+                    followMouse={true}
+                    proximity={160}
+                    autoAnimate={true}
+                    style={{ height: '34px', minHeight: '34px', padding: '0 14px', fontSize: '12px', letterSpacing: '0.045em' }}
+                    onClick={e => {
+                      if (!world.current.live || e.detail === 0) pick(item, i);
+                    }}
+                  >
+                    {item.label}
+                  </ItemButton>
+                ) : (
+                  <button type="button" tabIndex={open ? 0 : -1} onClick={e => {
+                    if (!world.current.live || e.detail === 0) pick(item, i);
+                  }}>{item.label}</button>
+                )}
+              </span>
+            </div>
           );
         })}
       </div>
