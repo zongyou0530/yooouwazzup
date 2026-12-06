@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "2.9.9";
+  const VERSION = "3.0.0";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -8,6 +8,7 @@
     image: "https://raw.githubusercontent.com/DavidHDev/react-bits/main/public/assets/demo/night-sky.webp",
     cardName: "蔡宗佑",
     cardRole: "major in electrical engineering",
+    introText: "在科技、遊戲與影像之間，持續探索。",
     gallery: { items: [], transition: "melt", duration: 1.1, autoplay: false, autoplayDelay: 4 }
   };
   const state = {
@@ -21,7 +22,9 @@
     aboutRoot: null,
     galleryRoot: null,
     watchlistLoading: null,
-    welcomeCopyRoot: null
+    welcomeCopyRoot: null,
+    introRoot: null,
+    introLeaving: false
   };
 
   function checkRuntime(withMatter = false) {
@@ -67,6 +70,10 @@
         .replace(/^\s*import\s+[^;]+;\s*$/gm, "")
         .replace(/^\s*['"]use client['"];?\s*/, "");
 
+      if (name === "Lanyard" && !window.__LanyardDeps) {
+        const threeModule = await import("https://esm.sh/three@0.180.0");
+        window.__LanyardDeps = { THREE: threeModule.default || threeModule };
+      }
       if (name === "Masonry" && !window.__MasonryDeps) {
         const icons = await import("https://esm.sh/@hugeicons/core-free-icons@4.3.3");
         window.__MasonryDeps = {
@@ -103,6 +110,7 @@
         "const {memo,useEffect,useLayoutEffect,useMemo,useRef,useState,useCallback}=React;",
         "const {Renderer,Triangle,Program,Mesh,Texture,gsap}=window.__MorphDeps||{};",
         "const Matter=window.Matter;",
+        "const THREE=window.__LanyardDeps?.THREE;",
         "const {ScrollTrigger}=window.__AnimDeps||{};",
         "const createPortal=ReactDOM.createPortal;",
         "const {ArrowLeft01Icon,ArrowRight01Icon,ArrowUpRight01Icon,Cancel01Icon}=window.__MasonryDeps||{};",
@@ -123,6 +131,7 @@
       ].join("\n");
 
       const register = {
+        Lanyard: "window.__RB.Lanyard = Lanyard;",
         FluidGlass: "window.__RB.FluidGlass = FluidGlass;",
         SpecularButton: "window.__RB.SpecularButton = SpecularButton;",
         ReflectiveCard: "window.__RB.ReflectiveCard = memo(ReflectiveCard);",
@@ -142,6 +151,7 @@
         source = source.replace("export default AnimatedContent;", register[name]);
       } else {
         const exports = {
+          Lanyard: ["export default Lanyard;", register.Lanyard],
           FluidGlass: ["export default FluidGlass;", register.FluidGlass],
           SpecularButton: ["export default SpecularButton;", register.SpecularButton],
           ReflectiveCard: ["export default memo(ReflectiveCard);", register.ReflectiveCard]
@@ -183,6 +193,71 @@
       state.roots.push(root);
     }
     root.render(React.createElement(window.__RB.SpecularButton, { onClick, ...options }, label));
+  }
+
+  function escapeXml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[char]));
+  }
+
+  function makeIntroCardArtwork() {
+    const name = escapeXml(state.settings.cardName || DEFAULTS.cardName);
+    const role = escapeXml(state.settings.cardRole || "高師大電機系");
+    const description = Array.from(String(state.settings.introText || DEFAULTS.introText).trim()).slice(0, 72);
+    const lines = [];
+    for (let i = 0; i < description.length; i += 14) lines.push(description.slice(i, i + 14).join(""));
+    const descriptionSvg = lines.slice(0, 4).map((line, i) => `<tspan x="512" dy="${i === 0 ? 0 : 76}">${escapeXml(line)}</tspan>`).join("");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1440" viewBox="0 0 1024 1440"><defs><linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfaf6"/><stop offset="1" stop-color="#e9e5dc"/></linearGradient></defs><rect width="1024" height="1440" rx="38" fill="url(#paper)"/><rect x="32" y="32" width="960" height="1376" rx="28" fill="none" stroke="#292722" stroke-opacity=".16" stroke-width="2"/><text x="512" y="430" text-anchor="middle" fill="#171715" font-family="Songti TC, STSong, Noto Serif TC, PMingLiU, serif" font-size="92" letter-spacing="8">${name}</text><text x="512" y="535" text-anchor="middle" fill="#656158" font-family="Songti TC, STSong, Noto Serif TC, PMingLiU, serif" font-size="38" letter-spacing="3">${role}</text><path d="M210 630H814" stroke="#777166" stroke-opacity=".36" stroke-width="2"/><text x="512" y="770" text-anchor="middle" fill="#35332e" font-family="Songti TC, STSong, Noto Serif TC, PMingLiU, serif" font-size="42" letter-spacing="2">${descriptionSvg}</text><rect x="300" y="1190" width="424" height="112" rx="56" fill="#262722"/><text x="512" y="1262" text-anchor="middle" fill="#f5f2ea" font-family="Songti TC, STSong, Noto Serif TC, PMingLiU, serif" font-size="34" letter-spacing="8">GOT IT</text></svg>`;
+    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  async function startIntro() {
+    try {
+      await loadSettings();
+      const image = resolveImage(state.settings.image);
+      if (image) $("lanyard-intro").style.backgroundImage = `linear-gradient(180deg, rgba(5,7,10,.2), rgba(5,7,10,.5)), url("${image}")`;
+      let alreadySeen = false;
+      try { alreadySeen = localStorage.getItem("yooouwazzup-lanyard-intro-v1") === "1"; } catch {}
+      if (alreadySeen) {
+        $("lanyard-intro").hidden = true;
+        $("welcome").hidden = false;
+        welcome();
+        return;
+      }
+      const Lanyard = await component("Lanyard");
+      state.introRoot = ReactDOM.createRoot($("lanyard-root"));
+      state.roots.push(state.introRoot);
+      $("lanyard-accessible-dismiss").onclick = dismissIntro;
+      const artwork = makeIntroCardArtwork();
+      state.introRoot.render(React.createElement(Lanyard, {
+        frontImage: artwork, backImage: artwork, cardColor: "#f1eee7", orientation: "portrait",
+        finish: "matte", size: .62, anchor: "center", strapLength: .48,
+        strapColor: "#24272c", strapWidth: .68, metal: "silver", gravity: .92,
+        damping: .62, elasticity: .42, breeze: .12, interactive: true, intro: true,
+        onAction: dismissIntro, style: { width: "100%", height: "100%" }
+      }));
+    } catch (error) {
+      console.error("V2 Lanyard intro failed:", error);
+      $("lanyard-intro").hidden = true;
+      $("welcome").hidden = false;
+      welcome();
+    }
+  }
+
+  function dismissIntro() {
+    if (state.introLeaving) return;
+    state.introLeaving = true;
+    try { localStorage.setItem("yooouwazzup-lanyard-intro-v1", "1"); } catch {}
+    $("lanyard-intro").classList.add("leaving");
+    window.setTimeout(() => {
+      if (state.introRoot) { state.introRoot.unmount(); state.introRoot = null; }
+      $("welcome").hidden = false;
+      $("welcome").classList.add("waiting");
+      window.setTimeout(() => {
+        $("lanyard-intro").hidden = true;
+        $("welcome").classList.remove("waiting");
+        welcome();
+      }, 600);
+    }, 780);
   }
 
   async function welcome() {
@@ -456,5 +531,5 @@
     });
   }
 
-  welcome();
+  startIntro();
 })();
