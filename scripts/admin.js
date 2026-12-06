@@ -6,11 +6,61 @@ const hash=new URLSearchParams(location.hash.slice(1));if(hash.get("token")){tok
 $("#login-link").href=API+"/auth/login";
 async function request(path,options={}){const r=await fetch(API+path,{...options,headers:{Authorization:"Bearer "+token,...(options.headers||{})}});const data=await r.json().catch(()=>({}));if(!r.ok){const e=Error(data.error||"操作失敗");e.status=r.status;throw e}return data}
 async function load(){const {items}=await request("/api/items");const host=$("#items");host.replaceChildren();if(!items.length){host.innerHTML='<p class="notice">目前沒有背景元素。</p>';return}for(const item of items){const row=document.createElement("div");row.className="item";const img=document.createElement("img");img.src=item.image;img.alt="";const copy=document.createElement("div");copy.innerHTML="<b></b><small></small>";copy.querySelector("b").textContent=item.title;copy.querySelector("small").textContent=item.note;const del=document.createElement("button");del.className="danger";del.type="button";del.textContent="移除";del.onclick=async()=>{if(!confirm("移除此背景元素？圖片檔會留在 GitHub。"))return;try{await request("/api/items/"+encodeURIComponent(item.id),{method:"DELETE"});await load()}catch(e){status.textContent=e.message}};row.append(img,copy,del);host.append(row)}}
-async function loadArchive(){const result=await request("/api/archive");archive=result.data;archiveSha=result.sha;const homepage=archive.homepage||{};$("#homepage-title").value=homepage.title||"this is zongyou , welcome";$("#homepage-card-name").value=homepage.cardName||"蔡宗佑";$("#homepage-card-role").value=homepage.cardRole||"major in electrical engineering";$("#homepage-image-current").textContent=homepage.image?"目前圖片："+homepage.image:"尚未設定首頁圖片";const preview=$("#homepage-preview");if(homepage.image){preview.src=homepage.image;preview.hidden=false}else{preview.removeAttribute("src");preview.hidden=true}const about=archive.pages?.about||{};$("#about-title").value=about.title||"";$("#about-lead").value=about.lead||"";$("#about-paragraphs").value=(about.paragraphs||[]).join("\n");$("#watch-subtitle").value=archive.watchlist?.subtitle||"";renderWatchItems()}
+async function loadArchive(){const result=await request("/api/archive");archive=result.data;archiveSha=result.sha;const homepage=archive.homepage||{};$("#homepage-title").value=homepage.title||"this is zongyou , welcome";$("#homepage-card-name").value=homepage.cardName||"蔡宗佑";$("#homepage-card-role").value=homepage.cardRole||"major in electrical engineering";$("#homepage-image-current").textContent=homepage.image?"目前圖片："+homepage.image:"尚未設定首頁圖片";const preview=$("#homepage-preview");if(homepage.image){preview.src=homepage.image;preview.hidden=false}else{preview.removeAttribute("src");preview.hidden=true}const about=archive.pages?.about||{};$("#about-title").value=about.title||"";$("#about-lead").value=about.lead||"";$("#about-paragraphs").value=(about.paragraphs||[]).join("\n");$("#watch-subtitle").value=archive.watchlist?.subtitle||"";const gallery=archive.gallery||{};$("#gallery-transition").value=gallery.transition||"melt";$("#gallery-duration").value=gallery.duration??1.1;$("#gallery-autoplay").checked=Boolean(gallery.autoplay);$("#gallery-autoplay-delay").value=gallery.autoplayDelay??4;renderWatchItems();renderGalleryItems()}
 async function saveArchive(message,updateLatest=null){$("#archive-status").textContent="正在儲存…";try{const draft=JSON.parse(JSON.stringify(archive));const latest=await request("/api/archive");archive=typeof updateLatest==="function"?latest.data:draft;if(typeof updateLatest==="function")updateLatest(archive);archiveSha=latest.sha;await request("/api/archive",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({data:archive,sha:archiveSha})});$("#archive-status").textContent=message+" 已儲存。網站更新約需一至兩分鐘。";try{await loadArchive()}catch(refreshError){$("#archive-status").textContent=message+" 已送出儲存，但重新讀取失敗："+refreshError.message}}catch(e){$("#archive-status").textContent=e.message+(e.status===409?" 請重新載入內容後再試。":"")}}
 
 $("#homepage-image").addEventListener("change",()=>{const file=$("#homepage-image").files[0];if(!file)return;const preview=$("#homepage-preview");preview.src=URL.createObjectURL(file);preview.hidden=false;$("#homepage-image-current").textContent="已選擇新圖片："+file.name});
 $("#homepage-form").addEventListener("submit",async e=>{e.preventDefault();const message=$("#homepage-status");message.textContent="正在儲存首頁設定…";try{if(!archive)await loadArchive();const file=$("#homepage-image").files[0];const fields={title:$("#homepage-title").value.trim(),cardName:$("#homepage-card-name").value.trim(),cardRole:$("#homepage-card-role").value.trim()};const patch={};for(const [key,value] of Object.entries(fields)){if(value!==String(archive?.homepage?.[key]??""))patch[key]=value}if(file){if(!["image/png","image/jpeg","image/webp"].includes(file.type)){message.textContent="圖片只支援 PNG、JPG 或 WebP。";return}if(file.size>4*1024*1024){message.textContent="圖片請小於 4 MB。";return}const data=await readFile(file);const uploaded=await request("/api/archive/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mime:file.type,base64:data})});patch.image=uploaded.path}if(!Object.keys(patch).length){message.textContent="沒有修改項目。";return}await saveArchive("V2 首頁設定",latest=>{latest.homepage={...(latest.homepage||{}),...patch}});message.textContent=$("#archive-status").textContent;$("#homepage-image").value=""}catch(err){message.textContent="儲存失敗："+(err?.message||String(err));console.error("Homepage save failed:",err)}});
+
+let galleryEditId=null;
+function renderGalleryItems(){
+ const host=$("#gallery-admin-list");host.replaceChildren();
+ const items=archive?.gallery?.items||[];
+ if(!items.length){const p=document.createElement("p");p.className="notice";p.textContent="目前沒有 Gallery 圖片。";host.append(p);return}
+ items.forEach(item=>{
+  const row=document.createElement("div");row.className="item";
+  const img=document.createElement("img");img.src=item.image||"";img.alt="";
+  const copy=document.createElement("div");const b=document.createElement("b");b.textContent=item.caption||"（沒有說明文字）";const small=document.createElement("small");small.textContent=item.image||"";copy.append(b,small);
+  const actions=document.createElement("div");actions.className="actions";
+  const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="編輯";edit.onclick=()=>{galleryEditId=item.id;$("#gallery-caption").value=item.caption||"";$("#gallery-image").value="";$("#gallery-editor-title").textContent="編輯 Gallery 圖片";$("#gallery-submit").textContent="儲存修改";$("#gallery-cancel").classList.remove("hidden");$("#gallery-caption").scrollIntoView({behavior:"smooth",block:"center"})};
+  const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="刪除";del.onclick=async()=>{if(!confirm("確定刪除這張 Gallery 圖片？"))return;await saveArchive("GALLERY 圖片",latest=>{latest.gallery=latest.gallery||{items:[]};latest.gallery.items=(latest.gallery.items||[]).filter(x=>x.id!==item.id)});};
+  actions.append(edit,del);row.append(img,copy,actions);host.append(row);
+ });
+}
+$("#gallery-form").addEventListener("submit",async e=>{
+ e.preventDefault();const file=$("#gallery-image").files[0];const caption=$("#gallery-caption").value.trim();
+ const old=(archive?.gallery?.items||[]).find(x=>x.id===galleryEditId);
+ if(!old&&!file){$("#gallery-status").textContent="請選擇圖片。";return}
+ let image=old?.image||"";
+ if(file){
+  if(!["image/png","image/jpeg","image/webp"].includes(file.type)){ $("#gallery-status").textContent="圖片只支援 PNG、JPG 或 WebP。";return}
+  if(file.size>4*1024*1024){$("#gallery-status").textContent="圖片請小於 4 MB。";return}
+  $("#gallery-status").textContent="正在上傳圖片…";
+  try{const data=await readFile(file);const uploaded=await request("/api/archive/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mime:file.type,base64:data})});image=uploaded.path}catch(err){$("#gallery-status").textContent="圖片上傳失敗："+err.message;return}
+ }
+ const id=galleryEditId||("gallery-"+crypto.randomUUID().slice(0,8));
+ await saveArchive("GALLERY 圖片",latest=>{
+  latest.gallery=latest.gallery||{items:[],transition:"melt",duration:1.1,autoplay:false,autoplayDelay:4};
+  latest.gallery.items=latest.gallery.items||[];
+  const next={id,image,caption};
+  const index=latest.gallery.items.findIndex(x=>x.id===id);
+  if(index>=0)latest.gallery.items[index]=next;else latest.gallery.items.push(next);
+ });
+ galleryEditId=null;$("#gallery-form").reset();$("#gallery-editor-title").textContent="新增 Gallery 圖片";$("#gallery-submit").textContent="新增圖片";$("#gallery-cancel").classList.add("hidden");$("#gallery-status").textContent=$("#archive-status").textContent;
+});
+$("#gallery-cancel").onclick=()=>{galleryEditId=null;$("#gallery-form").reset();$("#gallery-editor-title").textContent="新增 Gallery 圖片";$("#gallery-submit").textContent="新增圖片";$("#gallery-cancel").classList.add("hidden")};
+$("#gallery-settings-form").addEventListener("submit",async e=>{
+ e.preventDefault();
+ await saveArchive("GALLERY 播放設定",latest=>{
+  latest.gallery=latest.gallery||{items:[]};
+  latest.gallery.transition=$("#gallery-transition").value;
+  latest.gallery.duration=Number($("#gallery-duration").value)||1.1;
+  latest.gallery.autoplay=$("#gallery-autoplay").checked;
+  latest.gallery.autoplayDelay=Number($("#gallery-autoplay-delay").value)||4;
+ });
+ $("#gallery-status").textContent=$("#archive-status").textContent;
+});
+
 $("#save-about").onclick=async()=>{archive.pages=archive.pages||{};archive.pages.about=archive.pages.about||{};Object.assign(archive.pages.about,{title:$("#about-title").value.trim(),lead:$("#about-lead").value.trim(),paragraphs:$("#about-paragraphs").value.split("\n").map(x=>x.trim()).filter(Boolean)});await saveArchive("About ME")};
 function renderWatchItems(){const host=$("#watch-admin-list");host.replaceChildren();const items=archive.watchlist?.items||[];if(!items.length){const p=document.createElement("p");p.className="notice";p.textContent="目前還沒有作品。";host.append(p);return}items.forEach(item=>{const row=document.createElement("div");row.className="item";const img=document.createElement("img");img.src=item.cover||"";img.alt="";const copy=document.createElement("div");const b=document.createElement("b");b.textContent=item.title;const small=document.createElement("small");small.textContent=[{anime:"動畫",movie:"電影",series:"影集"}[item.type],item.year,item.status==="completed"?"已看完":item.status==="watching"?"觀看中":"待觀看"].filter(Boolean).join(" · ");copy.append(b,small);const actions=document.createElement("div");actions.className="actions";const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="編輯";edit.onclick=()=>editWatch(item.id);const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="刪除";del.onclick=async()=>{if(!confirm("確定刪除「"+item.title+"」？"))return;archive.watchlist.items=archive.watchlist.items.filter(x=>x.id!==item.id);await saveArchive("作品清單")};actions.append(edit,del);row.append(img,copy,actions);host.append(row)})}
 function editWatch(id){const item=(archive.watchlist?.items||[]).find(x=>x.id===id);if(!item)return;const f=$("#watch-form");f.elements.id.value=item.id;f.elements.title.value=item.title||"";f.elements.type.value=item.type||"anime";f.elements.year.value=item.year||"";f.elements.status.value=item.status||"planned";f.elements.rating.value=item.rating??"";f.elements.progress.value=item.progress??"";f.elements.total.value=item.total??"";f.elements.note.value=item.note||"";editingCover=item.cover||"";$("#cover-current").textContent=editingCover?"目前封面："+editingCover:"尚未設定封面";$("#watch-editor-title").textContent="編輯作品";$("#watch-editor").classList.remove("hidden");$("#watch-editor").scrollIntoView({behavior:"smooth",block:"start"})}
