@@ -89,6 +89,18 @@
         "client": "",
         "services": [],
         "alt": ""
+      },
+      {
+        "id": "gallery-94b5259b",
+        "image": "assets/archive/cover-a608e49a-848.jpg",
+        "caption": "高雄車站",
+        "title": "高雄車站",
+        "category": "xxx",
+        "year": "2024",
+        "description": "那個擋著的終於拆了",
+        "client": "",
+        "services": [],
+        "alt": ""
       }
     ],
     "transition": "melt",
