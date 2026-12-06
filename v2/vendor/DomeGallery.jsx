@@ -1,7 +1,8 @@
 function DomeGallery({ items = [] }) {
   const hostRef = useRef(null);
   const [selected, setSelected] = useState(null);
-  const [phase, setPhase] = useState("closed");
+  const phaseRef = useRef("closed");
+  const photoRef = useRef(null);
   const modalRef = useRef(null);
   const panelRef = useRef(null);
   const imageRef = useRef(null);
@@ -11,21 +12,21 @@ function DomeGallery({ items = [] }) {
   const activeTileRef = useRef(null);
 
   const closeDetail = useCallback(() => {
-    if (!selected || phase === "closing") return;
-    setPhase("closing");
+    if (!selected || phaseRef.current === "closing") return;
+    phaseRef.current = "closing";
     const gsap = window.__DomeDeps?.gsap;
     const panel = panelRef.current;
     const modal = modalRef.current;
     const origin = originRef.current;
     if (!gsap || !panel || !modal || !origin) {
       if (activeTileRef.current) activeTileRef.current.style.visibility = "";
-      setSelected(null); setPhase("closed"); return;
+      setSelected(null); phaseRef.current = "closed"; return;
     }
     timelineRef.current?.kill();
     const rect = origin.rect;
     const tl = gsap.timeline({ defaults: { ease: "power3.inOut" }, onComplete: () => {
       if (activeTileRef.current) activeTileRef.current.style.visibility = "";
-      setSelected(null); setPhase("closed");
+      setSelected(null); phaseRef.current = "closed";
     }});
     tl.to(contentRef.current?.querySelectorAll("[data-reveal]") || [], { opacity: 0, y: -8, duration: .18, stagger: .015 }, 0)
       .to(imageRef.current, { scale: 1, duration: .55 }, 0)
@@ -35,20 +36,20 @@ function DomeGallery({ items = [] }) {
       }, .08)
       .to(modal, { backgroundColor: "rgba(3,5,8,0)", backdropFilter: "blur(0px)", duration: .62 }, .08);
     timelineRef.current = tl;
-  }, [selected, phase]);
+  }, [selected]);
 
   const openDetail = useCallback((item, tile) => {
-    if (!tile || phase !== "closed") return;
+    if (!tile || phaseRef.current !== "closed") return;
     const gsap = window.__DomeDeps?.gsap;
     const rect = tile.getBoundingClientRect();
     originRef.current = { rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height }, radius: getComputedStyle(tile).borderRadius };
     activeTileRef.current = tile;
     tile.style.visibility = "hidden";
     setSelected(item);
-    setPhase("opening");
+    phaseRef.current = "opening";
     requestAnimationFrame(() => {
       const modal = modalRef.current, panel = panelRef.current;
-      if (!modal || !panel || !gsap) { setPhase("open"); return; }
+      if (!modal || !panel || !gsap) { phaseRef.current = "open"; return; }
       const mobile = window.innerWidth < 768;
       const width = Math.min(window.innerWidth - (mobile ? 28 : 96), mobile ? 620 : 1120);
       const height = Math.min(window.innerHeight - (mobile ? 36 : 100), mobile ? window.innerHeight - 36 : 760);
@@ -57,9 +58,10 @@ function DomeGallery({ items = [] }) {
       gsap.set(modal, { backgroundColor: "rgba(3,5,8,0)", backdropFilter: "blur(0px)" });
       gsap.set(contentRef.current?.querySelectorAll("[data-reveal]") || [], { opacity: 0, y: 22 });
       gsap.set(panel, { overflow: "hidden" });
-      const tl = gsap.timeline({ defaults: { ease: "power3.inOut" }, onComplete: () => { setPhase("open"); gsap.set(panel, { overflow: "auto" }); } });
+      const tl = gsap.timeline({ defaults: { ease: "power3.inOut" }, onComplete: () => { phaseRef.current = "open"; gsap.set(panel, { overflow: "visible" }); } });
       tl.to(modal, { backgroundColor: "rgba(3,5,8,.86)", backdropFilter: "blur(18px)", duration: .62, ease: "power2.out" }, 0)
         .to(panel, { left, top, width, height, borderRadius: mobile ? 20 : 26, duration: .92, ease: "expo.inOut" }, 0)
+        .to(photoRef.current, mobile ? { bottom: "38%", duration: .78, ease: "power3.inOut" } : { right: "46%", duration: .82, ease: "power3.inOut" }, .28)
         .fromTo(imageRef.current, { scale: 1.08 }, { scale: 1, duration: .85, ease: "power3.out" }, .05)
         .to(contentRef.current?.querySelectorAll("[data-reveal]") || [], { opacity: 1, y: 0, duration: .62, stagger: .075, ease: "power3.out" }, .48);
       timelineRef.current = tl;
@@ -96,7 +98,7 @@ function DomeGallery({ items = [] }) {
       nodes.length=count;
     };
     const paint=(_t,ms)=>{
-      if(phase!=="closed")return;
+      if(phaseRef.current!=="closed")return;
       const dt=Math.min(ms||16,64)/1000,a=reduce?1:1-Math.exp(-8*dt);
       s.x+=(s.tx-s.x)*a;s.y+=(s.ty-s.y)*a;s.fx+=(s.ftx-s.fx)*a;s.fy+=(s.fty-s.fy)*a;s.strength+=(s.targetStrength-s.strength)*a;
       const tw=cols*gx,th=rows*gy,base=Math.max(w,h*1.4),k=base*.16/Math.pow(base*.5,2),spread=gx*1.15,sp2=spread*spread,persp=base*1.1;
@@ -133,7 +135,7 @@ function DomeGallery({ items = [] }) {
     host.addEventListener("pointerdown",down);window.addEventListener("pointermove",move);window.addEventListener("pointerup",up);host.addEventListener("pointerleave",leave);host.addEventListener("wheel",wheel,{passive:false});host.addEventListener("keydown",key);
     gsap.ticker.add(paint);const intro=gsap.fromTo(host,{opacity:0,scale:1.2},{opacity:1,scale:1,duration:1.8,ease:"expo.out",delay:.1});
     return()=>{gsap.ticker.remove(paint);intro.kill();timelineRef.current?.kill();ro.disconnect();host.removeEventListener("pointerdown",down);window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",up);host.removeEventListener("pointerleave",leave);host.removeEventListener("wheel",wheel);host.removeEventListener("keydown",key);nodes.forEach(n=>n.remove());};
-  },[items,phase,openDetail]);
+  },[items,openDetail]);
 
   const title=selected?.title||selected?.caption||"";
   const services=Array.isArray(selected?.services)?selected.services.join(" · "):selected?.services||"";
@@ -141,7 +143,7 @@ function DomeGallery({ items = [] }) {
     {selected&&<div className="dome-project-modal" ref={modalRef} role="dialog" aria-modal="true" aria-label={title} onClick={closeDetail}>
       <button className="dome-project-close" type="button" aria-label="Close details" onClick={e=>{e.stopPropagation();closeDetail();}}>×</button>
       <article className="dome-project-panel" ref={panelRef} onClick={e=>e.stopPropagation()}>
-        <div className="dome-project-photo"><img ref={imageRef} src={selected.image} alt={selected.alt||title}/></div>
+        <div className="dome-project-photo" ref={photoRef}><img ref={imageRef} src={selected.image} alt={selected.alt||title}/></div>
         <div className="dome-project-content" ref={contentRef}>
           <div className="dome-project-kicker" data-reveal><span>{String((items.indexOf(selected)+1)).padStart(2,"0")} / {String(items.length).padStart(2,"0")}</span>{selected.category&&<i>{selected.category}</i>}</div>
           <h2 data-reveal>{title}</h2>
