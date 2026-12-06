@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "2.9.5";
+  const VERSION = "2.9.6";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -318,7 +318,7 @@
     $("detail-modal").classList.remove("open");
     $("detail-modal").setAttribute("aria-hidden", "true");
     const gallery = state.settings.gallery || DEFAULTS.gallery;
-    const items = (gallery.items || []).filter(item => item && item.image).map(item => ({ id: item.id || item.image, image: resolveImage(item.image), caption: item.caption || "", description: item.description || "", alt: item.alt || item.caption || "" }));
+    const items = (gallery.items || []).filter(item => item && item.image).map(item => ({ id: item.id || item.image, image: resolveImage(item.image), title: item.title || item.caption || "", caption: item.title || item.caption || "", category: item.category || "", year: item.year || "", description: item.description || "", client: item.client || "", services: item.services || [], alt: item.alt || item.title || item.caption || "" }));
     try {
       await component("SpecularButton");
       mountButton("detail-home-root", homeIcon(), closeDetail, {
