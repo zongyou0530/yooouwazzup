@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.0.3";
+  const VERSION = "3.0.4";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -280,12 +280,6 @@
 
   async function startIntro() {
     try {
-      let alreadySeen = false;
-      try { alreadySeen = localStorage.getItem("yooouwazzup-lanyard-intro-v2") === "1"; } catch {}
-      if (alreadySeen) {
-        $("lanyard-intro").hidden = true;
-        return;
-      }
       const Lanyard = await component("Lanyard");
       state.introRoot = ReactDOM.createRoot($("lanyard-root"));
       state.roots.push(state.introRoot);
@@ -306,7 +300,6 @@
   function dismissIntro() {
     if (state.introLeaving) return;
     state.introLeaving = true;
-    try { localStorage.setItem("yooouwazzup-lanyard-intro-v2", "1"); } catch {}
     $("lanyard-intro").classList.add("leaving");
     window.setTimeout(() => {
       if (state.introRoot) { state.introRoot.unmount(); state.introRoot = null; }
