@@ -226,11 +226,11 @@
         style: { width: "100%", height: "100%" }
       }));
       mountButton("welcome-button", "ENTER", enterHome, {
-        size: "lg", radius: 999, tint: "#dce7f5", tintOpacity: .075, blur: 16,
-        textColor: "#f1f4f8", lineColor: "#d9e5f2", baseColor: "#6f8094",
-        intensity: .95, idleIntensity: .28, shineSize: 11, shineFade: 34,
-        thickness: 1.15, glow: .9, speed: .38, followMouse: true,
-        proximity: 220, autoAnimate: false
+        size: "lg", radius: 999, tint: "#dce7f5", tintOpacity: .13, blur: 10,
+        textColor: "#ffffff", lineColor: "#eef5ff", baseColor: "#65778d",
+        intensity: 1.18, idleIntensity: .5, shineSize: 13, shineFade: 36,
+        thickness: 1.45, glow: 1.15, speed: .3, followMouse: true,
+        proximity: 240, autoAnimate: true
       });
     } catch (error) {
       console.error("V2 welcome components failed:", error);
