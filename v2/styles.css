@@ -885,3 +885,27 @@ body>.detail-modal:has(>.detail-panel.gallery-panel)>.detail-panel.gallery-panel
 body>.detail-modal:has(>.detail-panel.gallery-panel)>.detail-panel.gallery-panel>#modal-content{position:absolute!important;inset:0!important;display:block!important;box-sizing:border-box!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;}
 body>.detail-modal:has(>.detail-panel.gallery-panel) .gallery-stage,body>.detail-modal:has(>.detail-panel.gallery-panel) .dome-gallery-stage,body>.detail-modal:has(>.detail-panel.gallery-panel) .dome-gallery{position:absolute!important;inset:0!important;display:block!important;box-sizing:border-box!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;aspect-ratio:auto!important;overflow:hidden!important;border:0!important;border-radius:0!important;}
 @supports(height:100dvh){body>.detail-modal:has(>.detail-panel.gallery-panel),body>.detail-modal:has(>.detail-panel.gallery-panel)>.detail-panel.gallery-panel,body>.detail-modal:has(>.detail-panel.gallery-panel) #modal-content,body>.detail-modal:has(>.detail-panel.gallery-panel) .gallery-stage,body>.detail-modal:has(>.detail-panel.gallery-panel) .dome-gallery-stage,body>.detail-modal:has(>.detail-panel.gallery-panel) .dome-gallery{height:100dvh!important;}}
+
+
+/* 3.1.9 — make the WELCOME cover image occupy the full dynamic viewport. */
+#welcome {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+}
+#welcome > .cover-media {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+#welcome > .cover-media > #cover-image {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+}
