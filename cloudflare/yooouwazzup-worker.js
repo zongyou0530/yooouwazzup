@@ -73,7 +73,7 @@ async function api(request, env, origin) {
   if (url.pathname === "/api/archive" && request.method === "GET") {
     const app = await installationToken(env), r = await gh(env, ARCHIVE_PATH, app);
     if (!r.ok) throw new Error("Could not read archive content");
-    const file = await r.json(), source = atob(file.content.replace(/\\n/g, ""));
+    const file = await r.json(), source = atob(file.content.replace(/\n/g, ""));
     const content = decodeURIComponent(escape(source));
     return json({ data: JSON.parse(content), sha: file.sha }, 200, cors(origin));
   }
