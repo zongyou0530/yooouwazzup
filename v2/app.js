@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.5.0";
+  const VERSION = "3.5.1";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -22,6 +22,8 @@
     about: {},
     aboutRoot: null,
     galleryRoot: null,
+    galleryLoadCleanup: null,
+    galleryOpenToken: 0,
     glassRoot: null,
     fluidGlassComponent: null,
     glassProps: null,
@@ -413,7 +415,75 @@
     }, 420);
   }
 
+
+  function stopGalleryPreload() {
+    state.galleryOpenToken += 1;
+    if (typeof state.galleryLoadCleanup === "function") {
+      state.galleryLoadCleanup();
+      state.galleryLoadCleanup = null;
+    }
+  }
+
+  function startGalleryPreload(items, loader) {
+    const urls = Array.from(new Set(items.map(item => item.image).filter(Boolean)));
+    const total = urls.length;
+    if (!loader || !total) return () => {};
+    const percentNode = loader.querySelector(".gallery-loader__percent");
+    const fillNode = loader.querySelector(".gallery-loader__fill");
+    const images = [], timers = [];
+    let completed = 0, active = true;
+    const update = () => {
+      if (!active) return;
+      const percent = Math.min(100, Math.round((completed / total) * 100));
+      if (percentNode) percentNode.textContent = percent + "%";
+      if (fillNode) fillNode.style.width = percent + "%";
+      loader.setAttribute("aria-valuenow", String(percent));
+      if (completed >= total) {
+        loader.classList.add("is-complete");
+        timers.push(window.setTimeout(() => {
+          if (!active) return;
+          loader.classList.add("is-progress-hidden");
+          timers.push(window.setTimeout(() => {
+            if (!active) return;
+            loader.classList.add("is-leaving");
+            timers.push(window.setTimeout(() => { if (active) loader.remove(); }, 650));
+          }, 280));
+        }, 2000));
+      }
+    };
+    urls.forEach(url => {
+      const image = new Image();
+      images.push(image);
+      image.decoding = "async";
+      try { image.fetchPriority = "low"; } catch (_) {}
+      let settled = false;
+      const settle = () => {
+        if (settled || !active) return;
+        settled = true;
+        completed += 1;
+        update();
+      };
+      const decoded = () => {
+        if (typeof image.decode !== "function") { settle(); return; }
+        Promise.resolve().then(() => image.decode()).catch(() => {}).then(settle);
+      };
+      image.onload = decoded;
+      image.onerror = settle;
+      image.src = url;
+      if (image.complete) {
+        if (image.naturalWidth > 0) decoded();
+        else settle();
+      }
+    });
+    return () => {
+      active = false;
+      timers.forEach(timer => window.clearTimeout(timer));
+      images.forEach(image => { image.onload = null; image.onerror = null; });
+    };
+  }
+
   function closeDetail() {
+    stopGalleryPreload();
     const modal = $("detail-modal");
     if (state.detailClosing || !modal.classList.contains("open")) return;
     state.detailClosing = true;
@@ -437,6 +507,7 @@
   }
 
   async function openAbout() {
+    stopGalleryPreload();
     if (state.galleryRoot) { state.galleryRoot.unmount(); state.galleryRoot = null; }
     $("detail-panel").classList.remove("gallery-panel", "watchlist-panel");
     $("watchlist-root").hidden = true;
@@ -470,12 +541,15 @@
   }
 
   async function openGallery() {
+    stopGalleryPreload();
+    const openToken = state.galleryOpenToken;
     const modal = $("detail-modal");
     if (modal.parentElement !== document.body) {
       state.detailModalParent = modal.parentElement;
       state.detailModalNextSibling = modal.nextSibling;
       document.body.appendChild(modal);
     }
+    if (state.galleryRoot) { state.galleryRoot.unmount(); state.galleryRoot = null; }
     if (state.aboutRoot) { state.aboutRoot.unmount(); state.aboutRoot = null; }
     $("detail-panel").classList.remove("about-panel", "watchlist-panel");
     $("watchlist-root").hidden = true;
@@ -486,10 +560,19 @@
     document.body.style.overflow = "hidden";
     $("detail-modal").classList.add("gallery-opening");
     $("detail-modal").setAttribute("aria-hidden", "false");
+
     const gallery = state.settings.gallery || DEFAULTS.gallery;
-    const items = (gallery.items || []).filter(item => item && item.image).map(item => ({ id: item.id || item.image, image: resolveImage(item.image), title: item.title || item.caption || "", caption: item.title || item.caption || "", category: item.category || "", tags: Array.isArray(item.tags) ? item.tags : [], year: item.year || "", description: item.description || "", client: item.client || "", services: item.services || [], alt: item.alt || item.title || item.caption || "" }));
+    const items = (gallery.items || []).filter(item => item && item.image).map(item => ({
+      id: item.id || item.image, image: resolveImage(item.image),
+      title: item.title || item.caption || "", caption: item.title || item.caption || "",
+      category: item.category || "", tags: Array.isArray(item.tags) ? item.tags : [],
+      year: item.year || "", description: item.description || "", client: item.client || "",
+      services: item.services || [], alt: item.alt || item.title || item.caption || ""
+    }));
+
     try {
       await component("SpecularButton");
+      if (openToken !== state.galleryOpenToken) return;
       mountButton("detail-home-root", homeIcon(), closeDetail, {
         className: "detail-home-button", size: "md", radius: 999,
         "aria-label": "回到首頁", title: "回到首頁"
@@ -497,7 +580,9 @@
     } catch (error) {
       console.warn("Gallery navigation button unavailable:", error);
     }
+
     if (!items.length) {
+      if (openToken !== state.galleryOpenToken) return;
       const empty = document.createElement("p");
       empty.className = "gallery-empty";
       empty.textContent = "GALLERY 尚未新增圖片";
@@ -506,18 +591,40 @@
       $("detail-modal").setAttribute("aria-hidden", "false");
       return;
     }
+
+    const stage = document.createElement("div");
+    stage.className = "gallery-stage dome-gallery-stage";
+    const galleryHost = document.createElement("div");
+    galleryHost.className = "dome-gallery-root";
+    const loader = document.createElement("div");
+    loader.className = "gallery-loader";
+    loader.setAttribute("role", "progressbar");
+    loader.setAttribute("aria-label", "Gallery image loading progress");
+    loader.setAttribute("aria-valuemin", "0");
+    loader.setAttribute("aria-valuemax", "100");
+    loader.setAttribute("aria-valuenow", "0");
+    loader.innerHTML = '<div class="gallery-loader__backdrop"></div><div class="gallery-loader__content"><span class="gallery-loader__percent">0%</span><span class="gallery-loader__track"><span class="gallery-loader__fill"></span></span></div>';
+    stage.append(galleryHost, loader);
+    $("modal-content").append(stage);
+    state.galleryLoadCleanup = startGalleryPreload(items, loader);
+
+    requestAnimationFrame(() => {
+      if (openToken !== state.galleryOpenToken) return;
+      $("detail-modal").classList.add("open");
+      $("detail-modal").setAttribute("aria-hidden", "false");
+    });
+
     try {
       const DomeGallery = await component("DomeGallery");
-      const stage = document.createElement("div");
-      stage.className = "gallery-stage dome-gallery-stage";
-      $("modal-content").append(stage);
-      const root = ReactDOM.createRoot(stage);
+      if (openToken !== state.galleryOpenToken) return;
+      const root = ReactDOM.createRoot(galleryHost);
       state.galleryRoot = root;
       root.render(React.createElement(DomeGallery, { items }));
-      requestAnimationFrame(() => $("detail-modal").classList.add("open"));
-      $("detail-modal").setAttribute("aria-hidden", "false");
     } catch (error) {
+      if (openToken !== state.galleryOpenToken) return;
       console.error("DomeGallery failed:", error);
+      stopGalleryPreload();
+      stage.remove();
       $("modal-content").textContent = "GALLERY 載入失敗，請稍後再試。";
       requestAnimationFrame(() => $("detail-modal").classList.add("open"));
       $("detail-modal").setAttribute("aria-hidden", "false");
@@ -525,6 +632,7 @@
   }
 
   async function openWatchlist() {
+    stopGalleryPreload();
     if (state.galleryRoot) { state.galleryRoot.unmount(); state.galleryRoot = null; }
     if (state.aboutRoot) { state.aboutRoot.unmount(); state.aboutRoot = null; }
     $("detail-panel").classList.remove("about-panel", "gallery-panel");
