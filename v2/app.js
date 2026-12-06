@@ -389,7 +389,7 @@
     $("watchlist-root").hidden = true;
     if ($("watch-modal")) { $("watch-modal").classList.remove("open"); $("watch-modal").setAttribute("aria-hidden", "true"); }
     document.body.style.overflow = "";
-    $("detail-modal").classList.remove("open");
+    $("detail-modal").classList.remove("open", "gallery-opening");
     $("detail-modal").setAttribute("aria-hidden", "true");
   }
 
