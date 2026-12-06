@@ -560,6 +560,7 @@ const ReflectiveCard = ({
   children,
   theme = 'dark',
   videoSrc,
+  imageSrc,
   webcam = false,
   onWebcamError,
   tint = '#ffffff',
@@ -585,6 +586,7 @@ const ReflectiveCard = ({
   const bodyRef = useRef(null);
   const canvasRef = useRef(null);
   const videoRef = useRef(null);
+  const imageRef = useRef(null);
   const camRef = useRef(null);
   const wakeRef = useRef(null);
   const errorRef = useRef(onWebcamError);
@@ -629,8 +631,9 @@ const ReflectiveCard = ({
     const body = bodyRef.current;
     const canvas = canvasRef.current;
     const videoElement = videoRef.current;
+    const imageElement = imageRef.current;
     const camElement = camRef.current;
-    if (!root || !body || !canvas || !videoElement || !camElement) return;
+    if (!root || !body || !canvas || !videoElement || !imageElement || !camElement) return;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const renderer = createRenderer(canvas);
@@ -649,7 +652,7 @@ const ReflectiveCard = ({
       height: 0,
       mix: 0
     });
-    const sources = { video: makeSource(videoElement), cam: makeSource(camElement) };
+    const sources = { video: makeSource(imageSrc ? imageElement : videoElement), cam: makeSource(camElement) };
     let presence = 1;
     let presenceStart = 0;
     let slowUntil = 0;
@@ -675,11 +678,13 @@ const ReflectiveCard = ({
 
     const refresh = (key, source) => {
       const element = source.element;
-      const src = element.srcObject ? 'stream' : element.currentSrc;
+      const isImage = element instanceof HTMLImageElement;
+      const src = isImage ? (element.currentSrc || element.src) : (element.srcObject ? 'stream' : element.currentSrc);
       if (src !== source.src) {
         source.src = src;
         source.failed = false;
         source.time = -1;
+        source.ready = false;
       }
       if (!src) {
         source.ready = false;
@@ -689,16 +694,17 @@ const ReflectiveCard = ({
         source.failed = true;
         return false;
       }
-      if (element.readyState < 2 || !element.videoWidth) return false;
-      const time = element.currentTime;
+      const ready = isImage ? (element.complete && element.naturalWidth > 0) : (element.readyState >= 2 && element.videoWidth > 0);
+      if (!ready) return false;
+      const time = isImage ? 1 : element.currentTime;
       if (source.ready && time === source.time) return false;
       if (!renderer || !renderer.upload(key, element)) {
         source.failed = true;
         return false;
       }
       source.time = time;
-      source.width = element.videoWidth;
-      source.height = element.videoHeight;
+      source.width = isImage ? element.naturalWidth : element.videoWidth;
+      source.height = isImage ? element.naturalHeight : element.videoHeight;
       source.ready = true;
       return true;
     };
@@ -775,7 +781,7 @@ const ReflectiveCard = ({
         if (sources.cam.mix < 1 && refresh('video', sources.video)) envFresh = true;
         if (refresh('cam', sources.cam)) envFresh = true;
         for (const source of [sources.video, sources.cam]) {
-          if (source.src && !source.failed && !source.element.paused) playing = true;
+          if (source.src && !source.failed && source.element instanceof HTMLVideoElement && !source.element.paused) playing = true;
           if (fade(source, dt)) envFresh = true;
           if (source.mix > 0 && source.mix < 1) playing = true;
         }
@@ -888,7 +894,7 @@ const ReflectiveCard = ({
     const intersection = new IntersectionObserver(entries => {
       visible = entries.some(entry => entry.isIntersecting);
       if (!reduced) {
-        for (const element of [videoElement, camElement]) {
+        for (const element of [videoElement, imageElement, camElement]) {
           if (visible && (element.currentSrc || element.srcObject)) element.play().catch(() => {});
           else if (!visible && element.currentSrc && !element.srcObject) element.pause();
         }
@@ -904,7 +910,7 @@ const ReflectiveCard = ({
     document.addEventListener('visibilitychange', onVisibility);
 
     const onMedia = () => wake();
-    const mediaEvents = ['loadeddata', 'playing', 'seeked', 'emptied', 'error'];
+    const mediaEvents = ['loadeddata', 'playing', 'seeked', 'emptied', 'error', 'load'];
     for (const element of [videoElement, camElement]) {
       for (const type of mediaEvents) element.addEventListener(type, onMedia);
     }
@@ -942,6 +948,25 @@ const ReflectiveCard = ({
       renderer?.dispose();
     };
   }, [generation]);
+
+  useEffect(() => {
+    const image = imageRef.current;
+    if (!image) return;
+    if (!imageSrc) {
+      image.removeAttribute('src');
+      image.onload = null;
+      image.onerror = null;
+      wakeRef.current?.();
+      return;
+    }
+    image.onload = () => wakeRef.current?.();
+    image.onerror = () => wakeRef.current?.();
+    image.src = imageSrc;
+    return () => {
+      image.onload = null;
+      image.onerror = null;
+    };
+  }, [imageSrc]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -1045,6 +1070,13 @@ const ReflectiveCard = ({
         </div>
         <span className="reflective-card__rim" />
       </div>
+      <img
+        ref={imageRef}
+        className="reflective-card__media"
+        alt=""
+        crossOrigin="anonymous"
+        aria-hidden="true"
+      />
       <video
         ref={videoRef}
         className="reflective-card__media"
