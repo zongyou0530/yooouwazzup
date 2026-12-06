@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "2.6.0";
+  const VERSION = "2.7.0";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -16,7 +16,10 @@
     roots: [],
     buttonRoots: Object.create(null),
     entered: false,
-    settings: { ...DEFAULTS }
+    settings: { ...DEFAULTS },
+    about: {},
+    aboutRoot: null,
+    galleryRoot: null
   };
 
   function checkRuntime(withMatter = false) {
@@ -34,6 +37,7 @@
       if (!response.ok) throw new Error("Homepage settings unavailable");
       const data = await response.json();
       state.settings = { ...DEFAULTS, ...(data.homepage || {}), gallery: { ...DEFAULTS.gallery, ...(data.gallery || {}) } };
+      state.about = data.pages?.about || {};
     } catch (error) {
       console.warn("Using default V2 homepage settings:", error);
     }
@@ -61,7 +65,26 @@
         .replace(/^\s*import\s+[^;]+;\s*$/gm, "")
         .replace(/^\s*['"]use client['"];?\s*/, "");
 
-      if (name === "MorphSlider" && !window.__MorphDeps) {
+      if (name === "Masonry" && !window.__MasonryDeps) {
+        const icons = await import("https://esm.sh/@hugeicons/core-free-icons@4.3.3");
+        window.__MasonryDeps = {
+          ArrowLeft01Icon: icons.ArrowLeft01Icon,
+          ArrowRight01Icon: icons.ArrowRight01Icon,
+          ArrowUpRight01Icon: icons.ArrowUpRight01Icon,
+          Cancel01Icon: icons.Cancel01Icon
+        };
+      }
+      if (name === "AnimatedContent" && !window.__AnimDeps) {
+        const [gsapModule, scrollModule] = await Promise.all([
+          import("https://esm.sh/gsap@3.13.0"),
+          import("https://esm.sh/gsap@3.13.0/ScrollTrigger")
+        ]);
+        const gsap = gsapModule.gsap || gsapModule.default?.gsap || gsapModule.default;
+        const ScrollTrigger = scrollModule.ScrollTrigger || scrollModule.default;
+        window.__MorphDeps = { ...(window.__MorphDeps || {}), gsap };
+        window.__AnimDeps = { ScrollTrigger };
+      }
+      if (name === "MorphSlider" && !window.__MorphDeps?.Renderer) {
         const [oglModule, gsapModule] = await Promise.all([
           import("https://esm.sh/ogl@1.0.11"),
           import("https://esm.sh/gsap@3.13.0")
@@ -77,6 +100,9 @@
         "const {memo,useEffect,useLayoutEffect,useRef,useState,useCallback}=React;",
         "const {Renderer,Triangle,Program,Mesh,Texture,gsap}=window.__MorphDeps||{};",
         "const Matter=window.Matter;",
+        "const {ScrollTrigger}=window.__AnimDeps||{};",
+        "const createPortal=ReactDOM.createPortal;",
+        "const {ArrowLeft01Icon,ArrowRight01Icon,ArrowUpRight01Icon,Cancel01Icon}=window.__MasonryDeps||{};",
         "const CheckmarkBadge01Icon=[",
         "  ['path',{d:'M18.9905 19H19M18.9905 19C18.3678 19.6175 17.2393 19.4637 16.4479 19.4637C15.4765 19.4637 15.0087 19.6537 14.3154 20.347C13.7251 20.9374 12.9337 22 12 22C11.0663 22 10.2749 20.9374 9.68457 20.347C8.99128 19.6537 8.52349 19.4637 7.55206 19.4637C6.76068 19.4637 5.63218 19.6175 5.00949 19C4.38181 18.3776 4.53628 17.2444 4.53628 16.4479C4.53628 15.4414 4.31616 14.9786 3.59938 14.2618C2.53314 13.1956 2.00002 12.6624 2 12C2.00001 11.3375 2.53312 10.8044 3.59935 9.73817C4.2392 9.09832 4.53628 8.46428 4.53628 7.55206C4.53628 6.76065 4.38249 5.63214 5 5.00944C5.62243 4.38178 6.7556 4.53626 7.55208 4.53626C8.46427 4.53626 9.09832 4.2392 9.73815 3.59937C10.8044 2.53312 11.3375 2 12 2C12.6625 2 13.1956 2.53312 14.2618 3.59937C14.9015 4.23907 15.5355 4.53626 16.4479 4.53626C17.2393 4.53626 18.3679 4.38247 18.9906 5C19.6182 5.62243 19.4637 6.75559 19.4637 7.55206C19.4637 8.55858 19.6839 9.02137 20.4006 9.73817C21.4669 10.8044 22 11.3375 22 12C22 12.6624 21.4669 13.1956 20.4006 14.2618C19.6838 14.9786 19.4637 15.4414 19.4637 16.4479C19.4637 17.2444 19.6182 18.3776 18.9905 19Z',stroke:'currentColor',strokeWidth:'1.5',key:'0'}],",
         "  ['path',{d:'M9 12.8929C9 12.8929 10.2 13.5447 10.8 14.5C10.8 14.5 12.6 10.75 15 9.5',stroke:'currentColor',strokeLinecap:'round',strokeLinejoin:'round',strokeWidth:'1.5',key:'1'}]",
@@ -98,12 +124,18 @@
         SpecularButton: "window.__RB.SpecularButton = SpecularButton;",
         ReflectiveCard: "window.__RB.ReflectiveCard = memo(ReflectiveCard);",
         FolderFloat: "window.__RB.FolderFloat = FolderFloat;",
-        MorphSlider: "window.__RB.MorphSlider = MorphSlider;"
+        MorphSlider: "window.__RB.MorphSlider = MorphSlider;",
+        Masonry: "window.__RB.Masonry = Masonry;",
+        AnimatedContent: "window.__RB.AnimatedContent = AnimatedContent;"
       };
 
       if (name === "FolderFloat" || name === "MorphSlider") {
         source = source.replace(new RegExp("export default function " + name + "\\("), "function " + name + "(");
         source += "\n" + register[name];
+      } else if (name === "Masonry") {
+        source = source.replace("export default Masonry;", register[name]);
+      } else if (name === "AnimatedContent") {
+        source = source.replace("export default AnimatedContent;", register[name]);
       } else {
         const exports = {
           FluidGlass: ["export default FluidGlass;", register.FluidGlass],
@@ -201,33 +233,54 @@
   }
 
   function closeDetail() {
-    if (state.galleryRoot) {
-      state.galleryRoot.unmount();
-      state.galleryRoot = null;
-    }
-    $("detail-panel").classList.remove("gallery-panel");
+    if (state.galleryRoot) { state.galleryRoot.unmount(); state.galleryRoot = null; }
+    if (state.aboutRoot) { state.aboutRoot.unmount(); state.aboutRoot = null; }
+    $("detail-panel").classList.remove("gallery-panel", "about-panel");
     $("detail-modal").classList.remove("open");
     $("detail-modal").setAttribute("aria-hidden", "true");
   }
 
-  function openAbout() {
-    if (state.galleryRoot) {
-      state.galleryRoot.unmount();
-      state.galleryRoot = null;
-    }
+  async function openAbout() {
+    if (state.galleryRoot) { state.galleryRoot.unmount(); state.galleryRoot = null; }
     $("detail-panel").classList.remove("gallery-panel");
-    $("modal-title").textContent = "ABOUT ME";
+    $("detail-panel").classList.add("about-panel");
+    $("modal-title").textContent = "";
     $("modal-content").replaceChildren();
-    $("detail-modal").classList.add("open");
-    $("detail-modal").setAttribute("aria-hidden", "false");
+    try {
+      const AnimatedContent = await component("AnimatedContent");
+      const about = state.about || {};
+      const paragraphs = Array.isArray(about.paragraphs) ? about.paragraphs.filter(Boolean) : [];
+      const children = [
+        React.createElement("p", { className: "about-eyebrow", key: "eyebrow" }, about.eyebrow || "A PERSONAL NOTE"),
+        React.createElement("h1", { className: "about-title", key: "title" }, about.title || "About ME"),
+        about.lead ? React.createElement("p", { className: "about-lead", key: "lead" }, about.lead) : null,
+        ...paragraphs.map((paragraph, index) => React.createElement("p", { className: "about-paragraph", key: "p-" + index }, paragraph))
+      ].filter(Boolean);
+      const root = ReactDOM.createRoot($("modal-content"));
+      state.aboutRoot = root;
+      root.render(React.createElement(AnimatedContent, {
+        className: "about-editorial", trigger: "mount", distance: 24,
+        duration: 0.9, ease: "power3.out", blur: 8, stagger: 0.12
+      }, ...children));
+      requestAnimationFrame(() => {
+        $("detail-modal").classList.add("open");
+        $("detail-modal").setAttribute("aria-hidden", "false");
+      });
+    } catch (error) {
+      console.error("About page component failed:", error);
+      $("modal-content").textContent = "ABOUT ME 載入失敗，請稍後再試。";
+      requestAnimationFrame(() => $("detail-modal").classList.add("open"));
+    }
   }
 
   async function openGallery() {
-    $("modal-title").textContent = "GALLERY";
-    $("modal-content").replaceChildren();
+    if (state.aboutRoot) { state.aboutRoot.unmount(); state.aboutRoot = null; }
+    $("detail-panel").classList.remove("about-panel");
     $("detail-panel").classList.add("gallery-panel");
-    $("detail-modal").classList.add("open");
-    $("detail-modal").setAttribute("aria-hidden", "false");
+    $("modal-title").textContent = "";
+    $("modal-content").replaceChildren();
+    $("detail-modal").classList.remove("open");
+    $("detail-modal").setAttribute("aria-hidden", "true");
     const gallery = state.settings.gallery || DEFAULTS.gallery;
     const items = (gallery.items || []).filter(item => item && item.image).map(item => ({ image: resolveImage(item.image), caption: item.caption || "" }));
     if (!items.length) {
@@ -235,41 +288,37 @@
       empty.className = "gallery-empty";
       empty.textContent = "GALLERY 尚未新增圖片";
       $("modal-content").append(empty);
+      requestAnimationFrame(() => {
+        $("detail-modal").classList.add("open");
+        $("detail-modal").setAttribute("aria-hidden", "false");
+      });
       return;
     }
     try {
       const MorphSlider = await component("MorphSlider");
-      if (!$("detail-modal").classList.contains("open")) return;
       const stage = document.createElement("div");
       stage.className = "gallery-stage";
       $("modal-content").append(stage);
       const root = ReactDOM.createRoot(stage);
       state.galleryRoot = root;
       root.render(React.createElement(MorphSlider, {
-        items,
-        transition: gallery.transition || "melt",
+        items, transition: gallery.transition || "melt",
         duration: Number(gallery.duration) || 1.1,
         autoplay: Boolean(gallery.autoplay),
         autoplayDelay: Number(gallery.autoplayDelay) || 4,
-        loop: true,
-        radius: 16,
-        showCaptions: true,
-        showControls: true,
-        showIndicators: true
+        loop: true, radius: 16, showCaptions: true,
+        showControls: true, showIndicators: true
       }));
+      requestAnimationFrame(() => {
+        $("detail-modal").classList.add("open");
+        $("detail-modal").setAttribute("aria-hidden", "false");
+      });
     } catch (error) {
       console.error("MorphSlider failed:", error);
       $("modal-content").textContent = "GALLERY 載入失敗，請稍後再試。";
+      requestAnimationFrame(() => $("detail-modal").classList.add("open"));
     }
   }
-
-  document.querySelectorAll("[data-close]").forEach(element => {
-    element.addEventListener("click", closeDetail);
-  });
-
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape") closeDetail();
-  });
 
   async function home() {
     const [ReflectiveCard, FolderFloat] = await Promise.all([
