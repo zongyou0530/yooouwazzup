@@ -535,3 +535,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .dome-viewer p{position:absolute;bottom:4vh;color:#fff;font-size:14px}
 .dome-viewer button{position:absolute;top:24px;right:24px;width:46px;height:46px;border:1px solid #ffffff44;border-radius:50%;background:#ffffff18;color:white;font-size:30px;z-index:2}
 .detail-panel.gallery-panel .detail-home-root{position:fixed!important;z-index:10000!important;left:max(18px,env(safe-area-inset-left))!important;bottom:max(18px,env(safe-area-inset-bottom))!important;top:auto!important;right:auto!important;display:block!important}
+
+/* Keep the return-home control fixed to the viewport, outside transformed panels. */
+.detail-modal.open > .detail-home-root{position:fixed;z-index:10000;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));top:auto;right:auto;display:block}
+.detail-modal:not(.open) > .detail-home-root{display:none}
