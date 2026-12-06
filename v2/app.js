@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.5.3";
+  const VERSION = "3.5.4";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -707,6 +707,7 @@
       label: "LINKS",
       sublabel: "3 paths",
       trigger: "hover",
+      ItemButton: SpecularButton,
       folderColor: "#3f3f46",
       frontColor: "#52525b",
       physics: true,
