@@ -363,6 +363,10 @@ export default function FolderFloat({
         '--ff-spring': `cubic-bezier(0.34, ${(1 + bounce * 1.9).toFixed(2)}, 0.64, 1)`
       }}
     >
+      <div className="folder-float__heading" aria-hidden="true">
+        <span className="folder-float__label">{label}</span>
+        <span className="folder-float__sub">{sub}</span>
+      </div>
       <div ref={anchorRef} className="folder-float__items">
         {list.map((item, i) => {
           const p = pos[i];
@@ -430,10 +434,7 @@ export default function FolderFloat({
       <div className="folder-float__folder">
         <span className="folder-float__back" aria-hidden="true" />
         <span className="folder-float__paper" aria-hidden="true" />
-        <span className="folder-float__front" aria-hidden="true">
-          <span className="folder-float__label">{label}</span>
-          <span className="folder-float__sub">{sub}</span>
-        </span>
+        <span className="folder-float__front" aria-hidden="true" />
         <button
           type="button"
           className="folder-float__trigger"
