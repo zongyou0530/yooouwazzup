@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.1.7";
+  const VERSION = "3.1.8";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -25,7 +25,9 @@
     watchlistLoading: null,
     welcomeCopyRoot: null,
     introRoot: null,
-    introLeaving: false
+    introLeaving: false,
+    detailModalParent: null,
+    detailModalNextSibling: null
   };
 
   function checkRuntime(withMatter = false) {
@@ -402,6 +404,11 @@
     document.body.style.overflow = "";
     $("detail-modal").classList.remove("open", "gallery-opening");
     $("detail-modal").setAttribute("aria-hidden", "true");
+    if (state.detailModalParent) {
+      state.detailModalParent.insertBefore($("detail-modal"), state.detailModalNextSibling);
+      state.detailModalParent = null;
+      state.detailModalNextSibling = null;
+    }
   }
 
   async function openAbout() {
@@ -439,6 +446,12 @@
   }
 
   async function openGallery() {
+    const modal = $("detail-modal");
+    if (modal.parentElement !== document.body) {
+      state.detailModalParent = modal.parentElement;
+      state.detailModalNextSibling = modal.nextSibling;
+      document.body.appendChild(modal);
+    }
     if (state.aboutRoot) { state.aboutRoot.unmount(); state.aboutRoot = null; }
     $("detail-panel").classList.remove("about-panel", "watchlist-panel");
     $("watchlist-root").hidden = true;
