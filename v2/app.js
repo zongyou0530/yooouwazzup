@@ -8,6 +8,7 @@
     image: "https://raw.githubusercontent.com/DavidHDev/react-bits/main/public/assets/demo/night-sky.webp",
     cardName: "蔡宗佑",
     cardRole: "major in electrical engineering",
+    introTitle: "Guidelines",
     introText: "拖曳吊牌，感受擺動與翻轉\n點擊 GOT IT，進入互動首頁\n點擊資料夾，探索網站內容",
     gallery: { items: [], transition: "melt", duration: 1.1, autoplay: false, autoplayDelay: 4 }
   };
