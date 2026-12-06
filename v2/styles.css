@@ -687,3 +687,34 @@ html:has(.detail-modal.open .detail-panel.gallery-panel) #app { width:100%; heig
  .dome-project-panel{box-shadow:0 28px 88px rgba(0,0,0,.5)}
 }
 @media(prefers-reduced-motion:reduce){.dome-project-close{transition:none!important}}
+
+
+/* 2.9.9 — iPhone Safari edge-to-edge viewport and safe-area handling. */
+:root {
+  --site-safe-top: env(safe-area-inset-top, 0px);
+  --site-safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+html, body, #app {
+  min-height: 100%;
+  min-height: 100dvh;
+}
+/* Keep the welcome artwork attached to the physical screen edges. */
+.welcome {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  min-height: 100dvh;
+}
+/* The home background reaches the top edge; only its content respects the notch. */
+.home {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-top: var(--site-safe-top);
+  background-clip: border-box;
+}
+@media (max-width: 700px) {
+  .home { padding: var(--site-safe-top) 16px 40px; }
+}
