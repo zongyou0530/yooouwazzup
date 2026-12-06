@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "2.8.0";
+  const VERSION = "2.8.1";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -214,8 +214,7 @@
       const copyRoot = ReactDOM.createRoot($("welcome-copy-root"));
       state.welcomeCopyRoot = copyRoot;
       const titleNode = React.createElement("h1", { className: "welcome-title", key: "title" }, welcomeTitle);
-      const hintNode = React.createElement("p", { className: "welcome-hint", key: "hint" }, "點擊或拉動玻璃來互動");
-      const copyContent = React.createElement("div", { className: "welcome-copy" }, titleNode, hintNode);
+      const copyContent = React.createElement("div", { className: "welcome-copy" }, titleNode);
       copyRoot.render(AnimatedContent
         ? React.createElement(AnimatedContent, {
             className: "welcome-reveal",
