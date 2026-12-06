@@ -100,7 +100,7 @@ function DomeGallery({ items = [] }) {
       const count=cols*rows;
       while(nodes.length<count){
         const b=document.createElement("button"); b.type="button"; b.className="dome-tile";
-        b.innerHTML='<img draggable="false" alt=""><span class="dome-caption"><span class="dome-caption-title"></span><span class="dome-caption-meta"></span></span><span class="dome-shade"></span>';
+        b.innerHTML='<img draggable="false" alt=""><span class="dome-caption"><span class="dome-caption-title"></span></span><span class="dome-shade"></span>';
         b.addEventListener("click",e=>{e.stopPropagation();if(!s.moved&&b.__project)openDetail(b.__project,b);});
         host.appendChild(b);nodes.push(b);
       }
@@ -122,7 +122,6 @@ function DomeGallery({ items = [] }) {
         if(b.__id!==p.id){
           b.__id=p.id;b.__project=p;const img=b.querySelector("img");img.src=p.image;img.alt=p.alt||p.title||p.caption||"";
           b.querySelector(".dome-caption-title").textContent=p.title||p.caption||"";
-          b.querySelector(".dome-caption-meta").textContent=[p.category,p.year].filter(Boolean).join(", ");
           b.setAttribute("aria-label","Open "+(p.title||p.caption||"image"));
         }
         b.style.transform="translate3d("+px+"px,"+py+"px,"+z+"px) translate(-50%,-50%) rotateY("+(-Math.atan(sx)*180/Math.PI)+"deg) rotateX("+(Math.atan(sy)*180/Math.PI)+"deg) scale("+scale+")";
