@@ -42,3 +42,72 @@
 @media(prefers-reduced-motion:reduce){.watch-item img,.watch-detail,.watch-modal{transition:none}}
 
 .progress-track{height:2px;width:100%;margin-top:18px;background:#ffffff18;overflow:hidden}.progress-track i{display:block;width:0;height:100%;background:linear-gradient(90deg,#9d9277,#d5c69c);transition:width .6s cubic-bezier(.2,.7,.2,1)}
+
+
+/* React Bits Masonry — editorial image wall, without boxed cards. */
+.watch-grid { position:relative; display:block; width:100%; min-height:0; }
+.watch-grid .masonry { width:100%; }
+.watch-grid .masonry__media,
+.watch-grid .masonry__card { border-radius:2px; }
+.watch-grid .masonry__caption { padding:48px 14px 14px; }
+.watch-grid .masonry__title { font-size:13px; font-weight:500; letter-spacing:.01em; }
+.watch-grid .masonry__text { color:rgba(255,255,255,.78); font:9px/1.5 ui-monospace,monospace; letter-spacing:.08em; }
+.watch-grid .masonry__item { outline-offset:4px; }
+.watch-grid .masonry__image { filter:saturate(.86); }
+.watch-grid .masonry__item:hover .masonry__image { filter:saturate(1); }
+
+/* Detail view: image + typography only, no grey card surface. */
+.watch-detail {
+  width:min(1000px,100%);
+  max-height:min(90svh,820px);
+  grid-template-columns:minmax(180px,.62fr) 1fr;
+  gap:clamp(28px,6vw,72px);
+  padding:clamp(18px,4vw,44px);
+  background:transparent;
+  border:0;
+  box-shadow:none;
+  transform:translateY(22px) scale(.98);
+  opacity:0;
+  filter:blur(8px);
+  transition:transform .65s cubic-bezier(.2,.8,.2,1),opacity .55s ease,filter .65s ease;
+}
+.watch-modal.open .watch-detail {
+  transform:translateY(0) scale(1);
+  opacity:1;
+  filter:blur(0);
+}
+.detail-cover-wrap {
+  width:100%;
+  max-width:340px;
+  aspect-ratio:2/3;
+  background:#090a0d;
+}
+.watch-detail-copy h2 { font-size:clamp(34px,5vw,58px); }
+.modal-close {
+  top:8px;
+  right:8px;
+  width:42px;
+  height:42px;
+  color:#e9e6dc;
+  font-size:28px;
+  opacity:.7;
+  transition:opacity .2s,transform .2s;
+}
+.modal-close:hover { opacity:1; transform:rotate(90deg); }
+@media(max-width:760px) {
+  .watch-grid .masonry__caption { padding:38px 10px 10px; }
+  .watch-grid .masonry__title { font-size:11px; }
+  .watch-grid .masonry__text { font-size:8px; }
+  .watch-detail {
+    width:min(520px,100%);
+    max-height:90svh;
+    grid-template-columns:minmax(0,1fr);
+    gap:22px;
+    padding:18px 12px;
+  }
+  .detail-cover-wrap { width:min(46%,190px); margin:0 auto; }
+  .watch-detail-copy { width:100%; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .watch-detail { transition:none; filter:none; transform:none; }
+}
