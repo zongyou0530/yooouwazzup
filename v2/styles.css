@@ -866,3 +866,13 @@ html, body, #app {
   background: linear-gradient(180deg, rgba(5,7,10,.24), rgba(5,7,10,.48));
   pointer-events: none;
 }
+
+
+/* 3.1.7 — true edge-to-edge gallery viewport on desktop and mobile. */
+.detail-modal:has(.detail-panel.gallery-panel){position:fixed!important;inset:0!important;display:block!important;width:100%!important;height:100vh!important;height:100dvh!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important;background:#050608!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+.detail-modal:has(.detail-panel.gallery-panel)>.modal-backdrop{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;}
+.detail-modal:has(.detail-panel.gallery-panel)>.detail-home-root{position:fixed!important;}
+.detail-panel.gallery-panel{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;border:0!important;border-radius:0!important;background:#050608!important;box-shadow:none!important;}
+.detail-panel.gallery-panel #modal-content,.detail-panel.gallery-panel .gallery-stage,.detail-panel.gallery-panel .dome-gallery-stage,.detail-panel.gallery-panel .dome-gallery{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-width:none!important;margin:0!important;padding:0!important;overflow:hidden!important;border:0!important;border-radius:0!important;}
+.detail-panel.gallery-panel .dome-gallery{touch-action:none!important;overscroll-behavior:none!important;user-select:none!important;-webkit-user-select:none!important;}
+@supports(height:100dvh){.detail-modal:has(.detail-panel.gallery-panel),.detail-modal:has(.detail-panel.gallery-panel) .detail-panel.gallery-panel{height:100dvh!important;}}
