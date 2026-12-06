@@ -926,18 +926,17 @@ body>.detail-modal:has(>.detail-panel.gallery-panel) .gallery-stage,body>.detail
   height: 100% !important;
   object-fit: cover !important;
   object-position: 50% 50%;
-}
-
-/* 3.2.4 — gallery detail titles use Noto Serif TC with a stronger editorial weight. */
-.dome-project-content h2 {
-  font-family: "Noto Serif TC", "Songti TC", "PMingLiU", "STSong", serif !important;
-  font-weight: 600 !important;
-}
-@media (max-width: 767px) {
-  .dome-project-content h2 { font-weight: 600 !important; }
-}
-
-
-/* 3.2.5 — keep the close control above the morphing panel and clickable. */
+}/* 3.2.5 — keep the close control above the morphing panel and clickable. */
 .dome-project-modal{pointer-events:auto!important;}
 .dome-project-close{position:absolute!important;top:24px!important;right:24px!important;bottom:auto!important;z-index:2147483647!important;pointer-events:auto!important;cursor:pointer!important;}
+
+
+/* 3.2.6 — bilingual typography for the opened gallery detail view. */
+.dome-project-content,
+.dome-project-content * {
+  font-family: "Cormorant Garamond", "Noto Serif TC", "Songti TC", "PMingLiU", "STSong", serif !important;
+}
+.dome-project-content h2 {
+  font-weight: 600 !important;
+  letter-spacing: .015em;
+}
