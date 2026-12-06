@@ -2,49 +2,52 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#11120f">
-  <meta name="description" content="Zongyou 的個人收藏與遊戲入口。">
-  <title>Zongyou — little things, all in one place</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090a0d">
+  <title>this is zongyou , welcome</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=smooth-card-flip-1.3.6">
+  <link rel="stylesheet" href="v2/styles.css?v=2.6.0">
+  <link rel="stylesheet" href="v2/vendor/FluidGlass.css?v=2.6.0">
+  <link rel="stylesheet" href="v2/vendor/SpecularButton.css?v=2.6.0">
+  <link rel="stylesheet" href="v2/vendor/ReflectiveCard.css?v=2.6.0">
+  <link rel="stylesheet" href="v2/vendor/FolderFloat.css?v=2.6.0">
+  <link rel="stylesheet" href="v2/vendor/MorphSlider.css?v=2.6.0">
+  <link rel="stylesheet" href="v2/typography.css?v=1.0.0">
 </head>
 <body>
-  <main id="scene" class="scene">
-  <svg class="shape-defs" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-      <clipPath id="collector-card-shape" clipPathUnits="objectBoundingBox">
-        <path d="M .37 .02 H .91 C .97 .02 1 .07 1 .13 V .91 C 1 .97 .96 1 .90 1 H .08 C .03 1 0 .97 0 .91 V .39 C 0 .19 .17 .02 .37 .02 Z"/>
-      </clipPath>
-    </defs>
-  </svg>
-    <div class="grain" aria-hidden="true"></div>
-    <div id="ambient" class="ambient" aria-label="漂浮收藏"></div>
-    <section class="hero" id="home" aria-label="個人卡片">
-      <button class="card" id="card" type="button" aria-label="翻轉個人卡片" aria-pressed="false">
-        <span class="card-inner">
-          <span class="card-face card-front"><span class="card-sheen"></span><span class="card-edge"></span>
-            <span class="card-top"><span class="card-mark" id="card-mark"></span><span class="card-index" id="card-index"></span></span>
-            <span class="portrait-frame"><img id="portrait" alt="個人卡片肖像"></span>
-            <span class="card-name" id="card-name"></span><span class="card-role" id="card-role"></span>
-            <span class="card-stats"><span><b id="stat-one-value"></b><small id="stat-one-label"></small></span><span><b id="stat-two-value"></b><small id="stat-two-label"></small></span></span>
-            <span class="vertical-label" id="vertical-label"></span>
-          </span>
-          <span class="card-face card-back"><span class="card-sheen"></span>
-            <span class="back-top"><span class="card-mark" id="back-mark"></span><span id="back-kicker"></span></span>
-            <span class="back-title" id="back-title"></span><span class="back-intro" id="back-intro"></span>
-            <span class="back-links" id="back-links"></span><span class="back-hint" id="back-hint"></span>
-          </span>
-        </span>
-      </button>
+  <main id="app">
+    <section id="welcome" class="welcome">
+      <div id="fluid-glass-root" class="fluid-glass-stage" aria-label="this is zongyou , welcome"></div>
+      <div id="welcome-button" class="welcome-button"></div>
     </section>
-    <div id="gesture-hint" class="gesture-hint" role="status"><span>點擊卡片翻面</span><i></i><span>上滑卡片看背景</span></div><button id="recall-card" class="recall-card" type="button" hidden>喚回卡片 <span>↑</span></button>
-    <aside id="item-popover" class="item-popover" aria-live="polite"><b id="popover-title"></b><span id="popover-body"></span></aside>
-    <section class="detail" id="detail" aria-hidden="true"><div class="detail-scroll"><button class="detail-close" id="detail-close" aria-label="關閉詳細內容">✕ <span>返回卡片</span></button><div class="detail-content"><span class="eyebrow" id="detail-eyebrow"></span><h2 id="detail-title"></h2><p class="detail-lead" id="detail-lead"></p><div id="detail-body" class="detail-body"></div></div></div></section>
+
+    <section id="home" class="home" hidden>
+      <div class="home-content">
+        <div class="card-stage">
+          <div id="reflective-card-root" class="reflective-card-root"></div>
+        </div>
+        <div class="folder-stage">
+          <div id="folders-root" class="folders-grid"></div>
+        </div>
+        <div class="manage-stage">
+          <div id="manage-root"></div>
+        </div>
+      </div>
+    </section>
+
+    <div id="detail-modal" class="detail-modal" aria-hidden="true">
+      <button class="modal-backdrop" type="button" data-close aria-label="關閉"></button>
+      <section id="detail-panel" class="detail-panel" aria-label="關於我">
+        <h2 id="modal-title"></h2>
+        <div id="modal-content" class="about-empty"></div>
+      </section>
+    </div>
   </main>
-  <script src="content/site-content.js?v=smooth-card-flip-1.3.6"></script>
-  <script src="content/background-items.js?v=smooth-card-flip-1.3.6"></script>
-  <script src="scripts/site.js?v=smooth-card-flip-1.3.6"></script>
+
+  <script defer src="v2/vendor/react.production.min.js"></script>
+  <script defer src="v2/vendor/react-dom.production.min.js"></script>
+  <script defer src="v2/vendor/babel.min.js"></script>
+  <script defer src="v2/vendor/matter.min.js"></script>
+  <script defer src="v2/app.js?v=2.6.0"></script>
 </body>
 </html>
-
