@@ -20,5 +20,12 @@
     "image": "https://raw.githubusercontent.com/DavidHDev/react-bits/main/public/assets/demo/night-sky.webp",
     "cardName": "蔡宗佑",
     "cardRole": "major in electrical engineering"
+  },
+  "gallery": {
+    "items": [],
+    "transition": "melt",
+    "duration": 1.1,
+    "autoplay": false,
+    "autoplayDelay": 4
   }
 }
