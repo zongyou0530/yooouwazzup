@@ -10,8 +10,8 @@ function DomeGallery({ items = [] }) {
     const wrap=(v,n)=>((((v+n/2)%n)+n)%n)-n/2, mod=(n,m)=>((n%m)+m)%m;
     const layout=()=>{
       w=host.clientWidth||innerWidth; h=host.clientHeight||innerHeight;
-      cw=Math.round(Math.max(150,Math.min(340,w*.21))); ch=Math.round(cw*1.14); gx=cw*1.08; gy=ch*1.08;
-      cols=Math.ceil(w*1.4/gx)+2; rows=Math.ceil(h*1.4/gy)+2;
+      cw=Math.round(Math.max(160,Math.min(420,w*.28))); ch=Math.round(cw*1.16); gx=cw*1.035; gy=ch*1.035;
+      cols=Math.ceil(w*1.9/gx)+4; rows=Math.ceil(h*1.9/gy)+4;
       const count=cols*rows;
       while(nodes.length<count){
         const b=document.createElement('button'); b.type='button'; b.className='dome-tile';
