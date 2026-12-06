@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.4.0";
+  const VERSION = "3.5.0";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -576,7 +576,8 @@
       idLabel: "",
       idValue: "",
       theme: "dark",
-      videoSrc: "https://raw.githubusercontent.com/DavidHDev/react-bits/main/public/assets/demo/reflection-night.mp4",
+      imageSrc: state.settings.cardReflectionImage ? resolveImage(state.settings.cardReflectionImage) : "",
+      videoSrc: state.settings.cardReflectionImage ? "" : "https://raw.githubusercontent.com/DavidHDev/react-bits/main/public/assets/demo/reflection-night.mp4",
       width: 320,
       height: 500,
       radius: 24
