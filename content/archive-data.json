@@ -38,7 +38,14 @@
       {
         "id": "gallery-d3f1060d",
         "image": "assets/archive/cover-a98afa3f-ad7.jpg",
-        "caption": "MMBCU"
+        "caption": "MMBCU",
+        "title": "MMBCU",
+        "category": "Life",
+        "year": "2026",
+        "description": "2026.11.1",
+        "client": "",
+        "services": [],
+        "alt": ""
       },
       {
         "id": "gallery-9fbd02e0",
