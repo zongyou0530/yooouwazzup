@@ -77,6 +77,18 @@
         "client": "",
         "services": [],
         "alt": "漩渦鳴人"
+      },
+      {
+        "id": "gallery-b9463a03",
+        "image": "assets/archive/cover-b956ced5-3c1.jpg",
+        "caption": "肉鬆",
+        "title": "肉鬆",
+        "category": "animal",
+        "year": "2024",
+        "description": "新莊高中校狗肉鬆...",
+        "client": "",
+        "services": [],
+        "alt": ""
       }
     ],
     "transition": "melt",
