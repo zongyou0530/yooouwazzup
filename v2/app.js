@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "2.8.1";
+  const VERSION = "2.8.2";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -167,6 +167,11 @@
     }
   }
 
+  function homeIcon() {
+    return React.createElement("svg", { viewBox: "0 0 24 24", width: 19, height: 19, "aria-hidden": "true", focusable: "false" },
+      React.createElement("path", { d: "M3 10.8 12 3l9 7.8v9.1a1.1 1.1 0 0 1-1.1 1.1h-5.2v-6.2H9.3V21H4.1A1.1 1.1 0 0 1 3 19.9z", fill: "none", stroke: "currentColor", strokeWidth: "1.65", strokeLinecap: "round", strokeLinejoin: "round" }));
+  }
+
   function mountButton(rootId, label, onClick, options = {}) {
     let root = state.buttonRoots[rootId];
     if (!root) {
@@ -268,6 +273,11 @@
     $("modal-title").textContent = "";
     $("modal-content").replaceChildren();
     try {
+      await component("SpecularButton");
+      mountButton("detail-home-root", homeIcon(), closeDetail, {
+        className: "detail-home-button", size: "md", radius: 999,
+        "aria-label": "回到首頁", title: "回到首頁"
+      });
       const AnimatedContent = await component("AnimatedContent");
       const about = state.about || {};
       const paragraphs = Array.isArray(about.paragraphs) ? about.paragraphs.filter(Boolean) : [];
@@ -302,13 +312,10 @@
     $("modal-content").replaceChildren();
     $("detail-modal").classList.remove("open");
     $("detail-modal").setAttribute("aria-hidden", "true");
-    mountButton("gallery-home-root", React.createElement("svg", { viewBox: "0 0 24 24", width: 19, height: 19, "aria-hidden": "true", focusable: "false" },
-      React.createElement("path", { d: "M3 10.8 12 3l9 7.8v9.1a1.1 1.1 0 0 1-1.1 1.1h-5.2v-6.2H9.3V21H4.1A1.1 1.1 0 0 1 3 19.9z", fill: "none", stroke: "currentColor", strokeWidth: "1.65", strokeLinecap: "round", strokeLinejoin: "round" })), closeDetail, {
-      className: "gallery-home-button",
-      size: "md",
-      radius: 999,
-      "aria-label": "回到首頁",
-      title: "回到首頁"
+    await component("SpecularButton");
+    mountButton("detail-home-root", homeIcon(), closeDetail, {
+      className: "detail-home-button", size: "md", radius: 999,
+      "aria-label": "回到首頁", title: "回到首頁"
     });
     const gallery = state.settings.gallery || DEFAULTS.gallery;
     const items = (gallery.items || []).filter(item => item && item.image).map(item => ({ image: resolveImage(item.image), caption: item.caption || "" }));
