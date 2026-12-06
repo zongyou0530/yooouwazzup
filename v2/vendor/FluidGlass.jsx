@@ -1086,7 +1086,7 @@ const FluidGlass = ({
       else busy = true;
       if (current) {
         if (presence < 1) {
-          presence = Math.min(1, presence + dt / 0.5);
+          presence = Math.min(1, presence + dt / 1.0);
           busy = true;
         }
         busy = step('scale', 1, 11, 0.52, dt) || busy;
