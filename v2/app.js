@@ -418,10 +418,8 @@
       const root = ReactDOM.createRoot($("modal-content"));
       state.aboutRoot = root;
       root.render(React.createElement("div", { className: "about-editorial about-editorial-visible" }, ...children));
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => $("detail-modal").classList.add("open"));
-        $("detail-modal").setAttribute("aria-hidden", "false");
-      });
+      requestAnimationFrame(() => $("detail-modal").classList.add("open"));
+      $("detail-modal").setAttribute("aria-hidden", "false");
     } catch (error) {
       console.error("About page component failed:", error);
       $("modal-content").textContent = "ABOUT ME 載入失敗，請稍後再試。";
@@ -456,10 +454,8 @@
       empty.className = "gallery-empty";
       empty.textContent = "GALLERY 尚未新增圖片";
       $("modal-content").append(empty);
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => $("detail-modal").classList.add("open"));
-        $("detail-modal").setAttribute("aria-hidden", "false");
-      });
+      requestAnimationFrame(() => $("detail-modal").classList.add("open"));
+      $("detail-modal").setAttribute("aria-hidden", "false");
       return;
     }
     try {
@@ -470,17 +466,13 @@
       const root = ReactDOM.createRoot(stage);
       state.galleryRoot = root;
       root.render(React.createElement(DomeGallery, { items }));
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => $("detail-modal").classList.add("open"));
-        $("detail-modal").setAttribute("aria-hidden", "false");
-      });
+      requestAnimationFrame(() => $("detail-modal").classList.add("open"));
+      $("detail-modal").setAttribute("aria-hidden", "false");
     } catch (error) {
       console.error("DomeGallery failed:", error);
       $("modal-content").textContent = "GALLERY 載入失敗，請稍後再試。";
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => $("detail-modal").classList.add("open"));
-        $("detail-modal").setAttribute("aria-hidden", "false");
-      });
+      requestAnimationFrame(() => $("detail-modal").classList.add("open"));
+      $("detail-modal").setAttribute("aria-hidden", "false");
     }
   }
 
@@ -509,10 +501,8 @@
         });
       }
       await state.watchlistLoading;
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => $("detail-modal").classList.add("open"));
-        $("detail-modal").setAttribute("aria-hidden", "false");
-      });
+      requestAnimationFrame(() => $("detail-modal").classList.add("open"));
+      $("detail-modal").setAttribute("aria-hidden", "false");
     } catch (error) {
       console.error("Watchlist failed:", error);
       $("watchlist-root").textContent = "WATCHLIST 載入失敗，請稍後再試。";
