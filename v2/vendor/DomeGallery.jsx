@@ -31,7 +31,7 @@ function DomeGallery({ items = [] }) {
     const layout=()=>{
       w=host.clientWidth||innerWidth; h=host.clientHeight||innerHeight;
       cw=Math.round(Math.max(160,Math.min(420,w*.28))); ch=Math.round(cw*1.16); gx=cw*1.035; gy=ch*1.035;
-      cols=Math.ceil(w*1.9/gx)+4; rows=Math.ceil(h*1.9/gy)+4;
+      cols=Math.ceil(w*2.2/gx)+6; rows=Math.ceil(h*2.2/gy)+6;
       const count=cols*rows;
       while(nodes.length<count){
         const b=document.createElement('button'); b.type='button'; b.className='dome-tile';
@@ -45,7 +45,7 @@ function DomeGallery({ items = [] }) {
     const paint=(_t,ms)=>{
       const dt=Math.min(ms||16,64)/1000, a=reduce?1:1-Math.exp(-8*dt);
       s.x+=(s.tx-s.x)*a;s.y+=(s.ty-s.y)*a;s.fx+=(s.ftx-s.fx)*a;s.fy+=(s.fty-s.fy)*a;s.strength+=(s.targetStrength-s.strength)*a;
-      const tw=cols*gx,th=rows*gy,base=Math.max(w,h*1.4),k=base*.16/Math.pow(base*.5,2),spread=gx*1.15,sp2=spread*spread,persp=base*1.1;
+      const tw=cols*gx,th=rows*gy,base=Math.max(w,h*1.4),k=base*.075/Math.pow(base*.5,2),spread=gx*1.15,sp2=spread*spread,persp=base*1.1;
       nodes.forEach((b,i)=>{
         const x=wrap((i%cols)*gx+s.x,tw),y=wrap(Math.floor(i/cols)*gy+s.y,th),dx=x-s.fx,dy=y-s.fy;
         const lens=base*.12*s.strength*Math.exp(-(dx*dx+dy*dy)/(2*sp2)),z=k*(x*x+y*y)+lens;
