@@ -642,3 +642,28 @@ html:has(.detail-modal.open .detail-panel.gallery-panel) #app { width:100%; heig
 .detail-modal:has(.detail-panel.gallery-panel) .detail-panel.gallery-panel .dome-gallery { position:absolute!important; inset:0!important; display:block!important; width:100%!important; height:100%!important; min-height:0!important; max-height:none!important; margin:0!important; padding:0!important; border:0!important; border-radius:0!important; overflow:hidden!important; }
 .detail-modal.open > #detail-home-root.detail-home-root { position:fixed!important; z-index:2147483647!important; left:max(22px,env(safe-area-inset-left))!important; bottom:max(22px,env(safe-area-inset-bottom))!important; top:auto!important; right:auto!important; display:block!important; width:54px!important; height:54px!important; pointer-events:auto!important; transform:none!important; }
 .detail-modal.open > #detail-home-root .detail-home-button { position:relative!important; z-index:2147483647!important; width:54px!important; height:54px!important; min-width:54px!important; min-height:54px!important; pointer-events:auto!important; }
+
+
+/* 2.9.6 — Morphin-style Infinite Dome project card morph. */
+.dome-project-modal{position:absolute;inset:0;z-index:8000;background:rgba(3,5,8,0);backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0);overflow:hidden}
+.dome-project-panel{position:fixed;z-index:1;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(280px,.9fr);gap:clamp(24px,4vw,64px);align-items:center;padding:clamp(16px,2vw,28px);background:#f5f5f2;color:#171816;box-shadow:0 44px 130px rgba(0,0,0,.58);overflow:hidden;will-change:left,top,width,height,border-radius}
+.dome-project-photo{min-width:0;height:100%;min-height:0;overflow:hidden;border-radius:18px;background:#111}
+.dome-project-photo img{display:block;width:100%;height:100%;object-fit:cover;will-change:transform}
+.dome-project-content{min-width:0;display:flex;flex-direction:column;justify-content:center;padding:clamp(10px,2vw,30px) clamp(8px,1vw,18px);color:#191a18}
+.dome-project-kicker{display:flex;align-items:center;gap:14px;color:#85867f;font:11px/1.4 ui-monospace,monospace;letter-spacing:.12em}
+.dome-project-kicker i{font:inherit;font-family:inherit;padding:5px 9px;border-radius:99px;background:#e8e8e2;color:#55564f}
+.dome-project-content h2{margin:clamp(22px,4vh,48px) 0 18px;font-size:clamp(30px,4vw,58px);line-height:1.02;font-weight:550;letter-spacing:-.045em;overflow-wrap:anywhere}
+.dome-project-description{margin:0;color:#666860;font-size:clamp(14px,1.25vw,16px);line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
+.dome-project-fields{display:grid;gap:14px;margin:clamp(24px,5vh,54px) 0 0;padding-top:18px;border-top:1px solid #d9dad3}
+.dome-project-fields>div{display:grid;grid-template-columns:82px 1fr;gap:10px;font-size:13px;line-height:1.6}
+.dome-project-fields dt{color:#999a92}.dome-project-fields dd{margin:0;color:#33352f;overflow-wrap:anywhere}
+.dome-project-close{position:fixed;z-index:2;top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));width:46px;height:46px;border:1px solid #ffffff55;border-radius:50%;background:#10121666;color:white;font-size:29px;line-height:1;backdrop-filter:blur(12px);cursor:pointer}
+@media(max-width:767px){
+ .dome-project-panel{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;gap:14px;padding:10px}
+ .dome-project-photo{height:100%;min-height:0;border-radius:13px}
+ .dome-project-content{padding:4px 8px 8px;max-height:34%;overflow:auto}
+ .dome-project-content h2{margin:10px 0 8px;font-size:clamp(23px,7vw,34px)}
+ .dome-project-description{font-size:13px;line-height:1.65}
+ .dome-project-fields{grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;padding-top:10px}
+ .dome-project-fields>div{grid-template-columns:1fr;gap:2px;font-size:11px}
+}
