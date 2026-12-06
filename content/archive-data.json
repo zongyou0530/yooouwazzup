@@ -101,6 +101,18 @@
         "client": "",
         "services": [],
         "alt": ""
+      },
+      {
+        "id": "gallery-f48d8c67",
+        "image": "assets/archive/cover-e3e22ec6-f1e.jpg",
+        "caption": "高三模擬考請路人閉嘴",
+        "title": "高三模擬考請路人閉嘴",
+        "category": "HCHS",
+        "year": "2025",
+        "description": "因為太吵了 所以班導就叫我寫",
+        "client": "",
+        "services": [],
+        "alt": ""
       }
     ],
     "transition": "melt",
