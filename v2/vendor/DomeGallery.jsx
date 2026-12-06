@@ -136,7 +136,7 @@ function DomeGallery({ items = [] }) {
       if(s.dragging){if(e.pointerId!==s.pointerId)return;const now=performance.now(),dt=Math.max(1,now-lastT),dx=e.clientX-lastX,dy=e.clientY-lastY;vx=vx*.7+dx/dt*.3;vy=vy*.7+dy/dt*.3;s.tx+=dx;s.ty+=dy;if(Math.hypot(e.clientX-s.startX,e.clientY-s.startY)>6)s.moved=true;lastX=e.clientX;lastY=e.clientY;lastT=now;}
       else if(e.pointerType==="mouse"){const r=host.getBoundingClientRect();s.ftx=e.clientX-r.left-w/2;s.fty=e.clientY-r.top-h/2;s.targetStrength=1;}
     };
-    const down=e=>{if(!e.isPrimary||e.button!==0)return;e.preventDefault();s.dragging=true;s.pointerId=e.pointerId;s.moved=false;s.startX=lastX=e.clientX;s.startY=lastY=e.clientY;lastT=performance.now();vx=vy=0;try{host.setPointerCapture(e.pointerId);}catch(_){}};
+    const down=e=>{if(!e.isPrimary||e.button!==0)return;e.preventDefault();s.dragging=true;s.pointerId=e.pointerId;s.moved=false;s.startX=lastX=e.clientX;s.startY=lastY=e.clientY;lastT=performance.now();vx=vy=0;const captureTarget=e.target.closest?.(".dome-tile")||host;try{captureTarget.setPointerCapture(e.pointerId);}catch(_){}};
     const up=e=>{if(!s.dragging||e.pointerId!==s.pointerId)return;s.dragging=false;s.pointerId=null;if(!reduce&&performance.now()-lastT<90){s.tx+=vx*380;s.ty+=vy*380;}setTimeout(()=>{s.moved=false;},0);};
     const leave=()=>{if(!s.dragging){s.ftx=0;s.fty=0;s.targetStrength=.55;}};
     const wheel=e=>{e.preventDefault();const u=e.deltaMode===1?32:1,dx=e.shiftKey&&!e.deltaX?e.deltaY:e.deltaX,dy=e.shiftKey&&!e.deltaX?0:e.deltaY;s.tx-=dx*u*.7;s.ty-=dy*u*.7;};
