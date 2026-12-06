@@ -31,6 +31,7 @@ function DomeGallery({ items = [] }) {
     }});
     tl.to(contentRef.current, { opacity: 0, duration: .2, ease: "power2.in" }, 0)
       .to(contentRef.current?.querySelectorAll("[data-reveal]") || [], { opacity: 0, y: -8, duration: .16, stagger: .012, ease: "power2.in" }, 0)
+      .to(modal.querySelector(".dome-project-close"), { autoAlpha: 0, scale: .82, y: 10, duration: .18, ease: "power2.in" }, 0)
       .to(photoRef.current, { top: 0, right: 0, bottom: 0, left: 0, borderRadius: origin.radius, duration: .72, ease: "power3.inOut" }, 0)
       .to(imageRef.current, { scale: 1, duration: .72, ease: "power3.inOut" }, 0)
       .to(panel, { left: rect.left, top: rect.top, width: rect.width, height: rect.height, borderRadius: origin.radius, duration: .82, ease: "power3.inOut" }, 0)
@@ -52,8 +53,9 @@ function DomeGallery({ items = [] }) {
       if (!modal || !panel || !gsap) { phaseRef.current = "open"; return; }
       const mobile = window.innerWidth < 768;
       const width = Math.min(window.innerWidth - (mobile ? 28 : 96), mobile ? 620 : 1120);
-      const height = Math.min(window.innerHeight - (mobile ? 36 : 100), mobile ? window.innerHeight - 36 : 760);
-      const left = (window.innerWidth - width) / 2, top = (window.innerHeight - height) / 2;
+      const height = Math.min(window.innerHeight - (mobile ? 108 : 100), mobile ? window.innerHeight - 108 : 760);
+      const left = mobile ? 18 : (window.innerWidth - width) / 2;
+      const top = mobile ? 18 : (window.innerHeight - height) / 2;
       gsap.set(panel, { left: rect.left, top: rect.top, width: rect.width, height: rect.height, borderRadius: originRef.current.radius, opacity: 1, visibility: "visible" });
       gsap.set(modal, { backgroundColor: "rgba(3,5,8,0)", backdropFilter: "blur(0px)" });
       gsap.set(contentRef.current?.querySelectorAll("[data-reveal]") || [], { opacity: 0, y: 22 });
@@ -62,7 +64,9 @@ function DomeGallery({ items = [] }) {
       gsap.set(imageRef.current, { scale: 1 });
       const photoInset = 12;
       const tl = gsap.timeline({ defaults: { ease: "power3.inOut" }, onComplete: () => { phaseRef.current = "open"; gsap.set(panel, { overflow: "visible" }); } });
-      tl.to(modal, { backgroundColor: "rgba(3,5,8,.86)", backdropFilter: "blur(18px)", duration: .66, ease: "power2.out" }, 0)
+      tl.set(modal.querySelector(".dome-project-close"), { autoAlpha: 0, scale: .78, y: 12, transformOrigin: "center" }, 0)
+        .to(modal, { backgroundColor: "rgba(3,5,8,.86)", backdropFilter: "blur(18px)", duration: .66, ease: "power2.out" }, 0)
+        .to(modal.querySelector(".dome-project-close"), { autoAlpha: 1, scale: 1, y: 0, duration: .46, ease: "back.out(1.7)" }, .52)
         .to(panel, { left, top, width, height, borderRadius: mobile ? 20 : 26, duration: .94, ease: "expo.inOut" }, 0)
         .to(photoRef.current, mobile
           ? { top: photoInset, right: photoInset, bottom: "38%", left: photoInset, borderRadius: 13, duration: .82, ease: "power3.inOut" }
