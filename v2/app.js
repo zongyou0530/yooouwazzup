@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.0.1";
+  const VERSION = "3.0.2";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -8,7 +8,7 @@
     image: "https://raw.githubusercontent.com/DavidHDev/react-bits/main/public/assets/demo/night-sky.webp",
     cardName: "蔡宗佑",
     cardRole: "major in electrical engineering",
-    introText: "在科技、遊戲與影像之間，持續探索。",
+    introText: "拖曳吊牌，感受擺動與翻轉\n點擊 GOT IT，進入互動首頁\n點擊資料夾，探索網站內容",
     gallery: { items: [], transition: "melt", duration: 1.1, autoplay: false, autoplayDelay: 4 }
   };
   const state = {
@@ -199,15 +199,73 @@
     return String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" }[char]));
   }
 
-  function makeIntroCardArtwork() {
-    const name = escapeXml(state.settings.cardName || DEFAULTS.cardName);
-    const role = escapeXml(state.settings.cardRole || "高師大電機系");
-    const description = Array.from(String(state.settings.introText || DEFAULTS.introText).trim()).slice(0, 56);
-    const lines = [];
-    for (let i = 0; i < description.length; i += 14) lines.push(description.slice(i, i + 14).join(""));
-    const descriptionSvg = lines.slice(0, 4).map((line, i) => `<tspan x="512" dy="${i === 0 ? 0 : 76}">${escapeXml(line)}</tspan>`).join("");
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1440" viewBox="0 0 1024 1440"><defs><linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfaf6"/><stop offset="1" stop-color="#e9e5dc"/></linearGradient></defs><rect width="1024" height="1440" rx="38" fill="url(#paper)"/><rect x="32" y="32" width="960" height="1376" rx="28" fill="none" stroke="#292722" stroke-opacity=".16" stroke-width="2"/><text x="512" y="430" text-anchor="middle" fill="#171715" font-family="Songti TC, STSong, Noto Serif TC, PMingLiU, serif" font-size="92" letter-spacing="8">${name}</text><text x="512" y="535" text-anchor="middle" fill="#656158" font-family="Songti TC, STSong, Noto Serif TC, PMingLiU, serif" font-size="38" letter-spacing="3">${role}</text><path d="M210 630H814" stroke="#777166" stroke-opacity=".36" stroke-width="2"/><text x="512" y="770" text-anchor="middle" fill="#35332e" font-family="Songti TC, STSong, Noto Serif TC, PMingLiU, serif" font-size="42" letter-spacing="2">${descriptionSvg}</text><rect x="300" y="1190" width="424" height="112" rx="56" fill="#262722"/><text x="512" y="1262" text-anchor="middle" fill="#f5f2ea" font-family="Songti TC, STSong, Noto Serif TC, PMingLiU, serif" font-size="34" letter-spacing="8">GOT IT</text></svg>`;
-    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  async function makeIntroCardArtwork() {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1024;
+    canvas.height = 1440;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Unable to create Lanyard card artwork.");
+
+    const lines = String(state.settings.introText || DEFAULTS.introText).split(/\\n|\n/).map(line => line.trim()).filter(Boolean).slice(0, 4);
+    try {
+      await document.fonts.load('500 48px "Noto Serif TC"', lines.join(""));
+      await document.fonts.ready;
+    } catch (error) {
+      console.warn("Noto Serif TC font could not be loaded; using system Songti fallback.", error);
+    }
+
+    const paper = ctx.createLinearGradient(0, 0, 1024, 1440);
+    paper.addColorStop(0, "#fbfaf6");
+    paper.addColorStop(1, "#e9e5dc");
+    ctx.fillStyle = paper;
+    ctx.beginPath();
+    ctx.roundRect(0, 0, 1024, 1440, 38);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(41,39,34,.18)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(32, 32, 960, 1376, 28);
+    ctx.stroke();
+
+    const serif = '"Songti TC", "Noto Serif TC", "PMingLiU", "STSong", serif';
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#25231f";
+    ctx.font = '500 58px ' + serif;
+    ctx.fillText("互動指南", 512, 300);
+    ctx.strokeStyle = "rgba(119,113,102,.42)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(220, 390);
+    ctx.lineTo(804, 390);
+    ctx.stroke();
+
+    const wrap = (text, limit = 16) => {
+      const chars = Array.from(text);
+      const out = [];
+      for (let i = 0; i < chars.length; i += limit) out.push(chars.slice(i, i + limit).join(""));
+      return out.slice(0, 2);
+    };
+    const stepGap = lines.length > 3 ? 190 : 225;
+    lines.forEach((line, index) => {
+      const y = 500 + index * stepGap;
+      ctx.fillStyle = "#8a8275";
+      ctx.font = '400 28px ' + serif;
+      ctx.fillText(String(index + 1).padStart(2, "0"), 512, y - 28);
+      ctx.fillStyle = "#292722";
+      ctx.font = '500 43px ' + serif;
+      wrap(line).forEach((part, lineIndex) => ctx.fillText(part, 512, y + 35 + lineIndex * 58));
+    });
+
+    ctx.fillStyle = "#262722";
+    ctx.beginPath();
+    ctx.roundRect(300, 1190, 424, 112, 56);
+    ctx.fill();
+    ctx.fillStyle = "#f5f2ea";
+    ctx.font = '500 36px ' + serif;
+    ctx.letterSpacing = "7px";
+    ctx.fillText("GOT IT", 512, 1248);
+    return canvas;
   }
 
   function fallbackIntro(error) {
@@ -228,7 +286,7 @@
       const image = resolveImage(state.settings.image);
       if (image) $("lanyard-intro").style.backgroundImage = `linear-gradient(180deg, rgba(5,7,10,.2), rgba(5,7,10,.5)), url("${image}")`;
       let alreadySeen = false;
-      try { alreadySeen = localStorage.getItem("yooouwazzup-lanyard-intro-v1") === "1"; } catch {}
+      try { alreadySeen = localStorage.getItem("yooouwazzup-lanyard-intro-v2") === "1"; } catch {}
       if (alreadySeen) {
         $("lanyard-intro").hidden = true;
         $("welcome").hidden = false;
@@ -239,7 +297,7 @@
       state.introRoot = ReactDOM.createRoot($("lanyard-root"));
       state.roots.push(state.introRoot);
       $("lanyard-accessible-dismiss").onclick = dismissIntro;
-      const artwork = makeIntroCardArtwork();
+      const artwork = await makeIntroCardArtwork();
       state.introRoot.render(React.createElement(Lanyard, {
         frontImage: artwork, backImage: artwork, cardColor: "#f1eee7", orientation: "portrait",
         finish: "matte", size: .62, anchor: "center", strapLength: .48,
@@ -255,7 +313,7 @@
   function dismissIntro() {
     if (state.introLeaving) return;
     state.introLeaving = true;
-    try { localStorage.setItem("yooouwazzup-lanyard-intro-v1", "1"); } catch {}
+    try { localStorage.setItem("yooouwazzup-lanyard-intro-v2", "1"); } catch {}
     $("lanyard-intro").classList.add("leaving");
     window.setTimeout(() => {
       if (state.introRoot) { state.introRoot.unmount(); state.introRoot = null; }
