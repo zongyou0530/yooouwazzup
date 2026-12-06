@@ -22,13 +22,12 @@ function DomeGallery({ items = [] }) {
       if (activeTileRef.current) {
         const tile = activeTileRef.current;
         const title = tile.querySelector(".dome-caption-title");
+        if (title && gsap) {
+          gsap.set(title, { opacity: 0, y: 8, filter: "blur(7px)" });
+        }
         tile.style.visibility = "";
         if (title && gsap) {
-          gsap.killTweensOf(title);
-          gsap.fromTo(title,
-            { opacity: 0, y: 9, filter: "blur(5px)" },
-            { opacity: 1, y: 0, filter: "blur(0px)", duration: .58, delay: .04, ease: "power3.out", clearProps: "filter,transform" }
-          );
+          gsap.to(title, { opacity: 1, y: 0, filter: "blur(0px)", duration: .72, delay: .08, ease: "power3.out", clearProps: "filter,transform" });
         }
       }
       setSelected(null); phaseRef.current = "closed"; return;
@@ -37,7 +36,17 @@ function DomeGallery({ items = [] }) {
     const rect = origin.rect;
     gsap.set(panel, { overflow: "hidden" });
     const tl = gsap.timeline({ defaults: { ease: "power3.inOut" }, onComplete: () => {
-      if (activeTileRef.current) activeTileRef.current.style.visibility = "";
+      if (activeTileRef.current) {
+        const tile = activeTileRef.current;
+        const title = tile.querySelector(".dome-caption-title");
+        if (title) {
+          gsap.set(title, { opacity: 0, y: 8, filter: "blur(7px)" });
+        }
+        tile.style.visibility = "";
+        if (title) {
+          gsap.to(title, { opacity: 1, y: 0, filter: "blur(0px)", duration: .72, delay: .08, ease: "power3.out", clearProps: "filter,transform" });
+        }
+      }
       setSelected(null); phaseRef.current = "closed";
     }});
     tl.to(contentRef.current, { opacity: 0, duration: .2, ease: "power2.in" }, 0)
@@ -56,6 +65,11 @@ function DomeGallery({ items = [] }) {
     const rect = tile.getBoundingClientRect();
     originRef.current = { rect: { left: rect.left, top: rect.top, width: rect.width, height: rect.height }, radius: getComputedStyle(tile).borderRadius };
     activeTileRef.current = tile;
+    const previewTitle = tile.querySelector(".dome-caption-title");
+    if (previewTitle && gsap) {
+      gsap.killTweensOf(previewTitle);
+      gsap.to(previewTitle, { opacity: 0, y: -7, filter: "blur(7px)", duration: .28, ease: "power2.inOut" });
+    }
     tile.style.visibility = "hidden";
     setSelected(item);
     phaseRef.current = "opening";
@@ -175,7 +189,6 @@ function DomeGallery({ items = [] }) {
           <dl className="dome-project-fields" data-reveal>
             {selected.client&&<div><dt>Client</dt><dd>{selected.client}</dd></div>}
             {services&&<div><dt>Services</dt><dd>{services}</dd></div>}
-            {selected.year&&<div><dt>Year</dt><dd>{selected.year}</dd></div>}
           </dl>
         </div>
       </article>
