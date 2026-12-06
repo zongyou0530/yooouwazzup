@@ -922,10 +922,10 @@ const FluidGlass = ({
         const mediaRatio = media.width / media.height;
         if (mediaRatio > boxRatio === (s.fit !== 'contain')) {
           const w = mediaRatio / boxRatio / s.mediaZoom;
-          rect = [(1 - w) * s.mediaPosition[0], 0, w, 1 / s.mediaZoom];
+          rect = [(1 - w) * s.mediaPosition[0], (1 - 1 / s.mediaZoom) * s.mediaPosition[1], w, 1 / s.mediaZoom];
         } else {
           const h = boxRatio / mediaRatio / s.mediaZoom;
-          rect = [0, (1 - h) * s.mediaPosition[1], 1 / s.mediaZoom, h];
+          rect = [(1 - 1 / s.mediaZoom) * s.mediaPosition[0], (1 - h) * s.mediaPosition[1], 1 / s.mediaZoom, h];
         }
       }
       gl.uniform4f(u.uMediaRect, rect[0], rect[1], rect[2], rect[3]);
