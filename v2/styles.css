@@ -33,7 +33,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
   pointer-events: none;
 }
 .fluid-glass-stage {
-  position: relative;
+  position: absolute;
+  z-index: 3;
+  inset: 0;
   width: 100vw;
   height: 100svh;
   height: 100dvh;
@@ -48,7 +50,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 .welcome-button {
   position: absolute;
-  z-index: 2;
+  z-index: 4;
   left: 50%;
   bottom: clamp(28px, 8vh, 76px);
   min-height: 64px;
@@ -402,8 +404,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .welcome-copy-root {
   position: absolute;
   z-index: 2;
-  top: auto;
-  bottom: clamp(112px, 15vh, 176px);
+  top: clamp(64px, 9vh, 112px);
+  bottom: auto;
   left: clamp(24px, 8vw, 120px);
   width: min(78vw, 900px);
   pointer-events: none;
@@ -427,15 +429,16 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 /* Gallery return control uses the existing React Bits SpecularButton source. */
-.gallery-home-root { display: none; }
-.detail-panel.gallery-panel .gallery-home-root {
+.detail-home-root { display: none; }
+ .detail-panel.about-panel .detail-home-root,
+.detail-panel.gallery-panel .detail-home-root {
   position: absolute;
   z-index: 8;
   top: clamp(8px, 2vw, 20px);
   right: clamp(8px, 2vw, 20px);
   display: block;
 }
-.gallery-home-button {
+.detail-home-button {
   width: 48px;
   height: 48px;
   min-width: 48px;
@@ -446,7 +449,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
   backdrop-filter: blur(14px);
   color: #f5f7fa;
 }
-.gallery-home-button .specular-button__label { display: grid; place-items: center; }
+.detail-home-button .specular-button__label { display: grid; place-items: center; }
 
 /* Gallery always uses a portrait 3:4 frame on every viewport. */
 .detail-panel.gallery-panel .gallery-stage {
@@ -470,8 +473,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 @media (max-width: 700px) {
   .welcome-copy-root {
-    top: auto;
-    bottom: clamp(112px, 15vh, 160px);
+    top: clamp(56px, 8vh, 88px);
+    bottom: auto;
     left: 24px;
     width: calc(100% - 48px);
   }
@@ -490,4 +493,25 @@ button, a { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   .welcome-copy-root,
   .welcome-title { transition: none; }
+}
+
+
+/* Shared React Bits SpecularButton navigation for About and Gallery. */
+.detail-home-root { display:none; }
+.detail-panel.about-panel .detail-home-root,
+.detail-panel.gallery-panel .detail-home-root {
+  position:absolute; z-index:12;
+  top:clamp(8px,2vw,20px); right:clamp(8px,2vw,20px);
+  display:block;
+}
+.detail-home-button {
+  width:48px; height:48px; min-width:48px;
+  padding:0 !important; border-radius:50% !important;
+  background:rgba(20,25,31,.38) !important;
+  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+  color:#f5f7fa;
+}
+.detail-home-button .specular-button__label { display:grid; place-items:center; }
+@media (max-width:700px) {
+  .welcome-copy-root { top:clamp(56px,8vh,88px); bottom:auto; }
 }
