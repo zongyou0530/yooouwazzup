@@ -718,3 +718,55 @@ html, body, #app {
 @media (max-width: 700px) {
   .home { padding: var(--site-safe-top) 16px 40px; }
 }
+
+
+/* 3.0.0 — React Bits Lanyard introduction, then delayed Fluid Glass welcome. */
+.lanyard-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: #090a0d;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+#lanyard-root {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: translate3d(0,0,0);
+  opacity: 1;
+  filter: blur(0);
+  transition: transform 780ms cubic-bezier(.18,.82,.22,1), opacity 680ms ease, filter 680ms ease;
+  will-change: transform, opacity, filter;
+}
+#lanyard-root .lanyard { width: 100%; height: 100%; }
+#lanyard-root .lanyard-canvas { display: block; width: 100%; height: 100%; }
+.lanyard-intro.leaving #lanyard-root {
+  transform: translate3d(0,-112vh,0) scale(.9) rotate(-2deg);
+  opacity: 0;
+  filter: blur(9px);
+  pointer-events: none;
+}
+.lanyard-sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0,0,0,0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+.welcome { opacity: 1; transition: opacity 520ms ease, transform 420ms ease; }
+.welcome.waiting { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  #lanyard-root { transition-duration: 1ms; }
+  .welcome { transition-duration: 1ms; }
+}
