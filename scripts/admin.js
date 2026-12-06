@@ -20,7 +20,7 @@ function renderGalleryItems(){
  items.forEach(item=>{
   const row=document.createElement("div");row.className="item";
   const img=document.createElement("img");img.src=item.image||"";img.alt="";
-  const copy=document.createElement("div");const b=document.createElement("b");b.textContent=item.caption||"（沒有說明文字）";const small=document.createElement("small");small.textContent=item.image||"";copy.append(b,small);
+  const copy=document.createElement("div");const b=document.createElement("b");b.textContent=item.title||item.caption||"（沒有標題）";const small=document.createElement("small");small.textContent=[item.category,item.year,item.client].filter(Boolean).join(" · ")+"  "+(item.image||"");copy.append(b,small);
   const actions=document.createElement("div");actions.className="actions";
   const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="編輯";edit.onclick=()=>{galleryEditId=item.id;$("#gallery-caption").value=item.caption||"";$("#gallery-description").value=item.description||"";$("#gallery-category").value=item.category||"";$("#gallery-year").value=item.year||"";$("#gallery-client").value=item.client||"";$("#gallery-services").value=Array.isArray(item.services)?item.services.join(", "):item.services||"";$("#gallery-alt").value=item.alt||"";$("#gallery-image").value="";$("#gallery-editor-title").textContent="編輯 Gallery 圖片";$("#gallery-submit").textContent="儲存修改";$("#gallery-cancel").classList.remove("hidden");$("#gallery-caption").scrollIntoView({behavior:"smooth",block:"center"})};
   const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="刪除";del.onclick=async()=>{if(!confirm("確定刪除這張 Gallery 圖片？"))return;await saveArchive("GALLERY 圖片",latest=>{latest.gallery=latest.gallery||{items:[]};latest.gallery.items=(latest.gallery.items||[]).filter(x=>x.id!==item.id)});};
@@ -49,17 +49,6 @@ $("#gallery-form").addEventListener("submit",async e=>{
  galleryEditId=null;$("#gallery-form").reset();$("#gallery-editor-title").textContent="新增 Gallery 作品";$("#gallery-submit").textContent="新增作品";$("#gallery-cancel").classList.add("hidden");$("#gallery-status").textContent=$("#archive-status").textContent;
 });
 $("#gallery-cancel").onclick=()=>{galleryEditId=null;$("#gallery-form").reset();$("#gallery-editor-title").textContent="新增 Gallery 圖片";$("#gallery-submit").textContent="新增圖片";$("#gallery-cancel").classList.add("hidden")};
-$("#gallery-settings-form").addEventListener("submit",async e=>{
- e.preventDefault();
- await saveArchive("GALLERY 播放設定",latest=>{
-  latest.gallery=latest.gallery||{items:[]};
-  latest.gallery.transition=$("#gallery-transition").value;
-  latest.gallery.duration=Number($("#gallery-duration").value)||1.1;
-  latest.gallery.autoplay=$("#gallery-autoplay").checked;
-  latest.gallery.autoplayDelay=Number($("#gallery-autoplay-delay").value)||4;
- });
- $("#gallery-status").textContent=$("#archive-status").textContent;
-});
 
 $("#save-about").onclick=async()=>{archive.pages=archive.pages||{};archive.pages.about=archive.pages.about||{};Object.assign(archive.pages.about,{title:$("#about-title").value.trim(),lead:$("#about-lead").value.trim(),paragraphs:$("#about-paragraphs").value.split("\n").map(x=>x.trim()).filter(Boolean)});await saveArchive("About ME")};
 function renderWatchItems(){const host=$("#watch-admin-list");host.replaceChildren();const items=archive.watchlist?.items||[];if(!items.length){const p=document.createElement("p");p.className="notice";p.textContent="目前還沒有作品。";host.append(p);return}items.forEach(item=>{const row=document.createElement("div");row.className="item";const img=document.createElement("img");img.src=item.cover||"";img.alt="";const copy=document.createElement("div");const b=document.createElement("b");b.textContent=item.title;const small=document.createElement("small");small.textContent=[{anime:"動畫",movie:"電影",series:"影集"}[item.type],item.year,item.status==="completed"?"已看完":item.status==="watching"?"觀看中":"待觀看"].filter(Boolean).join(" · ");copy.append(b,small);const actions=document.createElement("div");actions.className="actions";const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="編輯";edit.onclick=()=>editWatch(item.id);const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="刪除";del.onclick=async()=>{if(!confirm("確定刪除「"+item.title+"」？"))return;archive.watchlist.items=archive.watchlist.items.filter(x=>x.id!==item.id);await saveArchive("作品清單")};actions.append(edit,del);row.append(img,copy,actions);host.append(row)})}
