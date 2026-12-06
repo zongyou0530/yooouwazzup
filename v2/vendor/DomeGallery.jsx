@@ -68,9 +68,13 @@ function DomeGallery({ items = [] }) {
     const previewTitle = tile.querySelector(".dome-caption-title");
     if (previewTitle && gsap) {
       gsap.killTweensOf(previewTitle);
-      gsap.to(previewTitle, { opacity: 0, y: -7, filter: "blur(7px)", duration: .28, ease: "power2.inOut" });
+      gsap.to(previewTitle, {
+        opacity: 0, y: -7, filter: "blur(7px)", duration: .3, ease: "power2.inOut",
+        onComplete: () => { tile.style.visibility = "hidden"; }
+      });
+    } else {
+      tile.style.visibility = "hidden";
     }
-    tile.style.visibility = "hidden";
     setSelected(item);
     phaseRef.current = "opening";
     requestAnimationFrame(() => {
