@@ -1,9 +1,22 @@
-/* Global typography: edit only this file to change the site's fonts. */
-@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap");
-:root { --site-font: "Space Grotesk", "Noto Sans TC", sans-serif; }
+/* Global typography: Google Fonts are centralized here. */
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@400;500;600;700&display=swap");
+:root {
+  --site-font: "Manrope", "Noto Sans TC", sans-serif;
+  --hero-font: "Manrope", "Noto Sans TC", sans-serif;
+  --name-font: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+}
 html, body, button, input, textarea, select,
 .reflective-card, .reflective-card *,
 .specular-button, .specular-button *,
 .fluid-glass__label {
   font-family: var(--site-font) !important;
+}
+.welcome-title {
+  font-family: var(--hero-font) !important;
+  font-weight: 800;
+}
+.reflective-card__name {
+  font-family: var(--name-font) !important;
+  font-weight: 500;
+  letter-spacing: .025em;
 }
