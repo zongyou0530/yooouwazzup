@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "2.9.3";
+  const VERSION = "2.9.4";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -427,7 +427,7 @@
     folderRoot.render(React.createElement(FolderFloat, {
       label: "LINKS",
       sublabel: "4 paths",
-      trigger: "hover",
+      trigger: "click",
       physics: true,
       ItemButton: SpecularButton,
       items: [
