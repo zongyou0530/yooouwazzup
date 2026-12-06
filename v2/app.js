@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.0.2";
+  const VERSION = "3.0.3";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -275,22 +275,15 @@
     window.setTimeout(() => {
       if (state.introRoot) { state.introRoot.unmount(); state.introRoot = null; }
       $("lanyard-intro").hidden = true;
-      $("welcome").hidden = false;
-      welcome();
     }, 0);
   }
 
   async function startIntro() {
     try {
-      await loadSettings();
-      const image = resolveImage(state.settings.image);
-      if (image) $("lanyard-intro").style.backgroundImage = `linear-gradient(180deg, rgba(5,7,10,.2), rgba(5,7,10,.5)), url("${image}")`;
       let alreadySeen = false;
       try { alreadySeen = localStorage.getItem("yooouwazzup-lanyard-intro-v2") === "1"; } catch {}
       if (alreadySeen) {
         $("lanyard-intro").hidden = true;
-        $("welcome").hidden = false;
-        welcome();
         return;
       }
       const Lanyard = await component("Lanyard");
@@ -317,19 +310,12 @@
     $("lanyard-intro").classList.add("leaving");
     window.setTimeout(() => {
       if (state.introRoot) { state.introRoot.unmount(); state.introRoot = null; }
-      $("welcome").hidden = false;
-      $("welcome").classList.add("waiting");
-      window.setTimeout(() => {
-        $("lanyard-intro").hidden = true;
-        $("welcome").classList.remove("waiting");
-        welcome();
-      }, 600);
+      $("lanyard-intro").hidden = true;
     }, 780);
   }
 
   async function welcome() {
     try {
-      await loadSettings();
       const [FluidGlass] = await Promise.all([component("FluidGlass"), component("SpecularButton")]);
       const image = resolveImage(state.settings.image);
       if (image) {
@@ -598,5 +584,10 @@
     });
   }
 
-  startIntro();
+  async function boot() {
+    await loadSettings();
+    await Promise.allSettled([welcome(), startIntro()]);
+  }
+
+  boot();
 })();
