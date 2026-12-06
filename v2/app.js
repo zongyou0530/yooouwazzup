@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "2.8.2";
+  const VERSION = "2.8.3";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -185,54 +185,53 @@
   async function welcome() {
     try {
       await loadSettings();
-      const [FluidGlass] = await Promise.all([
-        component("FluidGlass"),
-        component("SpecularButton")
-      ]);
-      let AnimatedContent = null;
-      try { AnimatedContent = await component("AnimatedContent"); }
-      catch (error) { console.warn("Welcome reveal animation unavailable:", error); }
-
+      const [FluidGlass] = await Promise.all([component("FluidGlass"), component("SpecularButton")]);
       const image = resolveImage(state.settings.image);
       if (image) {
-        $("welcome").style.backgroundImage =
-          'linear-gradient(180deg, rgba(5,7,10,.24), rgba(5,7,10,.48)), url(' + JSON.stringify(image) + ')';
+        $("welcome").style.backgroundImage = 'linear-gradient(180deg, rgba(5,7,10,.24), rgba(5,7,10,.48)), url(' + JSON.stringify(image) + ')';
         $("welcome").style.backgroundSize = "cover";
         $("welcome").style.backgroundPosition = "center";
         $("welcome").style.backgroundRepeat = "no-repeat";
       }
       const welcomeTitle = state.settings.title || DEFAULTS.title;
       document.title = welcomeTitle.replace(/\\n/g, " ").replace(/\n/g, " ");
-
       const glassRoot = ReactDOM.createRoot($("fluid-glass-root"));
       state.roots.push(glassRoot);
       glassRoot.render(React.createElement(FluidGlass, {
-        text: "",
+        text: welcomeTitle,
+        textColor: "#f7f7f4",
+        fontFamily: "Manrope, Noto Sans TC, sans-serif",
+        fontWeight: 800,
         src: image || DEFAULTS.image,
-        shape: "lens",
-        size: 210,
-        interaction: "drag",
+        fit: "cover",
+        shape: "torus",
+        shapes: ["torus", "lens", "blob", "diamond"],
+        size: 270,
+        refraction: 1.12,
+        dispersion: .34,
+        reflection: 1.2,
+        frost: 0,
+        color: "#dbe6f2",
+        shadow: .48,
+        elevation: .45,
+        interaction: "follow",
+        smoothness: .58,
+        wobble: .48,
+        spin: .22,
+        idle: true,
         morphOnClick: true,
+        intro: true,
+        maxDevicePixelRatio: 1.5,
+        position: [0.5, 0.5],
         style: { width: "100%", height: "100%" }
       }));
-
-      const copyRoot = ReactDOM.createRoot($("welcome-copy-root"));
-      state.welcomeCopyRoot = copyRoot;
-      const titleNode = React.createElement("h1", { className: "welcome-title", key: "title" }, welcomeTitle);
-      const copyContent = React.createElement("div", { className: "welcome-copy" }, titleNode);
-      copyRoot.render(AnimatedContent
-        ? React.createElement(AnimatedContent, {
-            className: "welcome-reveal",
-            trigger: "mount",
-            distance: 24,
-            duration: 1,
-            ease: "power3.out",
-            blur: 10,
-            stagger: 0.14
-          }, copyContent)
-        : copyContent);
-
-      mountButton("welcome-button", "ENTER", enterHome);
+      mountButton("welcome-button", "ENTER", enterHome, {
+        size: "lg", radius: 999, tint: "#dce7f5", tintOpacity: .075, blur: 16,
+        textColor: "#f1f4f8", lineColor: "#d9e5f2", baseColor: "#6f8094",
+        intensity: .95, idleIntensity: .28, shineSize: 11, shineFade: 34,
+        thickness: 1.15, glow: .9, speed: .38, followMouse: true,
+        proximity: 220, autoAnimate: false
+      });
     } catch (error) {
       console.error("V2 welcome components failed:", error);
       document.documentElement.dataset.componentError = "welcome";
