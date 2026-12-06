@@ -200,12 +200,15 @@ button, a { -webkit-tap-highlight-color: transparent; }
   font-family: inherit;
 }
 .welcome-button .specular-button {
-  min-width: 132px;
-  padding: 13px 28px;
-  font-size: 0.82rem;
+  min-width: 148px;
+  padding: 14px 32px;
+  font-size: .82rem;
   font-weight: 600;
-  letter-spacing: 0.22em;
-  text-indent: 0.22em;
+  letter-spacing: .22em;
+  text-indent: .22em;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  filter: drop-shadow(0 10px 28px rgba(0,0,0,.42));
 }
 .manage-stage .specular-button {
   padding: 12px 25px;
@@ -400,34 +403,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 
 
-/* Welcome hero: left-aligned title, React Bits AnimatedContent reveal. */
-.welcome-copy-root {
-  position: absolute;
-  z-index: 2;
-  top: clamp(64px, 9vh, 112px);
-  bottom: auto;
-  left: clamp(24px, 8vw, 120px);
-  width: min(78vw, 900px);
-  pointer-events: none;
-}
-.welcome-copy {
-  width: 100%;
-  text-align: left;
-}
-.welcome-title {
-  max-width: 900px;
-  margin: 0;
-  color: #f7f7f4;
-  font-family: var(--hero-font, var(--site-font)) !important;
-  font-size: clamp(48px, 8.2vw, 112px);
-  font-weight: 800;
-  letter-spacing: -.075em;
-  line-height: .98;
-  white-space: pre-line;
-  text-wrap: balance;
-  text-shadow: 0 3px 28px rgba(0,0,0,.24);
-}
-
 /* Gallery return control uses the existing React Bits SpecularButton source. */
 .detail-home-root { display: none; }
  .detail-panel.about-panel .detail-home-root,
@@ -472,16 +447,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   height: 100%;
 }
 @media (max-width: 700px) {
-  .welcome-copy-root {
-    top: clamp(56px, 8vh, 88px);
-    bottom: auto;
-    left: 24px;
-    width: calc(100% - 48px);
-  }
-  .welcome-title {
-    font-size: clamp(42px, 11.5vw, 70px);
-    letter-spacing: -.07em;
-  }
   .detail-panel.gallery-panel .gallery-stage {
     width: min(100%, 55svh, 420px);
     height: auto;
@@ -490,10 +455,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
     aspect-ratio: 3 / 4;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .welcome-copy-root,
-  .welcome-title { transition: none; }
-}
+
 
 
 /* Shared React Bits SpecularButton navigation for About and Gallery. */
@@ -512,6 +474,4 @@ button, a { -webkit-tap-highlight-color: transparent; }
   color:#f5f7fa;
 }
 .detail-home-button .specular-button__label { display:grid; place-items:center; }
-@media (max-width:700px) {
-  .welcome-copy-root { top:clamp(56px,8vh,88px); bottom:auto; }
-}
+
