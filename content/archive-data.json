@@ -16,13 +16,24 @@
     "items": []
   },
   "homepage": {
-    "title": "this is zongyou , welcome",
-    "image": "https://raw.githubusercontent.com/DavidHDev/react-bits/main/public/assets/demo/night-sky.webp",
+    "title": "This is Zongyou,\nwelcome.",
+    "image": "assets/archive/cover-633946de-ac5.jpg",
     "cardName": "蔡宗佑",
     "cardRole": "major in electrical engineering"
   },
   "gallery": {
-    "items": [],
+    "items": [
+      {
+        "id": "gallery-87aa0cb5",
+        "image": "assets/archive/cover-2adf683c-5fa.jpg",
+        "caption": "燕窩 沙茶鍋燒意麵"
+      },
+      {
+        "id": "gallery-174b259e",
+        "image": "assets/archive/cover-577460ee-d7b.jpg",
+        "caption": "TWICE This is for world tour in Taipei"
+      }
+    ],
     "transition": "melt",
     "duration": 1.1,
     "autoplay": false,
