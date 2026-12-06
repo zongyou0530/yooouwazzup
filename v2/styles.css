@@ -949,3 +949,15 @@ body>.detail-modal:has(>.detail-panel.gallery-panel) .gallery-stage,body>.detail
 
 /* Remove decorative workspace/index labels while preserving titles and descriptions. */
 .folder-float__label,.folder-float__sub,.dome-project-kicker,.archive-index,.archive-kicker{display:none!important;}
+
+
+/* 3.2.9 — restore gallery metadata chips and soften the thumbnail-title return. */
+.dome-project-tags{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 clamp(14px,2.4vh,26px);}
+.dome-project-tag{display:inline-flex;align-items:center;min-height:27px;padding:5px 11px;border:1px solid rgba(75,78,68,.13);border-radius:999px;background:#e9eae4;color:#5c6057;font:500 11px/1.25 "Manrope","Noto Sans TC",sans-serif;letter-spacing:.045em;}
+.dome-project-tag--muted{background:transparent;color:#898b82;border-color:#d8d9d1;}
+.dome-project-content h2{margin-top:0;}
+@media(max-width:767px){
+  .dome-project-tags{gap:6px;margin-bottom:8px;}
+  .dome-project-tag{min-height:24px;padding:4px 9px;font-size:10px;}
+  .dome-project-content h2{margin-top:0;}
+}
