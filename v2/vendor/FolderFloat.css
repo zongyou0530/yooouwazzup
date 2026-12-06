@@ -297,3 +297,8 @@
   box-shadow:0 8px 22px rgba(0,0,0,.24),inset 0 1px 0 rgba(255,255,255,.12) !important;
 }
 .folder-float__glass-button .specular-button__label { white-space:nowrap; }
+
+
+/* 2.9.4 — keep the floating menu above the folder's transparent click target. */
+.folder-float__folder { z-index:2; }
+.folder-float__items { z-index:4; }
