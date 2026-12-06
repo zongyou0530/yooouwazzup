@@ -22,13 +22,13 @@ function renderGalleryItems(){
   const img=document.createElement("img");img.src=item.image||"";img.alt="";
   const copy=document.createElement("div");const b=document.createElement("b");b.textContent=item.caption||"（沒有說明文字）";const small=document.createElement("small");small.textContent=item.image||"";copy.append(b,small);
   const actions=document.createElement("div");actions.className="actions";
-  const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="編輯";edit.onclick=()=>{galleryEditId=item.id;$("#gallery-caption").value=item.caption||"";$("#gallery-description").value=item.description||"";$("#gallery-image").value="";$("#gallery-editor-title").textContent="編輯 Gallery 圖片";$("#gallery-submit").textContent="儲存修改";$("#gallery-cancel").classList.remove("hidden");$("#gallery-caption").scrollIntoView({behavior:"smooth",block:"center"})};
+  const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="編輯";edit.onclick=()=>{galleryEditId=item.id;$("#gallery-caption").value=item.caption||"";$("#gallery-description").value=item.description||"";$("#gallery-category").value=item.category||"";$("#gallery-year").value=item.year||"";$("#gallery-client").value=item.client||"";$("#gallery-services").value=Array.isArray(item.services)?item.services.join(", "):item.services||"";$("#gallery-alt").value=item.alt||"";$("#gallery-image").value="";$("#gallery-editor-title").textContent="編輯 Gallery 圖片";$("#gallery-submit").textContent="儲存修改";$("#gallery-cancel").classList.remove("hidden");$("#gallery-caption").scrollIntoView({behavior:"smooth",block:"center"})};
   const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="刪除";del.onclick=async()=>{if(!confirm("確定刪除這張 Gallery 圖片？"))return;await saveArchive("GALLERY 圖片",latest=>{latest.gallery=latest.gallery||{items:[]};latest.gallery.items=(latest.gallery.items||[]).filter(x=>x.id!==item.id)});};
   actions.append(edit,del);row.append(img,copy,actions);host.append(row);
  });
 }
 $("#gallery-form").addEventListener("submit",async e=>{
- e.preventDefault();const file=$("#gallery-image").files[0];const caption=$("#gallery-caption").value.trim();const description=$("#gallery-description").value.trim();
+ e.preventDefault();const file=$("#gallery-image").files[0];const caption=$("#gallery-caption").value.trim();const description=$("#gallery-description").value.trim();const category=$("#gallery-category").value.trim();const year=$("#gallery-year").value.trim();const client=$("#gallery-client").value.trim();const services=$("#gallery-services").value.split(",").map(x=>x.trim()).filter(Boolean);const alt=$("#gallery-alt").value.trim();
  const old=(archive?.gallery?.items||[]).find(x=>x.id===galleryEditId);
  if(!old&&!file){$("#gallery-status").textContent="請選擇圖片。";return}
  let image=old?.image||"";
@@ -42,11 +42,11 @@ $("#gallery-form").addEventListener("submit",async e=>{
  await saveArchive("GALLERY 圖片",latest=>{
   latest.gallery=latest.gallery||{items:[],transition:"melt",duration:1.1,autoplay:false,autoplayDelay:4};
   latest.gallery.items=latest.gallery.items||[];
-  const next={id,image,caption,description};
+  const next={id,image,caption,title:caption,category,year,description,client,services,alt};
   const index=latest.gallery.items.findIndex(x=>x.id===id);
   if(index>=0)latest.gallery.items[index]=next;else latest.gallery.items.push(next);
  });
- galleryEditId=null;$("#gallery-form").reset();$("#gallery-editor-title").textContent="新增 Gallery 圖片";$("#gallery-submit").textContent="新增圖片";$("#gallery-cancel").classList.add("hidden");$("#gallery-status").textContent=$("#archive-status").textContent;
+ galleryEditId=null;$("#gallery-form").reset();$("#gallery-editor-title").textContent="新增 Gallery 作品";$("#gallery-submit").textContent="新增作品";$("#gallery-cancel").classList.add("hidden");$("#gallery-status").textContent=$("#archive-status").textContent;
 });
 $("#gallery-cancel").onclick=()=>{galleryEditId=null;$("#gallery-form").reset();$("#gallery-editor-title").textContent="新增 Gallery 圖片";$("#gallery-submit").textContent="新增圖片";$("#gallery-cancel").classList.add("hidden")};
 $("#gallery-settings-form").addEventListener("submit",async e=>{
