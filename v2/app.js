@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.1.2";
+  const VERSION = "3.1.3";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -418,10 +418,8 @@
       const root = ReactDOM.createRoot($("modal-content"));
       state.aboutRoot = root;
       root.render(React.createElement("div", { className: "about-editorial about-editorial-visible" }, ...children));
-      requestAnimationFrame(() => {
-        $("detail-modal").classList.add("open");
-        $("detail-modal").setAttribute("aria-hidden", "false");
-      });
+      requestAnimationFrame(() => $("detail-modal").classList.add("open"));
+      $("detail-modal").setAttribute("aria-hidden", "false");
     } catch (error) {
       console.error("About page component failed:", error);
       $("modal-content").textContent = "ABOUT ME 載入失敗，請稍後再試。";
@@ -440,7 +438,6 @@
     document.body.style.overflow = "hidden";
     $("detail-modal").classList.add("gallery-opening");
     $("detail-modal").setAttribute("aria-hidden", "false");
-    requestAnimationFrame(() => $("detail-modal").classList.add("open"));
     const gallery = state.settings.gallery || DEFAULTS.gallery;
     const items = (gallery.items || []).filter(item => item && item.image).map(item => ({ id: item.id || item.image, image: resolveImage(item.image), title: item.title || item.caption || "", caption: item.title || item.caption || "", category: item.category || "", year: item.year || "", description: item.description || "", client: item.client || "", services: item.services || [], alt: item.alt || item.title || item.caption || "" }));
     try {
@@ -457,10 +454,8 @@
       empty.className = "gallery-empty";
       empty.textContent = "GALLERY 尚未新增圖片";
       $("modal-content").append(empty);
-      requestAnimationFrame(() => {
-        $("detail-modal").classList.add("open");
-        $("detail-modal").setAttribute("aria-hidden", "false");
-      });
+      requestAnimationFrame(() => $("detail-modal").classList.add("open"));
+      $("detail-modal").setAttribute("aria-hidden", "false");
       return;
     }
     try {
@@ -471,17 +466,13 @@
       const root = ReactDOM.createRoot(stage);
       state.galleryRoot = root;
       root.render(React.createElement(DomeGallery, { items }));
-      requestAnimationFrame(() => {
-        $("detail-modal").classList.add("open");
-        $("detail-modal").setAttribute("aria-hidden", "false");
-      });
+      requestAnimationFrame(() => $("detail-modal").classList.add("open"));
+      $("detail-modal").setAttribute("aria-hidden", "false");
     } catch (error) {
       console.error("DomeGallery failed:", error);
       $("modal-content").textContent = "GALLERY 載入失敗，請稍後再試。";
-      requestAnimationFrame(() => {
-        $("detail-modal").classList.add("open");
-        $("detail-modal").setAttribute("aria-hidden", "false");
-      });
+      requestAnimationFrame(() => $("detail-modal").classList.add("open"));
+      $("detail-modal").setAttribute("aria-hidden", "false");
     }
   }
 
@@ -510,14 +501,12 @@
         });
       }
       await state.watchlistLoading;
-      requestAnimationFrame(() => {
-        $("detail-modal").classList.add("open");
-        $("detail-modal").setAttribute("aria-hidden", "false");
-      });
+      requestAnimationFrame(() => $("detail-modal").classList.add("open"));
+      $("detail-modal").setAttribute("aria-hidden", "false");
     } catch (error) {
       console.error("Watchlist failed:", error);
       $("watchlist-root").textContent = "WATCHLIST 載入失敗，請稍後再試。";
-      $("detail-modal").classList.add("open");
+      requestAnimationFrame(() => $("detail-modal").classList.add("open"));
       $("detail-modal").setAttribute("aria-hidden", "false");
     }
   }
