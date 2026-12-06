@@ -720,7 +720,7 @@ html, body, #app {
 }
 
 
-/* 3.0.0 — React Bits Lanyard introduction, then delayed Fluid Glass welcome. */
+/* 3.0.3 — Lanyard overlays the already-mounted welcome page. */
 .lanyard-intro {
   position: fixed;
   inset: 0;
@@ -729,10 +729,8 @@ html, body, #app {
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
-  background-color: #090a0d;
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
+  background: transparent;
+  pointer-events: none;
 }
 #lanyard-root {
   position: absolute;
@@ -740,6 +738,7 @@ html, body, #app {
   width: 100%;
   height: 100%;
   transform: translate3d(0,0,0);
+  pointer-events: auto;
   opacity: 1;
   filter: blur(0);
   transition: transform 780ms cubic-bezier(.18,.82,.22,1), opacity 680ms ease, filter 680ms ease;
@@ -764,8 +763,8 @@ html, body, #app {
   white-space: nowrap !important;
   border: 0 !important;
 }
+/* The welcome page is mounted underneath the Lanyard overlay from first paint. */
 .welcome { opacity: 1; transition: opacity 520ms ease, transform 420ms ease; }
-.welcome.waiting { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) {
   #lanyard-root { transition-duration: 1ms; }
   .welcome { transition-duration: 1ms; }
