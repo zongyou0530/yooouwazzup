@@ -527,7 +527,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .dome-gallery:active{cursor:grabbing}
 .dome-tile{position:absolute;top:50%;left:50%;display:block;padding:0;border:0;overflow:hidden;border-radius:8px;background:#11151a;transform-style:preserve-3d;transform-origin:center;will-change:transform;cursor:pointer}
 .dome-tile img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
-.dome-caption{position:absolute;inset:auto 0 0;display:flex;align-items:flex-end;min-height:26%;padding:8% 7% 6%;color:#fff;font-size:clamp(11px,1vw,15px);background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:none}
+.dome-caption{position:absolute;inset:auto 0 0;display:flex;align-items:flex-end;min-height:26%;padding:8% 7% 6%;color:#fff;font-size:clamp(11px,1vw,15px);background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:none;transition:opacity .42s cubic-bezier(.22,.61,.36,1);}
 .dome-caption-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dome-shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 .dome-viewer{position:absolute;inset:0;z-index:5000;display:grid;place-items:center;padding:5vw;background:rgba(0,0,0,.82);backdrop-filter:blur(16px)}
