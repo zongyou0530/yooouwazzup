@@ -528,7 +528,7 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .dome-tile{position:absolute;top:50%;left:50%;display:block;padding:0;border:0;overflow:hidden;border-radius:8px;background:#11151a;transform-style:preserve-3d;transform-origin:center;will-change:transform;cursor:pointer}
 .dome-tile img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;user-select:none}
 .dome-caption{position:absolute;inset:auto 0 0;display:flex;align-items:flex-end;min-height:26%;padding:8% 7% 6%;color:#fff;font-size:clamp(11px,1vw,15px);background:linear-gradient(transparent,rgba(0,0,0,.55));pointer-events:none;transition:opacity .42s cubic-bezier(.22,.61,.36,1);}
-.dome-caption-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dome-caption-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:"Cormorant Garamond","Noto Serif TC","Songti TC",serif;font-size:1.08em;font-weight:600;letter-spacing:.015em}
 .dome-shade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 .dome-viewer{position:absolute;inset:0;z-index:5000;display:grid;place-items:center;padding:5vw;background:rgba(0,0,0,.82);backdrop-filter:blur(16px)}
 .dome-viewer img{max-width:min(88vw,1200px);max-height:82vh;object-fit:contain;box-shadow:0 24px 80px #0009}
@@ -652,7 +652,7 @@ html:has(.detail-modal.open .detail-panel.gallery-panel) #app { width:100%; heig
 .dome-project-content{min-width:0;display:flex;flex-direction:column;justify-content:center;padding:clamp(10px,2vw,30px) clamp(8px,1vw,18px);color:#191a18}
 .dome-project-kicker{display:flex;align-items:center;gap:14px;color:#85867f;font:11px/1.4 ui-monospace,monospace;letter-spacing:.12em}
 .dome-project-kicker i{font:inherit;font-family:inherit;padding:5px 9px;border-radius:99px;background:#e8e8e2;color:#55564f}
-.dome-project-content h2{margin:clamp(22px,4vh,48px) 0 18px;font-family:"Songti TC","Noto Serif TC","PMingLiU","STSong",serif;font-size:clamp(30px,4vw,58px);line-height:1.18;font-weight:500;letter-spacing:.015em;overflow-wrap:anywhere}
+.dome-project-content h2{margin:clamp(22px,4vh,48px) 0 18px;font-family:"Cormorant Garamond","Noto Serif TC","Songti TC","PMingLiU","STSong",serif;font-size:clamp(30px,4vw,58px);line-height:1.18;font-weight:600;letter-spacing:.015em;overflow-wrap:anywhere}
 .dome-project-description{margin:0;color:#666860;font-size:clamp(14px,1.25vw,16px);line-height:1.9;white-space:pre-wrap;overflow-wrap:anywhere}
 .dome-project-fields{display:grid;gap:14px;margin:clamp(24px,5vh,54px) 0 0;padding-top:18px;border-top:1px solid #d9dad3}
 .dome-project-fields>div{display:grid;grid-template-columns:82px 1fr;gap:10px;font-size:13px;line-height:1.6}
@@ -936,3 +936,8 @@ body>.detail-modal:has(>.detail-panel.gallery-panel) .gallery-stage,body>.detail
 @media (max-width: 767px) {
   .dome-project-content h2 { font-weight: 600 !important; }
 }
+
+
+/* 3.2.5 — keep the close control above the morphing panel and clickable. */
+.dome-project-modal{pointer-events:auto!important;}
+.dome-project-close{position:absolute!important;top:24px!important;right:24px!important;bottom:auto!important;z-index:2147483647!important;pointer-events:auto!important;cursor:pointer!important;}
