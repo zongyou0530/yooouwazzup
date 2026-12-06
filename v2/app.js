@@ -180,11 +180,13 @@
   async function welcome() {
     try {
       await loadSettings();
-      const [FluidGlass, AnimatedContent] = await Promise.all([
+      const [FluidGlass] = await Promise.all([
         component("FluidGlass"),
-        component("SpecularButton"),
-        component("AnimatedContent")
+        component("SpecularButton")
       ]);
+      let AnimatedContent = null;
+      try { AnimatedContent = await component("AnimatedContent"); }
+      catch (error) { console.warn("Welcome reveal animation unavailable:", error); }
 
       const image = resolveImage(state.settings.image);
       if (image) {
@@ -213,15 +215,18 @@
       state.welcomeCopyRoot = copyRoot;
       const titleNode = React.createElement("h1", { className: "welcome-title", key: "title" }, welcomeTitle);
       const hintNode = React.createElement("p", { className: "welcome-hint", key: "hint" }, "點擊或拉動玻璃來互動");
-      copyRoot.render(React.createElement(AnimatedContent, {
-        className: "welcome-copy",
-        trigger: "mount",
-        distance: 24,
-        duration: 1,
-        ease: "power3.out",
-        blur: 10,
-        stagger: 0.14
-      }, titleNode, hintNode));
+      const copyContent = React.createElement("div", { className: "welcome-copy" }, titleNode, hintNode);
+      copyRoot.render(AnimatedContent
+        ? React.createElement(AnimatedContent, {
+            className: "welcome-reveal",
+            trigger: "mount",
+            distance: 24,
+            duration: 1,
+            ease: "power3.out",
+            blur: 10,
+            stagger: 0.14
+          }, copyContent)
+        : copyContent);
 
       mountButton("welcome-button", "ENTER", enterHome);
     } catch (error) {
