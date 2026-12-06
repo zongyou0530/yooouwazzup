@@ -111,3 +111,14 @@
 @media(prefers-reduced-motion:reduce) {
   .watch-detail { transition:none; filter:none; transform:none; }
 }
+
+
+/* React Bits SpecularButton — return to the V2 homepage. */
+.archive-home-root { display:flex; align-items:center; min-height:44px; }
+.archive-home-button {
+  width:44px; height:44px; min-width:44px; padding:0 !important;
+  border-radius:50% !important; color:#f1f3f5;
+  background:rgba(255,255,255,.055) !important;
+  -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px);
+}
+.archive-home-button .specular-button__label { display:grid; place-items:center; }
