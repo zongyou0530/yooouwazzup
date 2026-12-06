@@ -402,7 +402,8 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .welcome-copy-root {
   position: absolute;
   z-index: 2;
-  top: clamp(25vh, 34vh, 39vh);
+  top: auto;
+  bottom: clamp(112px, 15vh, 176px);
   left: clamp(24px, 8vw, 120px);
   width: min(78vw, 900px);
   pointer-events: none;
@@ -423,21 +424,6 @@ button, a { -webkit-tap-highlight-color: transparent; }
   white-space: pre-line;
   text-wrap: balance;
   text-shadow: 0 3px 28px rgba(0,0,0,.24);
-}
-.welcome-hint {
-  display: inline-flex;
-  align-items: center;
-  margin: clamp(18px, 3vh, 30px) 0 0;
-  padding: 10px 16px;
-  border: 1px solid rgba(235,242,248,.24);
-  border-radius: 999px;
-  color: rgba(247,249,251,.88);
-  background: linear-gradient(135deg, rgba(255,255,255,.13), rgba(255,255,255,.035));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 10px 32px rgba(0,0,0,.16);
-  -webkit-backdrop-filter: blur(16px) saturate(140%);
-  backdrop-filter: blur(16px) saturate(140%);
-  font: 500 12px/1.45 var(--site-font);
-  letter-spacing: .045em;
 }
 
 /* Gallery return control uses the existing React Bits SpecularButton source. */
@@ -484,18 +470,14 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 @media (max-width: 700px) {
   .welcome-copy-root {
-    top: clamp(24vh, 32vh, 38vh);
+    top: auto;
+    bottom: clamp(112px, 15vh, 160px);
     left: 24px;
     width: calc(100% - 48px);
   }
   .welcome-title {
     font-size: clamp(42px, 11.5vw, 70px);
     letter-spacing: -.07em;
-  }
-  .welcome-hint {
-    margin-top: 18px;
-    padding: 9px 13px;
-    font-size: 11px;
   }
   .detail-panel.gallery-panel .gallery-stage {
     width: min(100%, 55svh, 420px);
@@ -507,6 +489,5 @@ button, a { -webkit-tap-highlight-color: transparent; }
 }
 @media (prefers-reduced-motion: reduce) {
   .welcome-copy-root,
-  .welcome-title,
-  .welcome-hint { transition: none; }
+  .welcome-title { transition: none; }
 }
