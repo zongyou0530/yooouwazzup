@@ -24,18 +24,17 @@ function DomeGallery({ items = [] }) {
     }
     timelineRef.current?.kill();
     const rect = origin.rect;
+    gsap.set(panel, { overflow: "hidden" });
     const tl = gsap.timeline({ defaults: { ease: "power3.inOut" }, onComplete: () => {
       if (activeTileRef.current) activeTileRef.current.style.visibility = "";
       setSelected(null); phaseRef.current = "closed";
     }});
-    tl.to(contentRef.current, { opacity: 0, duration: .18 }, 0)
-      .to(contentRef.current?.querySelectorAll("[data-reveal]") || [], { opacity: 0, y: -8, duration: .18, stagger: .015 }, 0)
-      .to(imageRef.current, { scale: 1, duration: .55 }, 0)
-      .to(panel, {
-        left: rect.left, top: rect.top, width: rect.width, height: rect.height,
-        borderRadius: origin.radius, duration: .78, ease: "power3.inOut"
-      }, .08)
-      .to(modal, { backgroundColor: "rgba(3,5,8,0)", backdropFilter: "blur(0px)", duration: .62 }, .08);
+    tl.to(contentRef.current, { opacity: 0, duration: .2, ease: "power2.in" }, 0)
+      .to(contentRef.current?.querySelectorAll("[data-reveal]") || [], { opacity: 0, y: -8, duration: .16, stagger: .012, ease: "power2.in" }, 0)
+      .to(photoRef.current, { top: 0, right: 0, bottom: 0, left: 0, borderRadius: origin.radius, duration: .72, ease: "power3.inOut" }, 0)
+      .to(imageRef.current, { scale: 1, duration: .72, ease: "power3.inOut" }, 0)
+      .to(panel, { left: rect.left, top: rect.top, width: rect.width, height: rect.height, borderRadius: origin.radius, duration: .82, ease: "power3.inOut" }, 0)
+      .to(modal, { backgroundColor: "rgba(3,5,8,0)", backdropFilter: "blur(0px)", duration: .68, ease: "power2.inOut" }, .04);
     timelineRef.current = tl;
   }, [selected]);
 
@@ -59,13 +58,18 @@ function DomeGallery({ items = [] }) {
       gsap.set(modal, { backgroundColor: "rgba(3,5,8,0)", backdropFilter: "blur(0px)" });
       gsap.set(contentRef.current?.querySelectorAll("[data-reveal]") || [], { opacity: 0, y: 22 });
       gsap.set(panel, { overflow: "hidden" });
+      gsap.set(photoRef.current, { top: 0, right: 0, bottom: 0, left: 0, borderRadius: originRef.current.radius });
+      gsap.set(imageRef.current, { scale: 1 });
+      const photoInset = 12;
       const tl = gsap.timeline({ defaults: { ease: "power3.inOut" }, onComplete: () => { phaseRef.current = "open"; gsap.set(panel, { overflow: "visible" }); } });
-      tl.to(modal, { backgroundColor: "rgba(3,5,8,.86)", backdropFilter: "blur(18px)", duration: .62, ease: "power2.out" }, 0)
-        .to(panel, { left, top, width, height, borderRadius: mobile ? 20 : 26, duration: .92, ease: "expo.inOut" }, 0)
-        .to(photoRef.current, mobile ? { bottom: "38%", duration: .78, ease: "power3.inOut" } : { right: "46%", duration: .82, ease: "power3.inOut" }, .28)
-        .fromTo(imageRef.current, { scale: 1.08 }, { scale: 1, duration: .85, ease: "power3.out" }, .05)
-        .to(contentRef.current, { opacity: 1, duration: .45, ease: "power2.out" }, .4)
-        .to(contentRef.current?.querySelectorAll("[data-reveal]") || [], { opacity: 1, y: 0, duration: .62, stagger: .075, ease: "power3.out" }, .48);
+      tl.to(modal, { backgroundColor: "rgba(3,5,8,.86)", backdropFilter: "blur(18px)", duration: .66, ease: "power2.out" }, 0)
+        .to(panel, { left, top, width, height, borderRadius: mobile ? 20 : 26, duration: .94, ease: "expo.inOut" }, 0)
+        .to(photoRef.current, mobile
+          ? { top: photoInset, right: photoInset, bottom: "38%", left: photoInset, borderRadius: 13, duration: .82, ease: "power3.inOut" }
+          : { top: photoInset, right: "46%", bottom: photoInset, left: photoInset, borderRadius: 18, duration: .86, ease: "power3.inOut" }, .18)
+        .fromTo(imageRef.current, { scale: 1.04 }, { scale: 1, duration: .9, ease: "power3.out" }, .04)
+        .to(contentRef.current, { opacity: 1, duration: .48, ease: "power2.out" }, .48)
+        .to(contentRef.current?.querySelectorAll("[data-reveal]") || [], { opacity: 1, y: 0, duration: .62, stagger: .075, ease: "power3.out" }, .52);
       timelineRef.current = tl;
     });
   }, []);
