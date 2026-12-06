@@ -499,6 +499,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
   }
   .detail-panel.gallery-panel .gallery-stage {
     width: min(100%, 55svh, 420px);
+    height: auto;
+    min-height: 0;
+    max-height: 82svh;
     aspect-ratio: 3 / 4;
   }
 }
