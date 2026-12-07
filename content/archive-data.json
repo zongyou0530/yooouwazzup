@@ -27,7 +27,17 @@
       "y": 71
     },
     "imageZoom": 121,
-    "cardReflectionImage": ""
+    "cardReflectionImage": "",
+    "cardReflection": {
+      "metalness": 0.035,
+      "roughness": 0.985,
+      "blurStrength": 18,
+      "shine": 0.025,
+      "glare": 0.008,
+      "bevel": 1.4,
+      "warp": 0.12,
+      "tiltStrength": 12
+    }
   },
   "gallery": {
     "items": [
