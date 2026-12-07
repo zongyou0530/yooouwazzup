@@ -346,7 +346,7 @@
       const fontSize = Math.min(68, Math.max(30, window.innerWidth * 0.085));
       const fontFamily = '"JetBrains Mono", monospace';
       if (document.fonts && document.fonts.load) {
-        try { await document.fonts.load('400 48px Manrope'); } catch (_) {}
+        try { await document.fonts.load('400 48px "JetBrains Mono"'); } catch (_) {}
       }
       const measureCanvas = document.createElement("canvas");
       const measureContext = measureCanvas.getContext("2d");
