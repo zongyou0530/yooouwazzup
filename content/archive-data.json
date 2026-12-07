@@ -27,16 +27,16 @@
       "y": 71
     },
     "imageZoom": 121,
-    "cardReflectionImage": "",
+    "cardReflectionImage": "assets/archive/cover-6b55789f-fc1.jpg",
     "cardReflection": {
-      "metalness": 0.035,
-      "roughness": 0.985,
-      "blurStrength": 18,
-      "shine": 0.025,
-      "glare": 0.008,
-      "bevel": 1.4,
+      "metalness": 0.11,
+      "roughness": 0.415,
+      "blurStrength": 12.5,
       "warp": 0.12,
-      "tiltStrength": 12
+      "shine": 0.285,
+      "glare": 0.076,
+      "bevel": 1.4,
+      "tiltStrength": 16
     }
   },
   "gallery": {
