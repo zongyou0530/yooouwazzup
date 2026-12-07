@@ -1217,3 +1217,10 @@ body>.detail-modal:has(>.detail-panel.gallery-panel) .gallery-stage,body>.detail
 
 /* V3.6.13 — keep the interactive glass above the hero's dark fade overlay. */
 #welcome.hero > .fluid-glass-stage{z-index:7!important;}
+
+
+/* V3.6.15 — keep the announcement above glass until GOT IT; allow natural vertical touch scrolling. */
+#welcome.hero>.fluid-glass-stage{z-index:3!important;}
+#welcome.hero>.fluid-glass-stage.is-entering{z-index:7!important;}
+#welcome.hero>.lanyard-stage{z-index:6!important;}
+#welcome.hero>.lanyard-stage .lanyard-canvas{touch-action:pan-y pinch-zoom!important;}
