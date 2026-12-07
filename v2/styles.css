@@ -1128,3 +1128,10 @@ body>.detail-modal:has(>.detail-panel.gallery-panel) .gallery-stage,body>.detail
  #welcome.hero>.lanyard-stage{top:0;right:-10%;width:120%;height:124%;}
  #welcome.hero::after{height:clamp(260px,38vh,400px);-webkit-backdrop-filter:blur(28px) saturate(.92);backdrop-filter:blur(28px) saturate(.92);}
 }
+
+
+/* V3.6.2 — Lanyard physics-led entrance/exit; keep drag target inside the visible viewport. */
+#welcome.hero>.lanyard-stage.is-dismissed{opacity:0!important;transform:none!important;filter:none!important;pointer-events:none!important;transition:opacity .42s ease!important;}
+#welcome.hero>.lanyard-stage.is-dismissed .lanyard-canvas{pointer-events:none!important;}
+#welcome.hero>.lanyard-stage .lanyard{overflow:visible!important;}
+#welcome.hero>.lanyard-stage .lanyard-canvas{overflow:visible!important;}
