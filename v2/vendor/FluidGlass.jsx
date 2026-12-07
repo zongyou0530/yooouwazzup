@@ -727,6 +727,7 @@ const FluidGlass = ({
     const view = { width: 1, height: 1, ratio: 1 };
     const media = { src: null, clip: null, image: null, ready: false, width: 1, height: 1 };
     const textState = { key: '', ready: false };
+    const typewriterState = { text: '', started: false };
 
     const pointer = {
       x: 0,
@@ -779,15 +780,16 @@ const FluidGlass = ({
       const fill = s.textColor || computed.color || '#ffffff';
       const width = canvas.width;
       const height = canvas.height;
-      const key = [s.text, family, fill, s.fontWeight, s.fontSize, width, height].join('|');
+      const displayText = s.typewriter ? typewriterState.text : s.text;
+      const key = [displayText, family, fill, s.fontWeight, s.fontSize, width, height].join('|');
       if (key === textState.key) return;
       textState.key = key;
       textCanvas.width = width;
       textCanvas.height = height;
       const ctx = textCanvas.getContext('2d');
       ctx.clearRect(0, 0, width, height);
-      const lines = s.text.split('\n');
-      if (s.text.trim()) {
+      const lines = displayText.split('\n');
+      if (displayText.trim()) {
         const ratio = view.ratio;
         const font = px => `${s.fontWeight} ${px}px ${family}`;
         let px = s.fontSize ? s.fontSize * ratio : height * 0.36;
@@ -817,22 +819,23 @@ const FluidGlass = ({
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, textCanvas);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
       gl.generateMipmap(gl.TEXTURE_2D);
-      textState.ready = Boolean(s.text.trim());
+      textState.ready = Boolean(displayText.trim());
     };
 
     let typewriterTimer = 0;
     const startTypewriter = () => {
       const s = settingsRef.current;
-      if (!s.typewriter || typewriterTimer) return;
+      if (!s.typewriter || typewriterState.started) return;
+      typewriterState.started = true;
       const characters = Array.from(s.typewriterText);
       let index = 0;
-      s.text = '';
+      typewriterState.text = '';
       textState.key = '';
       drawText();
       wakeRef.current?.();
       typewriterTimer = window.setInterval(() => {
         index = Math.min(index + 1, characters.length);
-        s.text = characters.slice(0, index).join('');
+        typewriterState.text = characters.slice(0, index).join('');
         textState.key = '';
         drawText();
         wakeRef.current?.();
@@ -842,11 +845,15 @@ const FluidGlass = ({
         }
       }, s.typewriterSpeed);
     };
+    const stage = container.closest('.fluid-glass-stage');
     const onGlassEnter = () => startTypewriter();
+    const observeStageEntry = () => {
+      if (stage?.classList.contains('is-entering')) startTypewriter();
+    };
+    const stageObserver = stage ? new MutationObserver(observeStageEntry) : null;
+    if (stageObserver) stageObserver.observe(stage, { attributes: true, attributeFilter: ['class'] });
     window.addEventListener('hero:glass-enter', onGlassEnter);
-    if (container.closest('.fluid-glass-stage')?.classList.contains('is-entering')) {
-      window.setTimeout(startTypewriter, 0);
-    }
+    observeStageEntry();
 
     const releaseClip = () => {
       if (!media.clip) return;
@@ -1429,6 +1436,7 @@ const FluidGlass = ({
       disposed = true;
       cancelAnimationFrame(raf);
       window.removeEventListener('hero:glass-enter', onGlassEnter);
+      stageObserver?.disconnect();
       if (typewriterTimer) window.clearInterval(typewriterTimer);
       wakeRef.current = null;
       resizeObserver.disconnect();
