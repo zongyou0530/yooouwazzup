@@ -29,13 +29,13 @@
     "imageZoom": 100,
     "cardReflectionImage": "assets/archive/cover-d5345fae-920.png",
     "cardReflection": {
-      "metalness": 0.755,
-      "roughness": 0.06,
-      "blurStrength": 1.5,
-      "warp": 0.06,
+      "metalness": 1,
+      "roughness": 0.015,
+      "blurStrength": 3.5,
+      "warp": 0,
       "shine": 0.285,
-      "glare": 0.303,
-      "bevel": 5.3,
+      "glare": 0.51,
+      "bevel": 4,
       "tiltStrength": 16
     }
   },
