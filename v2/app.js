@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.6.0";
+  const VERSION = "3.6.1";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -297,7 +297,7 @@
         anchor: window.innerWidth < 700 ? "center" : "right", strapLength: .48,
         strapColor: "#24272c", strapWidth: .68, metal: "silver", gravity: .92,
         damping: .62, elasticity: .42, breeze: .12, interactive: true, intro: false,
-        onAction: () => { const stage = $("lanyard-root"); if (stage) { stage.classList.add("is-dismissed"); $("announcement-reopen")?.classList.add("is-visible"); } },
+        onAction: () => { const stage = $("lanyard-root"); if (stage) stage.classList.add("is-dismissed"); },
         onError: fallbackLanyard, style: { width: "100%", height: "100%" }
       }));
     } catch (error) {
@@ -306,8 +306,6 @@
   }
 
   function applyCoverBackground(src) {
-    const reopen = $("announcement-reopen");
-    if (reopen && !reopen.dataset.bound) { reopen.dataset.bound = "true"; reopen.addEventListener("click", () => { $("lanyard-root")?.classList.remove("is-dismissed"); reopen.classList.remove("is-visible"); }); }
     const coverImage = $("cover-image");
     if (!coverImage) return;
     const x = Math.max(0, Math.min(100, Number(state.settings.imagePosition?.x ?? 50)));
