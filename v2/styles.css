@@ -1198,13 +1198,18 @@ body>.detail-modal:has(>.detail-panel.gallery-panel) .gallery-stage,body>.detail
   #welcome.hero > .fluid-glass-stage{transform-origin:var(--hero-glass-anchor-x,50%) 31%!important;}
 }
 
-/* Extend the cover by a few pixels so sub-pixel rounding cannot expose a hairline. */
+/* V3.6.10 — crop the cover inside the hero; never extend the image wrapper into the next section. */
 #welcome.hero > .cover-media{
-  inset:0 0 -3px!important;
-  height:auto!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  overflow:hidden!important;
 }
 #welcome.hero > .cover-media > #cover-image{
-  height:100%!important;
+  inset:-2px 0!important;
+  width:100%!important;
+  height:calc(100% + 4px)!important;
   max-height:none!important;
   display:block!important;
+  object-fit:cover!important;
 }
