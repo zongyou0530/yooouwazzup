@@ -185,9 +185,16 @@ function DomeGallery({ items = [] }) {
         const col=Math.round((x-s.x)/gx),row=Math.round((y-s.y)/gy),idx=mod(col+row*Math.max(1,Math.round(items.length*.4)),items.length),p=items[idx];
         if(b.__id!==p.id){
           b.__id=p.id;b.__project=p;
-          node.img.decoding="async";node.img.loading="eager";
-          try{node.img.fetchPriority="low";}catch(_){}
-          node.img.src=p.image;node.img.alt=p.alt||p.title||p.caption||"";
+          const image=node.img,imageUrl=p.image;
+          image.classList.remove("is-image-ready");
+          image.dataset.imageUrl=imageUrl;
+          image.decoding="async";image.loading="eager";
+          try{image.fetchPriority="low";}catch(_){}
+          image.onload=()=>{if(image.dataset.imageUrl===imageUrl)image.classList.add("is-image-ready");};
+          image.onerror=()=>{if(image.dataset.imageUrl===imageUrl)image.classList.add("is-image-ready");};
+          image.src=imageUrl;
+          if(image.complete&&image.naturalWidth>0)requestAnimationFrame(()=>{if(image.dataset.imageUrl===imageUrl)image.classList.add("is-image-ready");});
+          image.alt=p.alt||p.title||p.caption||"";
           node.title.textContent=p.title||p.caption||"";
           b.setAttribute("aria-label","Open "+(p.title||p.caption||"image"));
         }
