@@ -94,6 +94,8 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 @media(max-width:820px){.workspace{grid-template-columns:1fr;gap:14px}.sidebar{position:sticky;z-index:5;top:0;margin:0 -24px;padding:10px 24px;background:rgba(9,10,13,.88);backdrop-filter:blur(18px);border-bottom:1px solid var(--line)}.sidebar-label{display:none}.sidebar nav{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}.sidebar nav::-webkit-scrollbar{display:none}.sidebar a{flex:0 0 auto;padding:8px 10px}.sidebar a span{display:none}.content{min-width:0}}
 @media(max-width:600px){.shell{width:100%;padding:20px 15px 70px}.topbar{padding-bottom:17px}.intro{padding:28px 0 20px}.panel{padding:19px 16px;border-radius:14px}.panel-head{margin-bottom:18px}.panel-title{gap:9px}h2{font-size:17px}.cover-editor{grid-template-columns:1fr;gap:14px}.cover-controls{grid-template-columns:1fr 1fr;gap:14px}.cover-controls .field:last-of-type{grid-column:1/-1}.item{grid-template-columns:48px minmax(0,1fr) auto;gap:10px}.item img{width:48px;height:48px}.item .actions{gap:5px}.item .actions button{padding:7px 10px;min-height:32px}.actions button{min-height:36px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+.reflection-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:18px 0 8px}.reflection-controls .field{margin:0}.reflection-controls output{float:right;color:#a9b8cb;font-variant-numeric:tabular-nums}.reflection-controls input[type=range]{width:100%;accent-color:#9eafc4}@media(max-width:700px){.reflection-controls{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -144,23 +146,34 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
       <label class="field">卡片姓名<input id="homepage-card-name" maxlength="80"></label>
       <label class="field">卡片職稱／介紹<input id="homepage-card-role" maxlength="120"></label>
       <div class="subsection" style="padding:18px 0 0;margin-top:18px">
-        <h3>卡片反光彩蛋（選填）</h3>
-        <p class="panel-description">上傳一張圖片作為卡片金屬表面的反射環境，不會直接顯示在卡片上。未設定時維持原本的動態反光。</p>
+        <h3>個人名片・反射效果</h3>
+        <p class="panel-description">調整名片整體的金屬反射、亮面與光線效果。可先微調數值，再到首頁查看實際呈現。</p>
         <label class="field">反射環境圖片（PNG、JPG 或 WebP，最大 4 MB）<input id="card-reflection-image" type="file" accept="image/png,image/jpeg,image/webp"></label>
         <div class="cover-preview-frame" style="max-width:360px;aspect-ratio:16/9"><img id="card-reflection-preview" alt="卡片反射環境預覽"></div>
         <small id="card-reflection-current">尚未設定反射圖片</small>
         <label class="field" style="display:flex;align-items:center;gap:9px"><input id="card-reflection-clear" type="checkbox" style="width:auto">清除反射圖片，恢復原本效果</label>
+      </div>
+      <div class="reflection-controls">
+        <label class="field">金屬反射 <output id="reflect-metalness-value">0.035</output><input id="reflect-metalness" type="range" min="0" max="1" step="0.005" value="0.035"></label>
+        <label class="field">表面粗糙度 <output id="reflect-roughness-value">0.985</output><input id="reflect-roughness" type="range" min="0" max="1" step="0.005" value="0.985"></label>
+        <label class="field">反射模糊 <output id="reflect-blurStrength-value">18</output><input id="reflect-blurStrength" type="range" min="0" max="40" step="0.5" value="18"></label>
+        <label class="field">反射扭曲 <output id="reflect-warp-value">0.12</output><input id="reflect-warp" type="range" min="0" max="2" step="0.01" value="0.12"></label>
+        <label class="field">亮面反光 <output id="reflect-shine-value">0.025</output><input id="reflect-shine" type="range" min="0" max="3" step="0.005" value="0.025"></label>
+        <label class="field">光線眩光 <output id="reflect-glare-value">0.008</output><input id="reflect-glare" type="range" min="0" max="1" step="0.005" value="0.008"></label>
+        <label class="field">邊緣高光 <output id="reflect-bevel-value">1.4</output><input id="reflect-bevel" type="range" min="0" max="16" step="0.1" value="1.4"></label>
+        <label class="field">傾斜反應 <output id="reflect-tiltStrength-value">12</output><input id="reflect-tiltStrength" type="range" min="0" max="30" step="0.5" value="12"></label>
+        <button type="button" class="secondary" id="reflect-reset">恢復預設反射參數</button>
       </div>
       <div class="actions"><button type="submit">儲存首頁設定</button></div>
     </form>
     <p id="homepage-status" class="notice" role="status"></p>
   </div>
   <div class="subsection" id="lanyard-intro-panel">
-    <div class="subsection-head"><h3>Lanyard 互動說明卡</h3></div>
-    <p class="panel-description">編輯吊牌上的操作教學文字。</p>
+    <div class="subsection-head"><h3>公告吊牌</h3></div>
+    <p class="panel-description">編輯首頁吊牌公告內容。訪客可拖曳、翻轉吊牌，點擊 GOT IT 收起公告。</p>
     <form id="lanyard-intro-form">
-      <label class="field">卡片標題<input id="lanyard-help-title" maxlength="40" placeholder="Guidelines"></label>
-      <label class="field">吊牌說明文字<textarea id="lanyard-help-copy" maxlength="100" rows="4" placeholder="拖曳吊牌，感受擺動與翻轉&#10;點擊 GOT IT，進入互動首頁&#10;點擊資料夾，探索網站內容"></textarea></label>
+      <label class="field">公告標題<input id="lanyard-help-title" maxlength="40" placeholder="Guidelines"></label>
+      <label class="field">公告內容<textarea id="lanyard-help-copy" maxlength="500" rows="6" placeholder="拖曳吊牌，感受擺動與翻轉&#10;點擊 GOT IT，進入互動首頁&#10;點擊資料夾，探索網站內容"></textarea></label>
       <div class="actions"><button type="submit">儲存互動說明</button></div>
     </form>
     <p id="lanyard-intro-status" class="notice" role="status"></p>
