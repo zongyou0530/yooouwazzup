@@ -13,7 +13,8 @@ html, body, button, input, textarea, select,
 }
 .welcome-title {
   font-family: var(--hero-font) !important;
-  font-weight: 800;
+  font-weight: 400;
+  letter-spacing: .02em;
 }
 .reflective-card__name {
   font-family: var(--name-font) !important;
