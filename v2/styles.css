@@ -1169,3 +1169,42 @@ body>.detail-modal:has(>.detail-panel.gallery-panel) .gallery-stage,body>.detail
   24%{opacity:.72;filter:blur(4px)}
   100%{transform:translate3d(0,0,0) rotate(0deg) scale(1);opacity:1;filter:blur(0)}
 }
+
+
+/* V3.6.9 — keep the title visible from first paint and align the lens to its first glyph. */
+#welcome.hero > .hero-title{
+  position:absolute!important;
+  z-index:6!important;
+  inset:0 0 auto!important;
+  width:100%!important;
+  height:82%!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  padding:0 18px!important;
+  color:#f7f7f4!important;
+  font-family:"Manrope",sans-serif!important;
+  font-weight:400!important;
+  line-height:1.02!important;
+  text-align:center!important;
+  white-space:pre-line!important;
+  pointer-events:none!important;
+  user-select:none!important;
+  text-shadow:0 1px 22px rgba(0,0,0,.12);
+}
+#welcome.hero > .fluid-glass-stage{transform-origin:var(--hero-glass-anchor-x,38%) 42%!important;}
+@media(max-width:700px){
+  #welcome.hero > .hero-title{height:76%!important;padding:0 12px!important;}
+  #welcome.hero > .fluid-glass-stage{transform-origin:var(--hero-glass-anchor-x,50%) 31%!important;}
+}
+
+/* Extend the cover by a few pixels so sub-pixel rounding cannot expose a hairline. */
+#welcome.hero > .cover-media{
+  inset:0 0 -3px!important;
+  height:auto!important;
+}
+#welcome.hero > .cover-media > #cover-image{
+  height:100%!important;
+  max-height:none!important;
+  display:block!important;
+}
