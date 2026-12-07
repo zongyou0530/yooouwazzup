@@ -274,7 +274,7 @@ function DomeGallery({ items = [] }) {
   const services=Array.isArray(selected?.services)?selected.services.join(" · "):selected?.services||"";
   return <section className="dome-gallery" ref={hostRef} tabIndex={0} role="region" aria-label="Infinite image gallery. Drag, scroll or use arrow keys to explore.">
     {selected&&<div className="dome-project-modal" ref={modalRef} role="dialog" aria-modal="true" aria-label={title} onClick={closeDetail}>
-      <button className="dome-project-close" type="button" aria-label="Close details" onClick={e=>{e.stopPropagation();closeDetail();}}>×</button>
+      <window.__RB.SpecularButton className="dome-project-close" size="sm" radius={999} tint="#ffffff" tintOpacity={0.07} blur={14} textColor="#f7f9fc" lineColor="#dce8f4" baseColor="#303944" intensity={0.9} idleIntensity={0.42} shineSize={9} shineFade={30} onClick={e=>{e.stopPropagation();closeDetail();}} aria-label="Close details">×</window.__RB.SpecularButton>
       <article className="dome-project-panel" ref={panelRef} onClick={e=>e.stopPropagation()}>
         <div className="dome-project-photo" ref={photoRef}><img ref={imageRef} src={selected.image} alt={selected.alt||title}/></div>
         <div className="dome-project-content" ref={contentRef}>
