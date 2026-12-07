@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.5.8";
+  const VERSION = "3.5.9";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -8,6 +8,7 @@
     image: "https://raw.githubusercontent.com/DavidHDev/react-bits/main/public/assets/demo/night-sky.webp",
     cardName: "蔡宗佑",
     cardRole: "major in electrical engineering",
+    cardReflection: { metalness: .035, roughness: .985, blurStrength: 18, shine: .025, glare: .008, bevel: 1.4, warp: .12, tiltStrength: 12 },
     introTitle: "Guidelines",
     introText: "拖曳吊牌，感受擺動與翻轉\n點擊 GOT IT，進入互動首頁\n點擊資料夾，探索網站內容",
     gallery: { items: [], transition: "melt", duration: 1.1, autoplay: false, autoplayDelay: 4 }
@@ -48,7 +49,7 @@
       const response = await fetch(new URL("../content/archive-data.json?v=" + VERSION, ASSET_BASE), { cache: "no-store" });
       if (!response.ok) throw new Error("Homepage settings unavailable");
       const data = await response.json();
-      state.settings = { ...DEFAULTS, ...(data.homepage || {}), gallery: { ...DEFAULTS.gallery, ...(data.gallery || {}) } };
+      state.settings = { ...DEFAULTS, ...(data.homepage || {}), cardReflection: { ...DEFAULTS.cardReflection, ...(data.homepage?.cardReflection || {}) }, gallery: { ...DEFAULTS.gallery, ...(data.gallery || {}) } };
       state.about = data.pages?.about || {};
     } catch (error) {
       console.warn("Using default V2 homepage settings:", error);
@@ -270,6 +271,15 @@
     ctx.moveTo(390, 1248);
     ctx.lineTo(634, 1248);
     ctx.stroke();
+    ctx.fillStyle = "#25231f";
+    ctx.font = '600 34px ' + serif;
+    ctx.fillText("GOT IT", 512, 1320);
+    ctx.strokeStyle = "rgba(37,35,31,.55)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(424, 1360);
+    ctx.lineTo(600, 1360);
+    ctx.stroke();
     return canvas;
   }
 
@@ -294,6 +304,7 @@
         anchor: window.innerWidth < 700 ? "center" : "right", strapLength: .48,
         strapColor: "#24272c", strapWidth: .68, metal: "silver", gravity: .92,
         damping: .62, elasticity: .42, breeze: .12, interactive: true, intro: false,
+        onAction: () => { const stage = $("lanyard-root"); if (stage) { stage.classList.add("is-dismissed"); $("announcement-reopen")?.classList.add("is-visible"); } },
         onError: fallbackLanyard, style: { width: "100%", height: "100%" }
       }));
     } catch (error) {
@@ -302,6 +313,8 @@
   }
 
   function applyCoverBackground(src) {
+    const reopen = $("announcement-reopen");
+    if (reopen && !reopen.dataset.bound) { reopen.dataset.bound = "true"; reopen.addEventListener("click", () => { $("lanyard-root")?.classList.remove("is-dismissed"); reopen.classList.remove("is-visible"); }); }
     const coverImage = $("cover-image");
     if (!coverImage) return;
     const x = Math.max(0, Math.min(100, Number(state.settings.imagePosition?.x ?? 50)));
@@ -636,13 +649,14 @@
       theme: "dark",
       imageSrc: state.settings.cardReflectionImage ? resolveImage(state.settings.cardReflectionImage) : "",
       videoSrc: state.settings.cardReflectionImage ? "" : "https://raw.githubusercontent.com/DavidHDev/react-bits/main/public/assets/demo/reflection-night.mp4",
-      metalness: .035,
-      roughness: .985,
-      blurStrength: 18,
-      shine: .025,
-      glare: .008,
-      bevel: 1.4,
-      warp: .12,
+      metalness: Number(state.settings.cardReflection?.metalness ?? .035),
+      roughness: Number(state.settings.cardReflection?.roughness ?? .985),
+      blurStrength: Number(state.settings.cardReflection?.blurStrength ?? 18),
+      shine: Number(state.settings.cardReflection?.shine ?? .025),
+      glare: Number(state.settings.cardReflection?.glare ?? .008),
+      bevel: Number(state.settings.cardReflection?.bevel ?? 1.4),
+      warp: Number(state.settings.cardReflection?.warp ?? .12),
+      tiltStrength: Number(state.settings.cardReflection?.tiltStrength ?? 12),
       width: 320,
       height: 500,
       radius: 24
