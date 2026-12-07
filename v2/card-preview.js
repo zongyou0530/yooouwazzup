@@ -6,7 +6,7 @@
     latest={...latest,...data};
     if(!Card||!root)return;
     const settings=latest.settings||{};
-    const hasImage=Boolean(latest.imageSrc);
+    const hasImage=Boolean(latest.imageSrc);\n    const cardWidth=Math.min(320,Math.max(220,window.innerWidth-36));\n    const cardHeight=cardWidth*1.5625;
     root.render(React.createElement(Card,{
       name:latest.name||"蔡宗佑",role:latest.role||"major in electrical engineering",
       badge:"",status:"",idLabel:"",idValue:"",theme:"dark",
@@ -16,7 +16,7 @@
       blurStrength:Number(settings.blurStrength??18),shine:Number(settings.shine??.025),
       glare:Number(settings.glare??.008),bevel:Number(settings.bevel??1.4),
       warp:Number(settings.warp??.12),tiltStrength:Number(settings.tiltStrength??12),
-      width:320,height:500,radius:24
+      width:cardWidth,height:cardHeight,radius:24
     }));
   }
   async function boot(){
