@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.6.10";
+  const VERSION = "3.6.11";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -291,7 +291,10 @@
       if (glassRevealed) return;
       glassRevealed = true;
       const glass = $("fluid-glass-root");
-      if (glass) glass.classList.add("is-entering");
+      if (glass) {
+        glass.classList.add("is-entering");
+        window.dispatchEvent(new Event("hero:glass-enter"));
+      }
     };
     try {
       const Lanyard = await component("Lanyard");
@@ -341,17 +344,9 @@
       if (!welcomeTitle.includes("\n") && welcomeTitle.includes(",")) welcomeTitle = welcomeTitle.replace(/,\s*/, ",\n");
       document.title = welcomeTitle.replace(/\n/g, " ");
       const fontSize = Math.min(68, Math.max(30, window.innerWidth * 0.085));
-      const fontFamily = '"Manrope", sans-serif';
+      const fontFamily = '"JetBrains Mono", monospace';
       if (document.fonts && document.fonts.load) {
         try { await document.fonts.load('400 48px Manrope'); } catch (_) {}
-      }
-      const titleNode = $("hero-title");
-      if (titleNode) {
-        titleNode.textContent = welcomeTitle;
-        titleNode.style.fontFamily = fontFamily;
-        titleNode.style.fontWeight = "400";
-        titleNode.style.fontSize = fontSize + "px";
-        titleNode.style.letterSpacing = (fontSize * 0.02) + "px";
       }
       const measureCanvas = document.createElement("canvas");
       const measureContext = measureCanvas.getContext("2d");
@@ -366,7 +361,9 @@
       state.glassRoot = ReactDOM.createRoot($("fluid-glass-root"));
       state.roots.push(state.glassRoot);
       const glassProps = {
-        text: "",
+        text: welcomeTitle,
+        typewriter: true,
+        typewriterSpeed: 105,
         textColor: "#f7f7f4",
         fontFamily,
         fontWeight: 400,
