@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.6.13";
+  const VERSION = "3.6.14";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -312,6 +312,10 @@
         anchor: window.innerWidth < 700 ? "center" : "right", strapLength: .48,
         strapColor: "#24272c", strapWidth: .68, metal: "silver", gravity: .92,
         damping: .62, elasticity: .42, breeze: .12, interactive: true, intro: true,
+        onAction: () => {
+          // Start the glass and its typewriter at the exact moment GOT IT is pressed.
+          revealGlass();
+        },
         onExit: () => {
           const stage = $("lanyard-root");
           if (stage) stage.classList.add("is-dismissed");
@@ -351,9 +355,9 @@
       if (!welcomeTitle.includes("\n") && welcomeTitle.includes(",")) welcomeTitle = welcomeTitle.replace(/,\s*/, ",\n");
       document.title = welcomeTitle.replace(/\n/g, " ");
       const fontSize = Math.min(68, Math.max(30, window.innerWidth * 0.085));
-      const fontFamily = '"JetBrains Mono", monospace';
+      const fontFamily = '"Special Elite", "Courier Prime", monospace';
       if (document.fonts && document.fonts.load) {
-        try { await document.fonts.load('400 48px "JetBrains Mono"'); } catch (_) {}
+        try { await document.fonts.load('400 48px "Special Elite"'); } catch (_) {}
       }
       const measureCanvas = document.createElement("canvas");
       const measureContext = measureCanvas.getContext("2d");
