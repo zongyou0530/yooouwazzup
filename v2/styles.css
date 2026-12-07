@@ -1221,3 +1221,22 @@ body>.detail-modal:has(>.detail-panel.gallery-panel) .gallery-stage,body>.detail
 #welcome.hero>.fluid-glass-stage.is-entering{z-index:7!important;}
 #welcome.hero>.lanyard-stage{z-index:6!important;}
 #welcome.hero>.lanyard-stage .lanyard-canvas{touch-action:pan-y pinch-zoom!important;}
+
+/* V3.6.18 — reveal the homepage cover with a soft blur-to-focus transition after decode. */
+#welcome.hero > .cover-media > #cover-image {
+  opacity: 0;
+  filter: blur(22px);
+  transition: opacity 1.35s cubic-bezier(.22,.61,.36,1),
+              filter 1.55s cubic-bezier(.22,.61,.36,1);
+  will-change: opacity, filter;
+}
+#welcome.hero > .cover-media.is-loaded > #cover-image {
+  opacity: 1;
+  filter: blur(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  #welcome.hero > .cover-media > #cover-image {
+    transition: none;
+    filter: none;
+  }
+}
