@@ -27,11 +27,11 @@
       "y": 91
     },
     "imageZoom": 100,
-    "cardReflectionImage": "assets/archive/cover-6b55789f-fc1.jpg",
+    "cardReflectionImage": "assets/archive/cover-d5345fae-920.png",
     "cardReflection": {
-      "metalness": 1,
-      "roughness": 0.335,
-      "blurStrength": 0,
+      "metalness": 0.755,
+      "roughness": 0.06,
+      "blurStrength": 1.5,
       "warp": 0.06,
       "shine": 0.285,
       "glare": 0.303,
