@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.6.6";
+  const VERSION = "3.6.7";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -643,13 +643,13 @@
   }
 
   async function home() {
-    const [ReflectiveCard, FolderFloat, SpecularButton] = await Promise.all([
-      component("ReflectiveCard"),
-      component("FolderFloat"),
-      component("SpecularButton")
-    ]);
+    // Mount the personal card independently: a FolderFloat/Matter.js failure must
+    // never prevent the ReflectiveCard from being rendered.
+    const ReflectiveCard = await component("ReflectiveCard");
+    const cardHost = $("reflective-card-root");
+    if (!cardHost) throw new Error("Personal card mount point is missing.");
 
-    const cardRoot = ReactDOM.createRoot($("reflective-card-root"));
+    const cardRoot = ReactDOM.createRoot(cardHost);
     state.roots.push(cardRoot);
     cardRoot.render(React.createElement(ReflectiveCard, {
       name: state.settings.cardName || DEFAULTS.cardName,
@@ -673,41 +673,55 @@
       height: 500,
       radius: 24
     }));
+    setupScrollEntrance();
 
-    const host = $("folders-root");
-    const folderRoot = ReactDOM.createRoot(host);
-    state.roots.push(folderRoot);
-    folderRoot.render(React.createElement(FolderFloat, {
-      label: "LINKS",
-      sublabel: "3 paths",
-      trigger: "hover",
-      ItemButton: SpecularButton,
-      folderColor: "#3f3f46",
-      frontColor: "#52525b",
-      physics: true,
-      items: [
-        { label: "ABOUT ME", value: { action: "about" } },
-        { label: "GAME HUB", value: { url: "https://zongyou0530.github.io/game-hub/" } },
-        { label: "GALLERY", value: { action: "gallery" } }
-      ],
-      onSelect: value => {
-        if (value && value.action === "about") openAbout();
-        else if (value && value.action === "gallery") openGallery();
-        else if (value && value.action === "watchlist") openWatchlist();
-        else if (value && value.url) window.location.href = value.url;
-      }
-    }));
+    // Load the remaining homepage components separately from the card.
+    const [folderResult, buttonResult] = await Promise.allSettled([
+      component("FolderFloat"),
+      component("SpecularButton")
+    ]);
+    const FolderFloat = folderResult.status === "fulfilled" ? folderResult.value : null;
+    const SpecularButton = buttonResult.status === "fulfilled" ? buttonResult.value : null;
+    if (folderResult.status === "rejected") console.error("V2 FolderFloat failed:", folderResult.reason);
+    if (buttonResult.status === "rejected") console.error("V2 SpecularButton failed:", buttonResult.reason);
 
-    mountButton("manage-root", "管理", () => {
-      window.location.href = new URL("../admin.html", ASSET_BASE).href;
-    }, {
-      className: "manage-glass-button", size: "md", radius: 999,
-      tint: "#dce7f5", tintOpacity: .1, blur: 6,
-      textColor: "#ffffff", lineColor: "#eef5ff", baseColor: "#65778d",
-      intensity: .96, idleIntensity: .34, shineSize: 11, shineFade: 36,
-      thickness: 1.3, glow: .9, speed: .32, followMouse: true,
-      proximity: 190, autoAnimate: true
-    });
+    if (FolderFloat && SpecularButton) {
+      const folderRoot = ReactDOM.createRoot($("folders-root"));
+      state.roots.push(folderRoot);
+      folderRoot.render(React.createElement(FolderFloat, {
+        label: "LINKS",
+        sublabel: "3 paths",
+        trigger: "hover",
+        ItemButton: SpecularButton,
+        folderColor: "#3f3f46",
+        frontColor: "#52525b",
+        physics: true,
+        items: [
+          { label: "ABOUT ME", value: { action: "about" } },
+          { label: "GAME HUB", value: { url: "https://zongyou0530.github.io/game-hub/" } },
+          { label: "GALLERY", value: { action: "gallery" } }
+        ],
+        onSelect: value => {
+          if (value && value.action === "about") openAbout();
+          else if (value && value.action === "gallery") openGallery();
+          else if (value && value.action === "watchlist") openWatchlist();
+          else if (value && value.url) window.location.href = value.url;
+        }
+      }));
+    }
+
+    if (SpecularButton) {
+      mountButton("manage-root", "管理", () => {
+        window.location.href = new URL("../admin.html", ASSET_BASE).href;
+      }, {
+        className: "manage-glass-button", size: "md", radius: 999,
+        tint: "#dce7f5", tintOpacity: .1, blur: 6,
+        textColor: "#ffffff", lineColor: "#eef5ff", baseColor: "#65778d",
+        intensity: .96, idleIntensity: .34, shineSize: 11, shineFade: 36,
+        thickness: 1.3, glow: .9, speed: .32, followMouse: true,
+        proximity: 190, autoAnimate: true
+      });
+    }
   }
 
   function preloadGalleryInBackground() {
@@ -764,11 +778,12 @@
 
   function setupScrollEntrance() {
     const section = $("home");
-    if (!section) return;
+    const card = $("reflective-card-root");
+    if (!section || !card) return;
+    section.classList.add("visible");
+
     const reveal = () => {
-      section.classList.add("visible");
-      const card = $("reflective-card-root");
-      if (card) card.classList.add("is-entering");
+      card.classList.add("is-entering");
     };
     if (!("IntersectionObserver" in window)) {
       reveal();
@@ -779,8 +794,8 @@
         reveal();
         observer.disconnect();
       }
-    }, { threshold: 0.08, rootMargin: "0px 0px -10% 0px" });
-    observer.observe(section);
+    }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+    observer.observe(card);
   }
 
   async function boot() {
