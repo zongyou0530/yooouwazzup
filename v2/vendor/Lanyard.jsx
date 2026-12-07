@@ -1188,16 +1188,6 @@ const Lanyard = ({
         ((event.clientX - rect.left) / rect.width) * 2 - 1,
         -((event.clientY - rect.top) / rect.height) * 2 + 1
       );
-      if (sim.grab && view.worldWidth > 0) {
-        const visibleLeft = Math.max(rect.left, 0);
-        const visibleRight = Math.min(rect.right, window.innerWidth);
-        const leftNdc = ((visibleLeft - rect.left) / rect.width) * 2 - 1;
-        const rightNdc = ((visibleRight - rect.left) / rect.width) * 2 - 1;
-        const halfCard = layout.width * 0.54;
-        const minNdc = leftNdc + (halfCard * 2) / view.worldWidth;
-        const maxNdc = rightNdc - (halfCard * 2) / view.worldWidth;
-        if (minNdc < maxNdc) pointer.x = clamp(pointer.x, minNdc, maxNdc);
-      }
       raycaster.setFromCamera(pointer, camera);
     };
 
@@ -1258,6 +1248,23 @@ const Lanyard = ({
       if (sim.grab) {
         if (press && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 6) press = null;
         raycaster.ray.at(sim.grab.reach, sim.grab.target);
+        if (view.worldWidth > 0) {
+          const rect = canvas.getBoundingClientRect();
+          const visibleLeft = Math.max(rect.left, 0);
+          const visibleRight = Math.min(rect.right, window.innerWidth);
+          const leftNdc = ((visibleLeft - rect.left) / rect.width) * 2 - 1;
+          const rightNdc = ((visibleRight - rect.left) / rect.width) * 2 - 1;
+          const visibleWorldLeft = leftNdc * view.worldWidth / 2;
+          const visibleWorldRight = rightNdc * view.worldWidth / 2;
+          const axisX = scratch.a.set(1, 0, 0).applyQuaternion(sim.body.quaternion);
+          const axisY = scratch.b.set(0, 1, 0).applyQuaternion(sim.body.quaternion);
+          const halfExtent = (Math.abs(axisX.x) * layout.width + Math.abs(axisY.x) * layout.height) / 2;
+          const grabOffset = scratch.c.copy(sim.grab.local).applyQuaternion(sim.body.quaternion);
+          const desiredCenterX = sim.grab.target.x - grabOffset.x;
+          const minCenterX = visibleWorldLeft + halfExtent;
+          const maxCenterX = visibleWorldRight - halfExtent;
+          if (minCenterX <= maxCenterX) sim.grab.target.x += clamp(desiredCenterX, minCenterX, maxCenterX) - desiredCenterX;
+        }
         start();
         return;
       }
