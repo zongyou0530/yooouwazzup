@@ -388,6 +388,17 @@
       const glassRadius = glassSize * 0.58;
       const glassCenterY = Math.max(glassRadius + 12, transitionStart - glassRadius - 24);
       const glassPositionY = Math.min(0.48, glassCenterY / heroHeight);
+      const isMobileGlass = window.innerWidth < 700;
+      const heroHeight = Math.max(1, window.innerHeight);
+      const transitionHeight = isMobileGlass
+        ? Math.max(260, Math.min(400, heroHeight * 0.38))
+        : Math.max(300, Math.min(520, heroHeight * 0.46));
+      const transitionStart = heroHeight - transitionHeight;
+      const glassSize = isMobileGlass ? 215 : 260;
+      // Keep the glass fully above the fade boundary rather than shrinking its clipping container.
+      const glassRadius = glassSize * 0.58;
+      const glassCenterY = Math.max(glassRadius + 12, transitionStart - glassRadius - 24);
+      const glassPositionY = Math.min(0.48, glassCenterY / heroHeight);
       const glassAnchorX = Math.max(0.025, Math.min(0.975, (window.innerWidth / 2 - titleWidth / 2) / window.innerWidth));
       $("welcome")?.style.setProperty("--hero-glass-anchor-x", (glassAnchorX * 100) + "%");
       state.glassRoot = ReactDOM.createRoot($("fluid-glass-root"));
