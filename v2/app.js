@@ -9,8 +9,8 @@
     cardName: "蔡宗佑",
     cardRole: "major in electrical engineering",
     cardReflection: { metalness: .035, roughness: .985, blurStrength: 18, shine: .025, glare: .008, bevel: 1.4, warp: .12, tiltStrength: 12 },
-    introTitle: "Guidelines",
-    introText: "拖曳吊牌，感受擺動與翻轉\n點擊 GOT IT，進入互動首頁\n點擊資料夾，探索網站內容",
+    introTitle: "公告",
+    introText: "目前沒有公告。",
     gallery: { items: [], transition: "melt", duration: 1.1, autoplay: false, autoplayDelay: 4 }
   };
   const state = {
