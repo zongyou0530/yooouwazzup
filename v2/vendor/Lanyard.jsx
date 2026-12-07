@@ -735,6 +735,7 @@ const Lanyard = ({
   interactive = true,
   intro = true,
   onAction,
+  onExit,
   onError,
   className = '',
   style
@@ -765,6 +766,7 @@ const Lanyard = ({
     interactive,
     intro,
     onAction,
+    onExit,
     onError
   };
 
