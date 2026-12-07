@@ -16,7 +16,7 @@
     "items": []
   },
   "homepage": {
-    "title": "Yo.",
+    "title": "@zongyooou",
     "image": "assets/archive/cover-dfb46fc8-bdd.jpg",
     "cardName": "蔡宗佑",
     "cardRole": "major in electrical engineering",
@@ -29,12 +29,12 @@
     "imageZoom": 121,
     "cardReflectionImage": "assets/archive/cover-6b55789f-fc1.jpg",
     "cardReflection": {
-      "metalness": 0.31,
-      "roughness": 0.135,
-      "blurStrength": 5.5,
-      "warp": 0.61,
+      "metalness": 0.705,
+      "roughness": 0.085,
+      "blurStrength": 5,
+      "warp": 0.06,
       "shine": 0.285,
-      "glare": 0.076,
+      "glare": 0.303,
       "bevel": 5.3,
       "tiltStrength": 16
     }
