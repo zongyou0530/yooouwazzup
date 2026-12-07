@@ -29,13 +29,13 @@
     "imageZoom": 121,
     "cardReflectionImage": "assets/archive/cover-6b55789f-fc1.jpg",
     "cardReflection": {
-      "metalness": 0.11,
-      "roughness": 0.415,
-      "blurStrength": 12.5,
-      "warp": 0.12,
+      "metalness": 0.31,
+      "roughness": 0.135,
+      "blurStrength": 5.5,
+      "warp": 0.61,
       "shine": 0.285,
       "glare": 0.076,
-      "bevel": 1.4,
+      "bevel": 5.3,
       "tiltStrength": 16
     }
   },
