@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.6.5";
+  const VERSION = "3.6.6";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -286,6 +286,15 @@
   }
 
   async function mountLanyardHero() {
+    let glassRevealTimer = 0;
+    let glassRevealed = false;
+    const revealGlass = () => {
+      if (glassRevealed) return;
+      glassRevealed = true;
+      window.clearTimeout(glassRevealTimer);
+      const glass = $("fluid-glass-root");
+      if (glass) glass.classList.add("is-entering");
+    };
     try {
       const Lanyard = await component("Lanyard");
       const artwork = await makeIntroCardArtwork();
@@ -297,13 +306,20 @@
         anchor: window.innerWidth < 700 ? "center" : "right", strapLength: .48,
         strapColor: "#24272c", strapWidth: .68, metal: "silver", gravity: .92,
         damping: .62, elasticity: .42, breeze: .12, interactive: true, intro: true,
+        onAction: () => {
+          window.clearTimeout(glassRevealTimer);
+          glassRevealTimer = window.setTimeout(revealGlass, 1800);
+        },
         onExit: () => {
           const stage = $("lanyard-root");
           if (stage) stage.classList.add("is-dismissed");
-          const glass = $("fluid-glass-root");
-          if (glass) glass.classList.add("is-entering");
+          revealGlass();
         },
-        onError: fallbackLanyard, style: { width: "100%", height: "100%" }
+        onError: error => {
+          fallbackLanyard(error);
+          revealGlass();
+        },
+        style: { width: "100%", height: "100%" }
       }));
     } catch (error) {
       fallbackLanyard(error);
@@ -746,9 +762,31 @@
     }
   }
 
+  function setupScrollEntrance() {
+    const section = $("home");
+    if (!section) return;
+    const reveal = () => {
+      section.classList.add("visible");
+      const card = $("reflective-card-root");
+      if (card) card.classList.add("is-entering");
+    };
+    if (!("IntersectionObserver" in window)) {
+      reveal();
+      return;
+    }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        reveal();
+        observer.disconnect();
+      }
+    }, { threshold: 0.08, rootMargin: "0px 0px -10% 0px" });
+    observer.observe(section);
+  }
+
   async function boot() {
     await loadSettings();
     scheduleGalleryPreload();
+    setupScrollEntrance();
     await Promise.allSettled([welcome(), mountLanyardHero(), home()]);
   }
 
