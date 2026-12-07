@@ -1094,15 +1094,15 @@ body>.detail-modal:has(>.detail-panel.gallery-panel) .gallery-stage,body>.detail
 }
 
 /* V3.5.8 — gallery tiles reveal individually after their image is decoded. */
-.dome-gallery .dome-tile img {
+#detail-modal .dome-gallery .dome-tile img {
   filter: blur(10px) saturate(.82);
   opacity: .76;
   transition: filter .72s cubic-bezier(.2,.8,.2,1), opacity .72s ease;
 }
-.dome-gallery .dome-tile img.is-image-ready {
+#detail-modal .dome-gallery .dome-tile img.is-image-ready {
   filter: blur(0);
   opacity: 1;
 }
 @media (prefers-reduced-motion: reduce) {
-  .dome-gallery .dome-tile img { transition: none; }
+  #detail-modal .dome-gallery .dome-tile img { transition: none; }
 }
