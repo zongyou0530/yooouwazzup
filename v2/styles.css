@@ -987,3 +987,7 @@ body>.detail-modal:has(>.detail-panel.gallery-panel) .gallery-stage,body>.detail
 #welcome .fluid-glass-stage canvas{max-width:100%;}
 .dome-gallery .dome-tile img{backface-visibility:hidden;-webkit-backface-visibility:hidden;}
 .dome-gallery .dome-tile{contain:layout paint style;}
+
+
+/* V3.5.7 — captions are driven directly by the gallery render loop. */
+.dome-gallery .dome-caption{transition:none;}
