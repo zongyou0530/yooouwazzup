@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.5.7";
+  const VERSION = "3.5.8";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -17,7 +17,6 @@
     loading: Object.create(null),
     roots: [],
     buttonRoots: Object.create(null),
-    entered: false,
     settings: { ...DEFAULTS },
     about: {},
     aboutRoot: null,
@@ -27,14 +26,10 @@
     galleryImageCache: new Set(),
     galleryPreloadStarted: false,
     glassRoot: null,
-    fluidGlassComponent: null,
-    glassProps: null,
-    glassShouldLand: false,
     detailClosing: false,
     watchlistLoading: null,
     welcomeCopyRoot: null,
     introRoot: null,
-    introLeaving: false,
     detailModalParent: null,
     detailModalNextSibling: null
   };
@@ -269,63 +264,41 @@
       wrap(line).forEach((part, lineIndex) => ctx.fillText(part, 512, y + 35 + lineIndex * 58));
     });
 
-    ctx.fillStyle = "#262722";
+    ctx.strokeStyle = "rgba(119,113,102,.34)";
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(300, 1190, 424, 112, 56);
-    ctx.fill();
-    ctx.fillStyle = "#f5f2ea";
-    ctx.font = '500 36px ' + serif;
-    ctx.letterSpacing = "7px";
-    ctx.fillText("GOT IT", 512, 1248);
+    ctx.moveTo(390, 1248);
+    ctx.lineTo(634, 1248);
+    ctx.stroke();
     return canvas;
   }
 
-  function landGlass() {
-    state.glassShouldLand = true;
-    if (!state.glassRoot || !state.fluidGlassComponent || !state.glassProps) return;
-    state.glassProps = { ...state.glassProps, position: [0.5, 0.5] };
-    state.glassRoot.render(React.createElement(state.fluidGlassComponent, state.glassProps));
-  }
-
-  function fallbackIntro(error) {
-    if (state.introLeaving) return;
-    state.introLeaving = true;
+  function fallbackLanyard(error) {
     if (error) console.error("V2 Lanyard renderer unavailable:", error);
     window.setTimeout(() => {
       if (state.introRoot) { state.introRoot.unmount(); state.introRoot = null; }
-      $("lanyard-intro").hidden = true;
-      landGlass();
+      const stage = $("lanyard-root");
+      if (stage) stage.hidden = true;
     }, 0);
   }
 
-  async function startIntro() {
+  async function mountLanyardHero() {
     try {
       const Lanyard = await component("Lanyard");
+      const artwork = await makeIntroCardArtwork();
       state.introRoot = ReactDOM.createRoot($("lanyard-root"));
       state.roots.push(state.introRoot);
-      $("lanyard-accessible-dismiss").onclick = dismissIntro;
-      const artwork = await makeIntroCardArtwork();
       state.introRoot.render(React.createElement(Lanyard, {
         frontImage: artwork, backImage: artwork, cardColor: "#f1eee7", orientation: "portrait",
-        finish: "matte", size: .62, anchor: "center", strapLength: .48,
+        finish: "matte", size: window.innerWidth < 700 ? .42 : .52,
+        anchor: window.innerWidth < 700 ? "center" : "right", strapLength: .48,
         strapColor: "#24272c", strapWidth: .68, metal: "silver", gravity: .92,
-        damping: .62, elasticity: .42, breeze: .12, interactive: true, intro: true,
-        onAction: dismissIntro, onError: fallbackIntro, style: { width: "100%", height: "100%" }
+        damping: .62, elasticity: .42, breeze: .12, interactive: true, intro: false,
+        onError: fallbackLanyard, style: { width: "100%", height: "100%" }
       }));
     } catch (error) {
-      fallbackIntro(error);
+      fallbackLanyard(error);
     }
-  }
-
-  function dismissIntro() {
-    if (state.introLeaving) return;
-    state.introLeaving = true;
-    $("lanyard-intro").classList.add("leaving");
-    window.setTimeout(() => {
-      if (state.introRoot) { state.introRoot.unmount(); state.introRoot = null; }
-      $("lanyard-intro").hidden = true;
-      landGlass();
-    }, 780);
   }
 
   function applyCoverBackground(src) {
@@ -341,7 +314,7 @@
 
   async function welcome() {
     try {
-      const [FluidGlass] = await Promise.all([component("FluidGlass"), component("SpecularButton")]);
+      const FluidGlass = await component("FluidGlass");
       const image = resolveImage(state.settings.image);
       applyCoverBackground(image || DEFAULTS.image);
       let welcomeTitle = String(state.settings.title || DEFAULTS.title).replace(/\\n/g, "\n").replace(/\r\n?/g, "\n");
@@ -351,9 +324,8 @@
         try { await document.fonts.load('400 48px "Archivo Black"'); } catch (_) {}
       }
       state.glassRoot = ReactDOM.createRoot($("fluid-glass-root"));
-      state.fluidGlassComponent = FluidGlass;
       state.roots.push(state.glassRoot);
-      state.glassProps = {
+      const glassProps = {
         text: welcomeTitle,
         textColor: "#f7f7f4",
         fontFamily: '"Archivo Black", Manrope, sans-serif',
@@ -365,7 +337,7 @@
         mediaZoom: (state.settings.imageZoom ?? 100) / 100,
         shape: "lens",
         shapes: ["lens", "torus", "blob", "diamond"],
-        size: 270,
+        size: window.innerWidth < 700 ? 215 : 260,
         refraction: .96,
         dispersion: .14,
         reflection: .88,
@@ -381,43 +353,15 @@
         morphOnClick: true,
         intro: true,
         maxDevicePixelRatio: 1.5,
-        position: state.glassShouldLand ? [0.5, 0.5] : [0.14, 0.14],
+        position: window.innerWidth < 700 ? [0.5, 0.31] : [0.38, 0.42],
         style: { width: "100%", height: "100%" }
       };
-      state.glassRoot.render(React.createElement(FluidGlass, state.glassProps));
-      mountButton("welcome-button", React.createElement("svg", { viewBox: "0 0 24 24", width: 20, height: 20, fill: "none", stroke: "currentColor", strokeWidth: 1.55, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": "true" }, React.createElement("path", { d: "M4.75 12h14.5M13 5.75 19.25 12 13 18.25" })), enterHome, {
-        size: "sm", radius: 999, tint: "#e4edf7", tintOpacity: .025, blur: .35,
-        textColor: "#f4f7fb", lineColor: "#e6eef8", baseColor: "#718197",
-        intensity: .78, idleIntensity: .22, shineSize: 9, shineFade: 42,
-        thickness: .8, glow: .48, speed: .24, followMouse: true,
-        proximity: 190, autoAnimate: true,
-        "aria-label": "進入首頁"
-      });
+      state.glassRoot.render(React.createElement(FluidGlass, glassProps));
     } catch (error) {
       console.error("V2 welcome components failed:", error);
       document.documentElement.dataset.componentError = "welcome";
     }
   }
-
-  async function enterHome() {
-    if (state.entered) return;
-    state.entered = true;
-    $("welcome").classList.add("leaving");
-
-    window.setTimeout(async () => {
-      $("welcome").hidden = true;
-      $("home").hidden = false;
-      requestAnimationFrame(() => $("home").classList.add("visible"));
-      window.scrollTo(0, 0);
-      try {
-        await home();
-      } catch (error) {
-        console.error("V2 home components failed:", error);
-        document.documentElement.dataset.componentError = "home";
-      }
-    }, 420);
-  }
-
 
   function stopGalleryPreload() {
     state.galleryOpenToken += 1;
@@ -795,7 +739,7 @@
   async function boot() {
     await loadSettings();
     scheduleGalleryPreload();
-    await Promise.allSettled([welcome(), startIntro()]);
+    await Promise.allSettled([welcome(), mountLanyardHero(), home()]);
   }
 
   boot();
