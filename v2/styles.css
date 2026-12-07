@@ -1169,17 +1169,3 @@ body>.detail-modal:has(>.detail-panel.gallery-panel) .gallery-stage,body>.detail
   24%{opacity:.72;filter:blur(4px)}
   100%{transform:translate3d(0,0,0) rotate(0deg) scale(1);opacity:1;filter:blur(0)}
 }
-
-/* The personal card makes a restrained entrance when its section scrolls into view. */
-#home.visible #reflective-card-root.is-entering{
-  animation:personal-card-enter 900ms cubic-bezier(.2,.78,.22,1) both;
-}
-@keyframes personal-card-enter{
-  0%{opacity:0;transform:translate3d(0,26px,0) rotateZ(-2.4deg) scale(.985);filter:blur(5px)}
-  72%{opacity:1;transform:translate3d(0,-2px,0) rotateZ(.35deg) scale(1);filter:blur(0)}
-  100%{opacity:1;transform:translate3d(0,0,0) rotateZ(0deg) scale(1);filter:blur(0)}
-}
-@media(prefers-reduced-motion:reduce){
-  #welcome.hero>.fluid-glass-stage.is-entering,
-  #home.visible #reflective-card-root.is-entering{animation-duration:.2s;}
-}
