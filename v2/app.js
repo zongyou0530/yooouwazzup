@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.6.3";
+  const VERSION = "3.6.4";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -297,7 +297,12 @@
         anchor: window.innerWidth < 700 ? "center" : "right", strapLength: .48,
         strapColor: "#24272c", strapWidth: .68, metal: "silver", gravity: .92,
         damping: .62, elasticity: .42, breeze: .12, interactive: true, intro: true,
-        onAction: () => {},
+        onAction: () => {
+          window.setTimeout(() => {
+            const glass = $("fluid-glass-root");
+            if (glass) glass.classList.add("is-leaving");
+          }, 300);
+        },
         onExit: () => { const stage = $("lanyard-root"); if (stage) stage.classList.add("is-dismissed"); },
         onError: fallbackLanyard, style: { width: "100%", height: "100%" }
       }));
