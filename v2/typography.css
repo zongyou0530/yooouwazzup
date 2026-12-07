@@ -1,8 +1,8 @@
 /* Global typography: Google Fonts are centralized here. */
-@import url("https://fonts.googleapis.com/css2?family=Archivo+Black&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@400;500;600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@400;500;600;700&display=swap");
 :root {
   --site-font: "Manrope", "Noto Sans TC", sans-serif;
-  --hero-font: "Manrope", "Noto Sans TC", sans-serif;
+  --hero-font: "JetBrains Mono", monospace;
   --name-font: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
 }
 html, body, button, input, textarea, select,
