@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.6.7";
+  const VERSION = "3.6.8";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -643,37 +643,54 @@
   }
 
   async function home() {
-    // Mount the personal card independently: a FolderFloat/Matter.js failure must
-    // never prevent the ReflectiveCard from being rendered.
+    // Wait until the card enters the viewport before mounting it. This lets
+    // ReflectiveCard's own intro animation run at the moment the user scrolls to it.
     const ReflectiveCard = await component("ReflectiveCard");
     const cardHost = $("reflective-card-root");
     if (!cardHost) throw new Error("Personal card mount point is missing.");
 
-    const cardRoot = ReactDOM.createRoot(cardHost);
-    state.roots.push(cardRoot);
-    cardRoot.render(React.createElement(ReflectiveCard, {
-      name: state.settings.cardName || DEFAULTS.cardName,
-      role: state.settings.cardRole || "",
-      badge: "",
-      status: "",
-      idLabel: "",
-      idValue: "",
-      theme: "dark",
-      imageSrc: state.settings.cardReflectionImage ? resolveImage(state.settings.cardReflectionImage) : "",
-      videoSrc: state.settings.cardReflectionImage ? "" : "https://raw.githubusercontent.com/DavidHDev/react-bits/main/public/assets/demo/reflection-night.mp4",
-      metalness: Number(state.settings.cardReflection?.metalness ?? .035),
-      roughness: Number(state.settings.cardReflection?.roughness ?? .985),
-      blurStrength: Number(state.settings.cardReflection?.blurStrength ?? 18),
-      shine: Number(state.settings.cardReflection?.shine ?? .025),
-      glare: Number(state.settings.cardReflection?.glare ?? .008),
-      bevel: Number(state.settings.cardReflection?.bevel ?? 1.4),
-      warp: Number(state.settings.cardReflection?.warp ?? .12),
-      tiltStrength: Number(state.settings.cardReflection?.tiltStrength ?? 12),
-      width: 320,
-      height: 500,
-      radius: 24
-    }));
-    setupScrollEntrance();
+    let cardMounted = false;
+    const mountPersonalCard = () => {
+      if (cardMounted) return;
+      cardMounted = true;
+      const cardRoot = ReactDOM.createRoot(cardHost);
+      state.roots.push(cardRoot);
+      cardRoot.render(React.createElement(ReflectiveCard, {
+        name: state.settings.cardName || DEFAULTS.cardName,
+        role: state.settings.cardRole || "",
+        badge: "",
+        status: "",
+        idLabel: "",
+        idValue: "",
+        theme: "dark",
+        imageSrc: state.settings.cardReflectionImage ? resolveImage(state.settings.cardReflectionImage) : "",
+        videoSrc: state.settings.cardReflectionImage ? "" : "https://raw.githubusercontent.com/DavidHDev/react-bits/main/public/assets/demo/reflection-night.mp4",
+        intro: true,
+        metalness: .9,
+        roughness: .34,
+        blurStrength: 6,
+        shine: 1.15,
+        glare: .55,
+        bevel: 3,
+        warp: .42,
+        tiltStrength: 12,
+        width: 320,
+        height: 500,
+        radius: 24
+      }));
+    };
+
+    if (!("IntersectionObserver" in window)) {
+      mountPersonalCard();
+    } else {
+      const cardObserver = new IntersectionObserver(entries => {
+        if (entries.some(entry => entry.isIntersecting)) {
+          cardObserver.disconnect();
+          mountPersonalCard();
+        }
+      }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
+      cardObserver.observe(cardHost);
+    }
 
     // Load the remaining homepage components separately from the card.
     const [folderResult, buttonResult] = await Promise.allSettled([
@@ -776,32 +793,9 @@
     }
   }
 
-  function setupScrollEntrance() {
-    const section = $("home");
-    const card = $("reflective-card-root");
-    if (!section || !card) return;
-    section.classList.add("visible");
-
-    const reveal = () => {
-      card.classList.add("is-entering");
-    };
-    if (!("IntersectionObserver" in window)) {
-      reveal();
-      return;
-    }
-    const observer = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        reveal();
-        observer.disconnect();
-      }
-    }, { threshold: 0.12, rootMargin: "0px 0px -8% 0px" });
-    observer.observe(card);
-  }
-
   async function boot() {
     await loadSettings();
     scheduleGalleryPreload();
-    setupScrollEntrance();
     await Promise.allSettled([welcome(), mountLanyardHero(), home()]);
   }
 
