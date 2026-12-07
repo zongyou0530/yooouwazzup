@@ -17,16 +17,16 @@
   },
   "homepage": {
     "title": "@zongyooou",
-    "image": "assets/archive/cover-dfb46fc8-bdd.jpg",
+    "image": "assets/archive/cover-2343591c-1e0.jpg",
     "cardName": "蔡宗佑",
     "cardRole": "major in electrical engineering",
     "introText": "原本有寫好幾點，但我覺得你應該可以憑直覺操作發現，讚喔。\n現在還在測 所以也許可能大概應該會有bug\n然後那是思源宋體不是新細明體。\n嘎開心",
     "introTitle": "測試中",
     "imagePosition": {
-      "x": 50,
-      "y": 71
+      "x": 33,
+      "y": 91
     },
-    "imageZoom": 121,
+    "imageZoom": 100,
     "cardReflectionImage": "assets/archive/cover-6b55789f-fc1.jpg",
     "cardReflection": {
       "metalness": 0.705,
