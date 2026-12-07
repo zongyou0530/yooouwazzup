@@ -1213,3 +1213,7 @@ body>.detail-modal:has(>.detail-panel.gallery-panel) .gallery-stage,body>.detail
   display:block!important;
   object-fit:cover!important;
 }
+
+
+/* V3.6.13 — keep the interactive glass above the hero's dark fade overlay. */
+#welcome.hero > .fluid-glass-stage{z-index:7!important;}
