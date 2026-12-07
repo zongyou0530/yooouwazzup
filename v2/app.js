@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.6.14";
+  const VERSION = "3.6.16";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -287,14 +287,9 @@
 
   async function mountLanyardHero() {
     let glassRevealed = false;
-    let revealFallbackTimer = 0;
     const revealGlass = () => {
       if (glassRevealed) return;
       glassRevealed = true;
-      if (revealFallbackTimer) {
-        window.clearTimeout(revealFallbackTimer);
-        revealFallbackTimer = 0;
-      }
       const glass = $("fluid-glass-root");
       if (glass) {
         glass.classList.add("is-entering");
