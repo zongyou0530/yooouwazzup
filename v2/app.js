@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.6.8";
+  const VERSION = "3.6.9";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -286,12 +286,10 @@
   }
 
   async function mountLanyardHero() {
-    let glassRevealTimer = 0;
     let glassRevealed = false;
     const revealGlass = () => {
       if (glassRevealed) return;
       glassRevealed = true;
-      window.clearTimeout(glassRevealTimer);
       const glass = $("fluid-glass-root");
       if (glass) glass.classList.add("is-entering");
     };
@@ -306,10 +304,6 @@
         anchor: window.innerWidth < 700 ? "center" : "right", strapLength: .48,
         strapColor: "#24272c", strapWidth: .68, metal: "silver", gravity: .92,
         damping: .62, elasticity: .42, breeze: .12, interactive: true, intro: true,
-        onAction: () => {
-          window.clearTimeout(glassRevealTimer);
-          glassRevealTimer = window.setTimeout(revealGlass, 1800);
-        },
         onExit: () => {
           const stage = $("lanyard-root");
           if (stage) stage.classList.add("is-dismissed");
@@ -323,6 +317,7 @@
       }));
     } catch (error) {
       fallbackLanyard(error);
+      revealGlass();
     }
   }
 
@@ -345,17 +340,37 @@
       let welcomeTitle = String(state.settings.title || DEFAULTS.title).replace(/\\n/g, "\n").replace(/\r\n?/g, "\n");
       if (!welcomeTitle.includes("\n") && welcomeTitle.includes(",")) welcomeTitle = welcomeTitle.replace(/,\s*/, ",\n");
       document.title = welcomeTitle.replace(/\n/g, " ");
+      const fontSize = Math.min(68, Math.max(30, window.innerWidth * 0.085));
+      const fontFamily = '"Manrope", sans-serif';
       if (document.fonts && document.fonts.load) {
-        try { await document.fonts.load('400 48px "Archivo Black"'); } catch (_) {}
+        try { await document.fonts.load('400 48px Manrope'); } catch (_) {}
       }
+      const titleNode = $("hero-title");
+      if (titleNode) {
+        titleNode.textContent = welcomeTitle;
+        titleNode.style.fontFamily = fontFamily;
+        titleNode.style.fontWeight = "400";
+        titleNode.style.fontSize = fontSize + "px";
+        titleNode.style.letterSpacing = (fontSize * 0.02) + "px";
+      }
+      const measureCanvas = document.createElement("canvas");
+      const measureContext = measureCanvas.getContext("2d");
+      let titleWidth = 0;
+      if (measureContext) {
+        measureContext.font = '400 ' + fontSize + 'px ' + fontFamily;
+        const firstLine = welcomeTitle.split("\n")[0] || "";
+        titleWidth = measureContext.measureText(firstLine).width + Math.max(0, Array.from(firstLine).length - 1) * fontSize * 0.02;
+      }
+      const glassAnchorX = Math.max(0.025, Math.min(0.975, (window.innerWidth / 2 - titleWidth / 2) / window.innerWidth));
+      $("welcome")?.style.setProperty("--hero-glass-anchor-x", (glassAnchorX * 100) + "%");
       state.glassRoot = ReactDOM.createRoot($("fluid-glass-root"));
       state.roots.push(state.glassRoot);
       const glassProps = {
-        text: welcomeTitle,
+        text: "",
         textColor: "#f7f7f4",
-        fontFamily: '"Archivo Black", Manrope, sans-serif',
+        fontFamily,
         fontWeight: 400,
-        fontSize: Math.min(68, Math.max(30, window.innerWidth * 0.085)),
+        fontSize,
         src: image || DEFAULTS.image,
         fit: "cover",
         mediaPosition: [(state.settings.imagePosition?.x ?? 50) / 100, (state.settings.imagePosition?.y ?? 50) / 100],
@@ -378,7 +393,7 @@
         morphOnClick: true,
         intro: true,
         maxDevicePixelRatio: 1.5,
-        position: window.innerWidth < 700 ? [0.5, 0.31] : [0.38, 0.42],
+        position: [glassAnchorX, window.innerWidth < 700 ? 0.31 : 0.42],
         style: { width: "100%", height: "100%" }
       };
       state.glassRoot.render(React.createElement(FluidGlass, glassProps));
@@ -420,7 +435,7 @@
           loader.classList.add("is-leaving");
           timers.push(window.setTimeout(() => { if (active) loader.remove(); }, 650));
         }, 280));
-      }, 2000));
+      }, 7000));
     };
     const pump = () => {
       if (!active) return;
