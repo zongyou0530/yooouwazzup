@@ -322,8 +322,6 @@
         },
         style: { width: "100%", height: "100%" }
       }));
-      // Safety net: never leave the hero permanently blank if Lanyard's exit callback is missed.
-      revealFallbackTimer = window.setTimeout(revealGlass, 8000);
     } catch (error) {
       fallbackLanyard(error);
       revealGlass();
