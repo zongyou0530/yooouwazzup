@@ -26,7 +26,12 @@ function sendCardPreview(){
 function updateReflectionControls(){Object.keys(reflectionDefaults).forEach(key=>{const input=$("#reflect-"+key),output=$("#reflect-"+key+"-value");if(input&&output)output.textContent=String(Number(input.value));});sendCardPreview();}
 Object.keys(reflectionDefaults).forEach(key=>$("#reflect-"+key)?.addEventListener("input",updateReflectionControls));
 $("#reflect-reset")?.addEventListener("click",()=>{Object.entries(reflectionDefaults).forEach(([key,value])=>$("#reflect-"+key).value=value);updateReflectionControls()});
-$("#card-live-preview")?.addEventListener("load",sendCardPreview);
+const cardPreviewFrame=$("#card-live-preview");
+ cardPreviewFrame?.addEventListener("load",sendCardPreview);
+ window.addEventListener("message",event=>{
+  if(event.source!==cardPreviewFrame?.contentWindow||event.data?.type!=="yooouwazzup-card-preview-ready")return;
+  sendCardPreview();
+ });
 ["homepage-card-name","homepage-card-role"].forEach(id=>$("#"+id)?.addEventListener("input",sendCardPreview));
 
 
