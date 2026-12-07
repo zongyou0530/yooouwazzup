@@ -1240,3 +1240,14 @@ body>.detail-modal:has(>.detail-panel.gallery-panel) .gallery-stage,body>.detail
     filter: none;
   }
 }
+
+/* V3.6.19 — stop the interactive glass exactly where the hero-to-home transition begins. */
+#welcome.hero > .fluid-glass-stage {
+  height: calc(100% - clamp(300px, 46vh, 520px)) !important;
+  overflow: hidden !important;
+}
+@media (max-width: 700px) {
+  #welcome.hero > .fluid-glass-stage {
+    height: calc(100% - clamp(260px, 38vh, 400px)) !important;
+  }
+}
