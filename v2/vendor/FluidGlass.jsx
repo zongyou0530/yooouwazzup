@@ -557,6 +557,8 @@ const toMatrix = ([x, y, z, w]) => [
 
 const FluidGlass = ({
   text = 'Look closer.',
+  typewriter = false,
+  typewriterSpeed = 110,
   textColor,
   fontFamily,
   fontWeight = 600,
@@ -599,7 +601,10 @@ const FluidGlass = ({
 
   const cycle = Array.isArray(shapes) && shapes.length ? shapes.filter(name => SHAPES.includes(name)) : SHAPES;
   const settings = {
-    text: String(text ?? ''),
+    text: typewriter ? '' : String(text ?? ''),
+    typewriterText: String(text ?? ''),
+    typewriter: Boolean(typewriter),
+    typewriterSpeed: clamp(typewriterSpeed, 25, 500),
     textColor,
     fontFamily,
     fontWeight,
@@ -795,7 +800,7 @@ const FluidGlass = ({
         ctx.fillStyle = fill;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
-        if ('letterSpacing' in ctx) ctx.letterSpacing = `${-0.03 * px}px`;
+        if ('letterSpacing' in ctx) ctx.letterSpacing = `${0.035 * px}px`;
         const metrics = ctx.measureText('Hg');
         const ascent = metrics.actualBoundingBoxAscent || px * 0.72;
         const descent = metrics.actualBoundingBoxDescent || px * 0.2;
@@ -814,6 +819,34 @@ const FluidGlass = ({
       gl.generateMipmap(gl.TEXTURE_2D);
       textState.ready = Boolean(s.text.trim());
     };
+
+    let typewriterTimer = 0;
+    const startTypewriter = () => {
+      const s = settingsRef.current;
+      if (!s.typewriter || typewriterTimer) return;
+      const characters = Array.from(s.typewriterText);
+      let index = 0;
+      s.text = '';
+      textState.key = '';
+      drawText();
+      wakeRef.current?.();
+      typewriterTimer = window.setInterval(() => {
+        index = Math.min(index + 1, characters.length);
+        s.text = characters.slice(0, index).join('');
+        textState.key = '';
+        drawText();
+        wakeRef.current?.();
+        if (index >= characters.length) {
+          window.clearInterval(typewriterTimer);
+          typewriterTimer = 0;
+        }
+      }, s.typewriterSpeed);
+    };
+    const onGlassEnter = () => startTypewriter();
+    window.addEventListener('hero:glass-enter', onGlassEnter);
+    if (container.closest('.fluid-glass-stage')?.classList.contains('is-entering')) {
+      window.setTimeout(startTypewriter, 0);
+    }
 
     const releaseClip = () => {
       if (!media.clip) return;
@@ -1395,6 +1428,8 @@ const FluidGlass = ({
     return () => {
       disposed = true;
       cancelAnimationFrame(raf);
+      window.removeEventListener('hero:glass-enter', onGlassEnter);
+      if (typewriterTimer) window.clearInterval(typewriterTimer);
       wakeRef.current = null;
       resizeObserver.disconnect();
       intersection.disconnect();
