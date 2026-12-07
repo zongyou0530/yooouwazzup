@@ -95,6 +95,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 @media(max-width:600px){.shell{width:100%;padding:20px 15px 70px}.topbar{padding-bottom:17px}.intro{padding:28px 0 20px}.panel{padding:19px 16px;border-radius:14px}.panel-head{margin-bottom:18px}.panel-title{gap:9px}h2{font-size:17px}.cover-editor{grid-template-columns:1fr;gap:14px}.cover-controls{grid-template-columns:1fr 1fr;gap:14px}.cover-controls .field:last-of-type{grid-column:1/-1}.item{grid-template-columns:48px minmax(0,1fr) auto;gap:10px}.item img{width:48px;height:48px}.item .actions{gap:5px}.item .actions button{padding:7px 10px;min-height:32px}.actions button{min-height:36px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
+.card-live-preview{width:min(100%,390px);height:570px;overflow:hidden;border:1px solid var(--line-strong);border-radius:14px;background:radial-gradient(ellipse at 50% 35%,#202733 0%,#0b0e13 76%)}.card-live-preview iframe{display:block;width:100%;height:100%;border:0;background:transparent}
 .reflection-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:18px 0 8px}.reflection-controls .field{margin:0}.reflection-controls output{float:right;color:#a9b8cb;font-variant-numeric:tabular-nums}.reflection-controls input[type=range]{width:100%;accent-color:#9eafc4}@media(max-width:700px){.reflection-controls{grid-template-columns:1fr}}
 </style>
 </head>
@@ -151,6 +152,11 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
         <label class="field">反射環境圖片（PNG、JPG 或 WebP，最大 4 MB）<input id="card-reflection-image" type="file" accept="image/png,image/jpeg,image/webp"></label>
         <div class="cover-preview-frame" style="max-width:360px;aspect-ratio:16/9"><img id="card-reflection-preview" alt="卡片反射環境預覽"></div>
         <small id="card-reflection-current">尚未設定反射圖片</small>
+        <div class="subsection" style="padding:18px 0 0;margin-top:18px">
+          <h3>即時預覽</h3>
+          <p class="panel-description">移動下方參數時，預覽會同步更新；不需要先儲存。</p>
+          <div class="card-live-preview"><iframe id="card-live-preview" title="ReflectiveCard 即時預覽" src="v2/card-preview.html?v=3.6.1" loading="lazy"></iframe></div>
+        </div>
         <label class="field" style="display:flex;align-items:center;gap:9px"><input id="card-reflection-clear" type="checkbox" style="width:auto">清除反射圖片，恢復原本效果</label>
       </div>
       <div class="reflection-controls">
@@ -256,6 +262,6 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 <div class="footer-note">YOOOUWAZZUP / PRIVATE MANAGEMENT</div>
 </div>
 </div>
-<script src="scripts/admin.js?v=3.5.0"></script>
+<script src="scripts/admin.js?v=3.6.1"></script>
 </body>
 </html>
