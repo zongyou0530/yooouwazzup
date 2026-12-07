@@ -1251,3 +1251,25 @@ body>.detail-modal:has(>.detail-panel.gallery-panel) .gallery-stage,body>.detail
     height: calc(100% - clamp(260px, 38vh, 400px)) !important;
   }
 }
+
+
+/* V3.6.20 — keep FluidGlass full-viewport and move the lens above the hero fade instead of clipping its canvas. */
+#welcome.hero > .fluid-glass-stage {
+  height: 100% !important;
+  overflow: visible !important;
+}
+#welcome.hero > .fluid-glass-stage .fluid-glass,
+#welcome.hero > .fluid-glass-stage .fluid-glass__canvas {
+  overflow: visible !important;
+}
+
+
+/* V3.6.20 — keep FluidGlass full-viewport and move the lens above the hero fade instead of clipping its canvas. */
+#welcome.hero > .fluid-glass-stage {
+  height: 100% !important;
+  overflow: visible !important;
+}
+#welcome.hero > .fluid-glass-stage .fluid-glass,
+#welcome.hero > .fluid-glass-stage .fluid-glass__canvas {
+  overflow: visible !important;
+}
