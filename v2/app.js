@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.6.12";
+  const VERSION = "3.6.13";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -287,9 +287,14 @@
 
   async function mountLanyardHero() {
     let glassRevealed = false;
+    let revealFallbackTimer = 0;
     const revealGlass = () => {
       if (glassRevealed) return;
       glassRevealed = true;
+      if (revealFallbackTimer) {
+        window.clearTimeout(revealFallbackTimer);
+        revealFallbackTimer = 0;
+      }
       const glass = $("fluid-glass-root");
       if (glass) {
         glass.classList.add("is-entering");
@@ -318,6 +323,8 @@
         },
         style: { width: "100%", height: "100%" }
       }));
+      // Safety net: never leave the hero permanently blank if Lanyard's exit callback is missed.
+      revealFallbackTimer = window.setTimeout(revealGlass, 8000);
     } catch (error) {
       fallbackLanyard(error);
       revealGlass();
