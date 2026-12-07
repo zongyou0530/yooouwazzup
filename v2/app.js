@@ -336,7 +336,24 @@
     const zoom = Math.max(1, Math.min(2, Number(state.settings.imageZoom ?? 100) / 100));
     coverImage.style.objectPosition = x + "% " + y + "%";
     coverImage.style.transform = "scale(" + zoom + ")";
+    const coverMedia = coverImage.parentElement;
+    if (coverMedia) coverMedia.classList.remove("is-loaded");
+    coverImage.onload = null;
+    coverImage.onerror = null;
+    const revealCover = async () => {
+      if (coverImage.src !== new URL(src, document.baseURI).href) return;
+      if (typeof coverImage.decode === "function") {
+        try { await coverImage.decode(); } catch (_) { return; }
+      }
+      if (coverMedia) coverMedia.classList.add("is-loaded");
+    };
+    coverImage.onload = revealCover;
+    coverImage.onerror = () => {
+      if (coverMedia) coverMedia.classList.remove("is-loaded");
+    };
+    coverImage.decoding = "async";
     coverImage.src = src;
+    if (coverImage.complete && coverImage.naturalWidth > 0) revealCover();
   }
 
   async function welcome() {
