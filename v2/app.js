@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.5.9";
+  const VERSION = "3.6.0";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -265,21 +265,14 @@
       wrap(line).forEach((part, lineIndex) => ctx.fillText(part, 512, y + 35 + lineIndex * 58));
     });
 
-    ctx.strokeStyle = "rgba(119,113,102,.34)";
-    ctx.lineWidth = 2;
+    ctx.fillStyle = "#262722";
     ctx.beginPath();
-    ctx.moveTo(390, 1248);
-    ctx.lineTo(634, 1248);
-    ctx.stroke();
-    ctx.fillStyle = "#25231f";
-    ctx.font = '600 34px ' + serif;
-    ctx.fillText("GOT IT", 512, 1320);
-    ctx.strokeStyle = "rgba(37,35,31,.55)";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(424, 1360);
-    ctx.lineTo(600, 1360);
-    ctx.stroke();
+    ctx.roundRect(300, 1190, 424, 112, 56);
+    ctx.fill();
+    ctx.fillStyle = "#f5f2ea";
+    ctx.font = '500 36px ' + serif;
+    ctx.letterSpacing = "7px";
+    ctx.fillText("GOT IT", 512, 1248);
     return canvas;
   }
 
