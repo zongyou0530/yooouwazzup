@@ -483,6 +483,8 @@ const createSimulation = () => {
       hang: new THREE.Vector3()
     },
     grab: null,
+    detached: false,
+    exiting: false,
     turn: 0,
     twist: 0,
     twistRaw: 0,
@@ -532,7 +534,7 @@ const pushBody = (body, r, impulse) => {
 const solveSegment = (sim, i, h, physics) => {
   const { nodes, body } = sim;
   const a = nodes[i];
-  const wa = i === 0 ? 0 : NODE_WEIGHT;
+  const wa = i === 0 && !sim.detached ? 0 : NODE_WEIGHT;
   const last = i === JOINTS - 1;
   const r = scratch.g;
   let b = nodes[i + 1];
@@ -575,7 +577,7 @@ const placeHanging = (sim, layout, intro) => {
   nodes[0].copy(anchor);
   for (let i = 1; i <= JOINTS; i++) {
     nodes[i].copy(nodes[i - 1]);
-    if (intro) nodes[i].x += sim.rest;
+    if (intro) nodes[i].x -= sim.rest;
     else nodes[i].y -= sim.rest;
   }
   body.quaternion.identity();
@@ -592,6 +594,8 @@ const placeHanging = (sim, layout, intro) => {
     velocities[i].set(0, 0, 0);
   }
   sim.lengths.fill(sim.rest);
+  sim.detached = false;
+  sim.exiting = false;
   sim.turn = 0;
   sim.twist = 0;
   sim.twistRaw = 0;
@@ -625,6 +629,12 @@ const stepSimulation = (sim, dt, physics, time) => {
   const angularDrag = Math.exp(-physics.angularDrag * h);
 
   for (let s = 0; s < steps; s++) {
+    if (sim.detached) {
+      const anchorVelocity = velocities[0];
+      anchorVelocity.y -= physics.gravity * h;
+      previous[0].copy(nodes[0]);
+      nodes[0].addScaledVector(anchorVelocity, h);
+    }
     for (let i = 1; i < JOINTS; i++) {
       const v = velocities[i];
       v.y -= physics.gravity * h;
@@ -672,7 +682,7 @@ const stepSimulation = (sim, dt, physics, time) => {
       if (grab) solvePin(body, grab, pin);
     }
 
-    for (let i = 1; i < JOINTS; i++) {
+    for (let i = sim.detached ? 0 : 1; i < JOINTS; i++) {
       const v = velocities[i].subVectors(nodes[i], previous[i]).divideScalar(h).multiplyScalar(nodeDrag);
       v.multiplyScalar(1 / (1 + physics.nodeAir * v.length() * h));
     }
@@ -873,7 +883,7 @@ const Lanyard = ({
     const mouth = new THREE.Vector3();
     const tuck = new THREE.Vector3();
     const curve = new THREE.CatmullRomCurve3(controls, false, 'centripetal');
-    const view = { width: 1, height: 1 };
+    const view = { width: 1, height: 1, worldWidth: 1, worldHeight: 1 };
     let layout = cardLayout('portrait', 0.3);
     let applied = {};
     let strapScale = STRAP_WIDTH;
@@ -926,6 +936,8 @@ const Lanyard = ({
       const minimumWidth = layout.width / 0.72;
       if (viewHeight * aspect < minimumWidth) viewHeight = minimumWidth / aspect;
       const viewWidth = viewHeight * aspect;
+      view.worldWidth = viewWidth;
+      view.worldHeight = viewHeight;
       camera.aspect = aspect;
       camera.position.set(0, 0, viewHeight / 2 / Math.tan((FOV * Math.PI) / 360));
       camera.lookAt(0, 0, 0);
@@ -1150,6 +1162,10 @@ const Lanyard = ({
         placeHanging(sim, layout, false);
       }
       render();
+      if (sim.exiting && body.position.y - layout.height / 2 > view.worldHeight / 2 + 0.18) {
+        settingsRef.current.onExit?.();
+        return;
+      }
       const resting = sim.calm > 1.2 && !sim.grab && current.breeze === 0;
       if (visible && !resting) raf = requestAnimationFrame(tick);
     };
@@ -1170,6 +1186,16 @@ const Lanyard = ({
         ((event.clientX - rect.left) / rect.width) * 2 - 1,
         -((event.clientY - rect.top) / rect.height) * 2 + 1
       );
+      if (sim.grab && view.worldWidth > 0) {
+        const visibleLeft = Math.max(rect.left, 0);
+        const visibleRight = Math.min(rect.right, window.innerWidth);
+        const leftNdc = ((visibleLeft - rect.left) / rect.width) * 2 - 1;
+        const rightNdc = ((visibleRight - rect.left) / rect.width) * 2 - 1;
+        const halfCard = layout.width * 0.54;
+        const minNdc = leftNdc + (halfCard * 2) / view.worldWidth;
+        const maxNdc = rightNdc - (halfCard * 2) / view.worldWidth;
+        if (minNdc < maxNdc) pointer.x = clamp(pointer.x, minNdc, maxNdc);
+      }
       raycaster.setFromCamera(pointer, camera);
     };
 
@@ -1244,7 +1270,17 @@ const Lanyard = ({
         const action = actionPress;
         actionPress = null;
         canvas.releasePointerCapture?.(event.pointerId);
-        if (event.type === 'pointerup' && !action.moved && performance.now() - action.time < 700) settingsRef.current.onAction?.();
+        if (event.type === 'pointerup' && !action.moved && performance.now() - action.time < 700 && !sim.exiting) {
+          sim.exiting = true;
+          sim.detached = true;
+          sim.grab = null;
+          sim.velocities.forEach(velocity => velocity.set(-1.2, 17, 0));
+          sim.body.velocity.set(-1.8, 21, 0);
+          sim.body.angular.set(2.4, 0, 2.8);
+          sim.calm = 0;
+          start();
+          settingsRef.current.onAction?.();
+        }
         return;
       }
       if (!sim.grab) return;
