@@ -1273,3 +1273,13 @@ body>.detail-modal:has(>.detail-panel.gallery-panel) .gallery-stage,body>.detail
 #welcome.hero > .fluid-glass-stage .fluid-glass__canvas {
   overflow: visible !important;
 }
+
+/* V3.6.21 — move the personal reflective card below the hero transition zone. */
+#home.home .card-stage {
+  margin-top: 180px;
+}
+@media (max-width: 700px) {
+  #home.home .card-stage {
+    margin-top: 140px;
+  }
+}
