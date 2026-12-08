@@ -1219,12 +1219,22 @@ const Lanyard = ({
       const hit = pickCard();
       if (!hit) return;
       if (event.pointerType === 'touch') {
-        // Let the browser own vertical scrolling; a touch tap still activates GOT IT or flips the card.
+        // Keep vertical page scrolling native while allowing horizontal touch-drag on the card.
         if (hit.uv && hit.uv.y < 0.2) {
           actionPress = { x: event.clientX, y: event.clientY, time: performance.now(), moved: false };
-        } else {
-          press = { x: event.clientX, y: event.clientY, time: performance.now(), point: hit.point.clone() };
+          return;
         }
+        sim.grab = {
+          local: hit.point.clone().sub(sim.body.position).applyQuaternion(sim.body.quaternion.clone().invert()),
+          rotation: sim.body.quaternion.clone(),
+          reach: hit.distance,
+          from: hit.point.clone(),
+          target: hit.point.clone()
+        };
+        press = { x: event.clientX, y: event.clientY, time: performance.now(), point: hit.point.clone() };
+        canvas.setPointerCapture?.(event.pointerId);
+        setCursor('grabbing');
+        start();
         return;
       }
       if (hit.uv && hit.uv.y < 0.2) {
