@@ -800,6 +800,12 @@ const FluidGlass = ({
         }
         ctx.font = font(px);
         ctx.fillStyle = fill;
+        // Add a distinct, soft drop shadow to the homepage handle/title text.
+        // This is drawn into the text texture so it follows the Fluid Glass refraction.
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.88)';
+        ctx.shadowBlur = 16 * ratio;
+        ctx.shadowOffsetX = 0;
+        ctx.shadowOffsetY = 5 * ratio;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'alphabetic';
         if ('letterSpacing' in ctx) ctx.letterSpacing = `${0.035 * px}px`;
