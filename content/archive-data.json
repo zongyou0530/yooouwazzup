@@ -244,6 +244,18 @@
         "client": "",
         "services": [],
         "alt": ""
+      },
+      {
+        "id": "gallery-aaa53c1d",
+        "image": "assets/archive/cover-3f4b399f-9d3.jpg",
+        "caption": "SHIT!",
+        "title": "SHIT!",
+        "category": "",
+        "year": "2026",
+        "description": "注意拾金",
+        "client": "",
+        "services": [],
+        "alt": ""
       }
     ],
     "transition": "melt",
