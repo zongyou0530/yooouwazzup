@@ -751,7 +751,7 @@
       state.roots.push(folderRoot);
       folderRoot.render(React.createElement(FolderFloat, {
         label: "LINKS",
-        sublabel: "3 paths",
+        sublabel: "4 paths",
         trigger: "hover",
         ItemButton: SpecularButton,
         folderColor: "#3f3f46",
@@ -760,7 +760,8 @@
         items: [
           { label: "ABOUT ME", value: { action: "about" } },
           { label: "GAME HUB", value: { url: "https://zongyou0530.github.io/game-hub/" } },
-          { label: "GALLERY", value: { action: "gallery" } }
+          { label: "GALLERY", value: { action: "gallery" } },
+          { label: "片單", value: { url: "https://muse.ai/s/ji-lu-pian-dan-wei-du-xmxk6xsuxduxl56q/e6xKy_RHSCqpCqs7N00MsYPP1DnXKmWk288XIZSdx2A" } }
         ],
         onSelect: value => {
           if (value && value.action === "about") openAbout();
