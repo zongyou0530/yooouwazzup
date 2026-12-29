@@ -70,8 +70,7 @@ vec3 layer(sampler2D tex, vec2 p, float split, vec3 base) {
 vec3 slide(vec2 p, float offset, vec3 bg, sampler2D title, sampler2D product, vec3 metrics, float split) {
   float scale = min(1.0, aspect / 1.9);
   float unit = min(1.0, aspect * 0.8);
-  vec2 light = (p - vec2(0.5 - offset * 0.2, 0.30)) * vec2(aspect, 1.0);
-  vec3 color = bg + 0.094 * exp(-2.55 * dot(light, light));
+  vec3 color = bg;
 
   vec2 t = (p - vec2(0.5 - offset * 0.2422, 0.205 + 0.05 * (1.0 - scale) + 0.084 * abs(offset))) * vec2(aspect, 1.0);
   t.y += 0.07 * offset * t.x;
