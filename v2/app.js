@@ -1,6 +1,6 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const VERSION = "3.6.24";
+  const VERSION = "3.6.25";
   const SCRIPT_URL = document.currentScript?.src || new URL("app.js", window.location.href).href;
   const ASSET_BASE = new URL("./", SCRIPT_URL);
   const DEFAULTS = {
@@ -11,7 +11,8 @@
     cardReflection: { metalness: .035, roughness: .985, blurStrength: 18, shine: .025, glare: .008, bevel: 1.4, warp: .12, tiltStrength: 12 },
     introTitle: "公告",
     introText: "目前沒有公告。",
-    gallery: { items: [], transition: "melt", duration: 1.1, autoplay: false, autoplayDelay: 4 }
+    gallery: { items: [], transition: "melt", duration: 1.1, autoplay: false, autoplayDelay: 4 },
+    nowObsessed: { items: [] }
   };
   const state = {
     loaded: Object.create(null),
@@ -22,6 +23,8 @@
     about: {},
     aboutRoot: null,
     galleryRoot: null,
+    obsessedRoot: null,
+    nowObsessed: [],
     galleryLoadCleanup: null,
     galleryOpenToken: 0,
     galleryImageCache: new Set(),
@@ -51,6 +54,7 @@
       const data = await response.json();
       state.settings = { ...DEFAULTS, ...(data.homepage || {}), cardReflection: { ...DEFAULTS.cardReflection, ...(data.homepage?.cardReflection || {}) }, gallery: { ...DEFAULTS.gallery, ...(data.gallery || {}) } };
       state.about = data.pages?.about || {};
+      state.nowObsessed = Array.isArray(data.nowObsessed?.items) ? data.nowObsessed.items : [];
     } catch (error) {
       console.warn("Using default V2 homepage settings:", error);
     }
@@ -145,12 +149,13 @@
         ReflectiveCard: "window.__RB.ReflectiveCard = memo(ReflectiveCard);",
         FolderFloat: "window.__RB.FolderFloat = FolderFloat;",
         MorphSlider: "window.__RB.MorphSlider = MorphSlider;",
+        LiquidDrag: "window.__RB.LiquidDrag = LiquidDrag;",
         DomeGallery: "window.__RB.DomeGallery = DomeGallery;",
         Masonry: "window.__RB.Masonry = Masonry;",
         AnimatedContent: "window.__RB.AnimatedContent = AnimatedContent;"
       };
 
-      if (name === "FolderFloat" || name === "MorphSlider" || name === "DomeGallery") {
+      if (name === "FolderFloat" || name === "MorphSlider" || name === "DomeGallery" || name === "LiquidDrag") {
         source = source.replace(new RegExp("export default function " + name + "\\("), "function " + name + "(");
         source += "\n" + register[name];
       } else if (name === "Masonry") {
@@ -512,11 +517,12 @@
     window.setTimeout(() => {
       if (state.galleryRoot) { state.galleryRoot.unmount(); state.galleryRoot = null; }
       if (state.aboutRoot) { state.aboutRoot.unmount(); state.aboutRoot = null; }
-      $("detail-panel").classList.remove("gallery-panel", "about-panel", "watchlist-panel");
+      $("detail-panel").classList.remove("gallery-panel", "about-panel", "watchlist-panel", "obsessed-panel");
       $("watchlist-root").hidden = true;
       if ($("watch-modal")) { $("watch-modal").classList.remove("open"); $("watch-modal").setAttribute("aria-hidden", "true"); }
       document.body.style.overflow = "";
       modal.classList.remove("open", "closing", "gallery-opening");
+      $("detail-panel").style.background = "";
       if (state.detailModalParent) {
         state.detailModalParent.insertBefore(modal, state.detailModalNextSibling);
         state.detailModalParent = null;
@@ -526,10 +532,66 @@
     }, 440);
   }
 
+  async function openObsessedDetail(item) {
+    stopGalleryPreload();
+    if (state.galleryRoot) { state.galleryRoot.unmount(); state.galleryRoot = null; }
+    if (state.aboutRoot) { state.aboutRoot.unmount(); state.aboutRoot = null; }
+    const panel = $("detail-panel");
+    panel.classList.remove("about-panel", "gallery-panel", "watchlist-panel");
+    panel.classList.add("obsessed-panel");
+    panel.style.background = item.background || "#171923";
+    $("modal-title").textContent = "";
+    $("modal-content").hidden = false;
+    $("modal-content").replaceChildren();
+
+    try {
+      await component("SpecularButton");
+      mountButton("detail-home-root", homeIcon(), closeDetail, {
+        className: "detail-home-button", size: "md", radius: 999,
+        "aria-label": "回到首頁", title: "回到首頁"
+      });
+      const article = document.createElement("article");
+      article.className = "obsessed-detail";
+      article.style.color = item.color || "#f4f5f7";
+      const visual = document.createElement("div");
+      visual.className = "obsessed-detail__visual";
+      const image = document.createElement("img");
+      image.src = resolveImage(item.image);
+      image.alt = item.title || "";
+      image.draggable = false;
+      visual.append(image);
+      const copy = document.createElement("div");
+      copy.className = "obsessed-detail__copy";
+      const eyebrow = document.createElement("span");
+      eyebrow.className = "obsessed-detail__eyebrow";
+      eyebrow.textContent = "NOW OBSESSED";
+      const heading = document.createElement("h1");
+      heading.textContent = item.title || "";
+      const subtitle = document.createElement("p");
+      subtitle.className = "obsessed-detail__subtitle";
+      subtitle.textContent = item.subtitle || "";
+      const description = document.createElement("p");
+      description.className = "obsessed-detail__description";
+      description.textContent = item.description || "";
+      copy.append(eyebrow, heading);
+      if (item.subtitle) copy.append(subtitle);
+      if (item.description) copy.append(description);
+      article.append(visual, copy);
+      $("modal-content").append(article);
+      $("detail-modal").classList.add("open");
+      $("detail-modal").setAttribute("aria-hidden", "false");
+    } catch (error) {
+      console.error("Now Obsessed detail failed:", error);
+      $("modal-content").textContent = "NOW OBSESSED 詳情載入失敗，請稍後再試。";
+      $("detail-modal").classList.add("open");
+      $("detail-modal").setAttribute("aria-hidden", "false");
+    }
+  }
+
   async function openAbout() {
     stopGalleryPreload();
     if (state.galleryRoot) { state.galleryRoot.unmount(); state.galleryRoot = null; }
-    $("detail-panel").classList.remove("gallery-panel", "watchlist-panel");
+    $("detail-panel").classList.remove("gallery-panel", "watchlist-panel", "obsessed-panel");
     $("watchlist-root").hidden = true;
     $("modal-content").hidden = false;
     $("detail-panel").classList.add("about-panel");
@@ -654,7 +716,7 @@
     stopGalleryPreload();
     if (state.galleryRoot) { state.galleryRoot.unmount(); state.galleryRoot = null; }
     if (state.aboutRoot) { state.aboutRoot.unmount(); state.aboutRoot = null; }
-    $("detail-panel").classList.remove("about-panel", "gallery-panel");
+    $("detail-panel").classList.remove("about-panel", "gallery-panel", "obsessed-panel");
     $("detail-panel").classList.add("watchlist-panel");
     $("modal-title").textContent = "";
     $("modal-content").hidden = true;
@@ -737,12 +799,46 @@
     }
 
     // Load the remaining homepage components separately from the card.
-    const [folderResult, buttonResult] = await Promise.allSettled([
+    const obsessedItems = state.nowObsessed
+      .filter(item => item && item.visible !== false && item.title && item.image)
+      .map(item => ({ ...item, image: resolveImage(item.image) }));
+    const [folderResult, buttonResult, obsessedResult] = await Promise.allSettled([
       component("FolderFloat"),
-      component("SpecularButton")
+      component("SpecularButton"),
+      obsessedItems.length ? component("LiquidDrag") : Promise.resolve(null)
     ]);
     const FolderFloat = folderResult.status === "fulfilled" ? folderResult.value : null;
     const SpecularButton = buttonResult.status === "fulfilled" ? buttonResult.value : null;
+    const LiquidDrag = obsessedResult.status === "fulfilled" ? obsessedResult.value : null;
+    const obsessedStage = $("now-obsessed-stage");
+    if (obsessedItems.length && LiquidDrag && obsessedStage && $("now-obsessed-root")) {
+      obsessedStage.hidden = false;
+      state.obsessedRoot = ReactDOM.createRoot($("now-obsessed-root"));
+      state.roots.push(state.obsessedRoot);
+      state.obsessedRoot.render(React.createElement(LiquidDrag, {
+        items: obsessedItems,
+        initialIndex: 0,
+        duration: .85,
+        dragSensitivity: 1,
+        distortion: 1,
+        dispersion: 1,
+        shine: 1,
+        titleSize: 1,
+        imageSize: 1,
+        rotateImages: false,
+        fontFamily: '"Cormorant Garamond", "Noto Serif TC", serif',
+        fontWeight: 600,
+        maxDpr: 1.6,
+        draggable: true,
+        keyboard: true,
+        showArrows: true,
+        loop: true,
+        ariaLabel: "Now Obsessed",
+        onItemClick: item => openObsessedDetail(item)
+      }));
+    } else if (obsessedItems.length) {
+      console.error("NOW OBSESSED component failed:", obsessedResult.reason);
+    }
     if (folderResult.status === "rejected") console.error("V2 FolderFloat failed:", folderResult.reason);
     if (buttonResult.status === "rejected") console.error("V2 SpecularButton failed:", buttonResult.reason);
 
