@@ -122,29 +122,57 @@ void main() {
 const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
 function makeProgram(gl) {
   const program = gl.createProgram();
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, vertex],
-    [gl.FRAGMENT_SHADER, fragment]
+  if (!program) throw new Error('WebGL could not create a shader program.');
+  const shaders = [];
+  for (const [type, source, label] of [
+    [gl.VERTEX_SHADER, vertex, 'vertex'],
+    [gl.FRAGMENT_SHADER, fragment, 'fragment']
   ]) {
     const shader = gl.createShader(type);
+    if (!shader) throw new Error('WebGL could not create the ' + label + ' shader.');
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+      const log = gl.getShaderInfoLog(shader) || 'Unknown ' + label + ' shader compile error.';
+      gl.deleteShader(shader);
+      shaders.forEach(item => gl.deleteShader(item));
+      gl.deleteProgram(program);
+      throw new Error(label + ' shader: ' + log);
+    }
     gl.attachShader(program, shader);
-    gl.deleteShader(shader);
+    shaders.push(shader);
   }
   gl.linkProgram(program);
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    const log = gl.getProgramInfoLog(program) || 'Unknown WebGL program link error.';
+    shaders.forEach(shader => gl.deleteShader(shader));
     gl.deleteProgram(program);
-    return null;
+    throw new Error('WebGL program link: ' + log);
   }
+  shaders.forEach(shader => gl.deleteShader(shader));
   gl.useProgram(program);
   return program;
 }
 function createRenderer(canvas, items, refresh) {
-  const context = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false });
-  if (!context) return null;
+  let context;
+  try {
+    context = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
+  } catch (error) {
+    console.error('[LiquidDrag] WebGL2 context creation failed:', error);
+    return null;
+  }
+  if (!context) {
+    console.error('[LiquidDrag] WebGL2 is unavailable in this browser or has been blocked.');
+    return null;
+  }
   const gl = context;
-  const program = makeProgram(gl);
+  let program;
+  try {
+    program = makeProgram(gl);
+  } catch (error) {
+    console.error('[LiquidDrag] Shader initialization failed:', error);
+    return null;
+  }
   if (!program) return null;
   const uniforms = {};
   for (const key of [
@@ -222,21 +250,29 @@ function createRenderer(canvas, items, refresh) {
     image.crossOrigin = 'anonymous';
     image.decoding = 'async';
     image.onload = () => {
-      const side = Math.round(clamp(canvas.width * 1.25, 768, 1280));
-      buffer.width = buffer.height = side;
-      const scale = (0.8 * side) / Math.max(image.naturalWidth, image.naturalHeight * 1.5);
-      const w = image.naturalWidth * scale,
-        h = image.naturalHeight * scale;
-      ctx.shadowColor = 'rgba(0,0,0,0.28)';
-      ctx.shadowBlur = side * 0.045;
-      ctx.shadowOffsetY = side * 0.024;
-      ctx.drawImage(image, (side - w) / 2, (side - h) / 2, w, h);
-      ctx.shadowBlur = side * 0.012;
-      ctx.shadowOffsetY = side * 0.013;
-      ctx.shadowColor = 'rgba(0,0,0,0.18)';
-      ctx.drawImage(image, (side - w) / 2, (side - h) / 2, w, h);
-      upload(entry.product);
-      entry.ready = true;
+      try {
+        const side = Math.round(clamp(canvas.width * 1.25, 768, 1280));
+        buffer.width = buffer.height = side;
+        const scale = (0.8 * side) / Math.max(image.naturalWidth, image.naturalHeight * 1.5);
+        const w = image.naturalWidth * scale,
+          h = image.naturalHeight * scale;
+        ctx.shadowColor = 'rgba(0,0,0,0.28)';
+        ctx.shadowBlur = side * 0.045;
+        ctx.shadowOffsetY = side * 0.024;
+        ctx.drawImage(image, (side - w) / 2, (side - h) / 2, w, h);
+        ctx.shadowBlur = side * 0.012;
+        ctx.shadowOffsetY = side * 0.013;
+        ctx.shadowColor = 'rgba(0,0,0,0.18)';
+        ctx.drawImage(image, (side - w) / 2, (side - h) / 2, w, h);
+        upload(entry.product);
+        entry.ready = true;
+        refresh();
+      } catch (error) {
+        console.error('[LiquidDrag] Image texture upload failed:', items[index]?.image, error);
+      }
+    };
+    image.onerror = () => {
+      console.error('[LiquidDrag] Image failed to load:', items[index]?.image);
       refresh();
     };
     image.src = items[index].image;
@@ -244,6 +280,7 @@ function createRenderer(canvas, items, refresh) {
   }
   function remove(entry, index) {
     entry.image.onload = null;
+    entry.image.onerror = null;
     gl.deleteTexture(entry.title);
     gl.deleteTexture(entry.product);
     cache.delete(index);
