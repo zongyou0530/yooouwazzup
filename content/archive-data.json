@@ -275,6 +275,17 @@
         "image": "assets/archive/cover-dd838bc5-202.png",
         "imageScale": 1.5,
         "visible": true
+      },
+      {
+        "id": "obsessed-a59f2545",
+        "title": "神樂缽",
+        "subtitle": "カグラバチ",
+        "description": "",
+        "background": "#b7dfe7",
+        "color": "#171923",
+        "image": "assets/archive/cover-986234cf-508.png",
+        "imageScale": 1.5,
+        "visible": true
       }
     ]
   }
