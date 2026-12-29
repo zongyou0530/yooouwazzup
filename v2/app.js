@@ -810,7 +810,7 @@
     const SpecularButton = buttonResult.status === "fulfilled" ? buttonResult.value : null;
     const LiquidDrag = obsessedResult.status === "fulfilled" ? obsessedResult.value : null;
     const obsessedStage = $("now-obsessed-stage");
-    if (obsessedItems.length && LiquidDrag && $("now-obsessed-root")) {
+    if (obsessedItems.length && LiquidDrag && obsessedStage && $("now-obsessed-root")) {
       obsessedStage.hidden = false;
       state.obsessedRoot = ReactDOM.createRoot($("now-obsessed-root"));
       state.roots.push(state.obsessedRoot);
