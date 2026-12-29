@@ -97,6 +97,13 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 
 .card-live-preview{width:min(100%,390px);height:570px;overflow:hidden;border:1px solid var(--line-strong);border-radius:14px;background:radial-gradient(ellipse at 50% 35%,#202733 0%,#0b0e13 76%)}.card-live-preview iframe{display:block;width:100%;height:100%;border:0;background:transparent}
 .reflection-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px;margin:18px 0 8px}.reflection-controls .field{margin:0}.reflection-controls output{float:right;color:#a9b8cb;font-variant-numeric:tabular-nums}.reflection-controls input[type=range]{width:100%;accent-color:#9eafc4}@media(max-width:700px){.reflection-controls{grid-template-columns:1fr}}
+
+.obsessed-admin-preview{position:relative;width:100%;max-width:760px;aspect-ratio:1.9;min-height:230px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:20px;border:1px solid var(--line-strong);border-radius:12px;background:#b7dfe7;color:#171923}
+.obsessed-admin-preview>span{font:10px ui-monospace,monospace;letter-spacing:.2em;opacity:.7}
+.obsessed-admin-preview>strong{position:relative;z-index:1;margin-top:14px;font:600 clamp(25px,5vw,46px)/1.1 "Cormorant Garamond","Noto Serif TC",serif}
+.obsessed-admin-preview>small{position:relative;z-index:1;margin-top:6px;font:10px ui-monospace,monospace;letter-spacing:.15em}
+.obsessed-admin-preview>img{position:absolute;z-index:2;inset:16% 10% 3%;width:80%;height:81%;object-fit:contain;pointer-events:none;filter:drop-shadow(0 12px 14px #0003)}
+@media(max-width:600px){.obsessed-admin-preview{min-height:210px;aspect-ratio:1.45}}
 </style>
 </head>
 <body>
@@ -120,10 +127,11 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   <p class="sidebar-label">MANAGE BY SITE ORDER</p>
   <nav>
     <a href="#homepage-panel"><span>01</span>首頁</a>
-    <a href="#about-panel"><span>02</span>About ME</a>
-    <a href="#gallery-panel"><span>03</span>Gallery</a>
-    <a href="#watch-panel"><span>04</span>Watchlist</a>
-    <a href="#background-panel"><span>05</span>背景元素</a>
+    <a href="#obsessed-panel"><span>02</span>Now Obsessed</a>
+    <a href="#about-panel"><span>03</span>About ME</a>
+    <a href="#gallery-panel"><span>04</span>Gallery</a>
+    <a href="#watch-panel"><span>05</span>Watchlist</a>
+    <a href="#background-panel"><span>06</span>背景元素</a>
   </nav>
 </aside>
 <main class="content">
@@ -186,8 +194,37 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
   </div>
 </section>
 
+<section class="panel" id="obsessed-panel">
+  <div class="panel-head"><div><div class="panel-number">02 / NOW OBSESSED</div><h2>Now Obsessed</h2><p class="panel-description">管理首頁的近期著迷主題。每個主題會以單色背景、標題文字與透明 PNG 呈現，拖曳切換，點擊主視覺開啟詳情。</p></div><button type="button" id="obsessed-new">新增主題</button></div>
+  <div id="obsessed-admin-list"></div>
+  <div class="subsection">
+    <h3 id="obsessed-editor-title">新增主題</h3>
+    <form id="obsessed-form">
+      <input id="obsessed-id" type="hidden">
+      <label class="field">主標題<input id="obsessed-title" maxlength="80" required placeholder="JOJO"></label>
+      <label class="field">副標題<input id="obsessed-subtitle" maxlength="120" placeholder="GOLDEN WIND"></label>
+      <label class="field">詳細介紹<textarea id="obsessed-description" maxlength="1200" rows="4" placeholder="寫下最近著迷的原因、作品介紹或備註。"></textarea></label>
+      <div class="reflection-controls">
+        <label class="field">背景顏色<input id="obsessed-background" type="color" value="#b7dfe7"></label>
+        <label class="field">標題文字顏色<input id="obsessed-color" type="color" value="#171923"></label>
+        <label class="field">主視覺大小 <output id="obsessed-scale-value">1.00</output><input id="obsessed-scale" type="range" min="0.65" max="1.5" step="0.01" value="1"></label>
+      </div>
+      <label class="field">透明 PNG 主視覺（最大 4 MB）<input id="obsessed-image" type="file" accept="image/png"><small id="obsessed-image-current">請使用去背 PNG，才能呈現透明圖層效果。</small></label>
+      <label class="field" style="display:flex;align-items:center;gap:9px"><input id="obsessed-visible" type="checkbox" checked style="width:auto">在首頁顯示這個主題</label>
+      <div id="obsessed-preview" class="obsessed-admin-preview">
+        <span id="obsessed-preview-title">NOW OBSESSED</span>
+        <strong id="obsessed-preview-name">JOJO</strong>
+        <small id="obsessed-preview-subtitle">GOLDEN WIND</small>
+        <img id="obsessed-preview-image" alt="">
+      </div>
+      <div class="actions"><button type="submit" id="obsessed-submit">儲存主題</button><button type="button" class="secondary" id="obsessed-cancel">取消</button></div>
+    </form>
+    <p id="obsessed-status" class="notice" role="status"></p>
+  </div>
+</section>
+
 <section class="panel" id="about-panel">
-  <div class="panel-head"><div><div class="panel-number">02 / ABOUT</div><h2>About ME</h2><p class="panel-description">管理個人介紹頁面的標題、開頭與段落內容。</p></div></div>
+  <div class="panel-head"><div><div class="panel-number">03 / ABOUT</div><h2>About ME</h2><p class="panel-description">管理個人介紹頁面的標題、開頭與段落內容。</p></div></div>
   <label class="field">標題<input id="about-title" maxlength="80"></label>
   <label class="field">開頭介紹<textarea id="about-lead" maxlength="500"></textarea></label>
   <label class="field">內文（每行一段）<textarea id="about-paragraphs" rows="5"></textarea></label>
@@ -195,7 +232,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 </section>
 
 <section class="panel" id="gallery-panel">
-  <div class="panel-head"><div><div class="panel-number">03 / GALLERY</div><h2>Gallery</h2><p class="panel-description">新增、修改或刪除 Gallery 中的圖片與作品說明。</p></div></div>
+  <div class="panel-head"><div><div class="panel-number">04 / GALLERY</div><h2>Gallery</h2><p class="panel-description">新增、修改或刪除 Gallery 中的圖片與作品說明。</p></div></div>
   <form id="gallery-form">
     <h3 id="gallery-editor-title">新增 Gallery 作品</h3>
     <label class="field">作品圖片（PNG、JPG 或 WebP，最大 4 MB）<input id="gallery-image" type="file" accept="image/png,image/jpeg,image/webp"></label>
@@ -214,7 +251,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 </section>
 
 <section class="panel" id="watch-panel">
-  <div class="panel-head"><div><div class="panel-number">04 / WATCHLIST</div><h2>Watchlist</h2><p class="panel-description">管理收藏作品、觀看進度、評分與封面。</p></div><button type="button" id="new-watch">新增作品</button></div>
+  <div class="panel-head"><div><div class="panel-number">05 / WATCHLIST</div><h2>Watchlist</h2><p class="panel-description">管理收藏作品、觀看進度、評分與封面。</p></div><button type="button" id="new-watch">新增作品</button></div>
   <div id="watch-admin-list"></div>
   <div id="watch-editor" class="hidden">
     <h3 id="watch-editor-title">新增作品</h3>
@@ -241,7 +278,7 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 </section>
 
 <section class="panel" id="background-panel">
-  <div class="panel-head"><div><div class="panel-number">05 / BACKGROUND</div><h2>背景元素</h2><p class="panel-description">管理首頁背景中漂浮的裝飾圖片。</p></div></div>
+  <div class="panel-head"><div><div class="panel-number">06 / BACKGROUND</div><h2>背景元素</h2><p class="panel-description">管理首頁背景中漂浮的裝飾圖片。</p></div></div>
   <div class="subsection">
     <div class="subsection-head"><h3>新增背景元素</h3></div>
     <form id="upload-form">
@@ -262,6 +299,6 @@ hr{border:0;border-top:1px solid var(--line);margin:24px 0}
 <div class="footer-note">YOOOUWAZZUP / PRIVATE MANAGEMENT</div>
 </div>
 </div>
-<script src="scripts/admin.js?v=3.6.3"></script>
+<script src="scripts/admin.js?v=3.6.25"></script>
 </body>
 </html>
