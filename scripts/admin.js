@@ -120,7 +120,7 @@ function renderObsessedItems(){
   const edit=document.createElement("button");edit.type="button";edit.className="secondary";edit.textContent="編輯";edit.onclick=()=>editObsessed(item.id);
   const up=document.createElement("button");up.type="button";up.className="secondary";up.textContent="↑";up.disabled=index===0;up.setAttribute("aria-label","向上排序");up.onclick=()=>moveObsessed(index,-1);
   const down=document.createElement("button");down.type="button";down.className="secondary";down.textContent="↓";down.disabled=index===items.length-1;down.setAttribute("aria-label","向下排序");down.onclick=()=>moveObsessed(index,1);
-  const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="刪除";del.onclick=async()=>{if(!confirm("確定刪除「"+item.title+"」？"))return;await saveArchive("NOW OBSESSED",latest=>{latest.nowObsessed=latest.nowObsessed||{items:[]};latest.nowObsessed.items=(latest.nowObsessed.items||[]).filter(x=>x.id!==item.id)});if(obsessedEditId===item.id)resetObsessedForm()};
+  const del=document.createElement("button");del.type="button";del.className="danger";del.textContent="刪除";del.onclick=async()=>{if(!confirm("確定刪除「"+item.title+"」？"))return;await saveArchive("NOW OBSESSED",latest=>{latest.nowObsessed=latest.nowObsessed||{items:[]};latest.nowObsessed.items=(latest.nowObsessed.items||[]).filter(x=>x.id!==item.id)});$("#obsessed-status").textContent=$("#archive-status").textContent;if(obsessedEditId===item.id)resetObsessedForm()};
   actions.append(edit,up,down,del);row.append(img,copy,actions);host.append(row);
  });
 }
@@ -143,6 +143,7 @@ async function moveObsessed(index,step){
   const target=index+step;if(target<0||target>=items.length)return;
   [items[index],items[target]]=[items[target],items[index]];
  });
+ $("#obsessed-status").textContent=$("#archive-status").textContent;
 }
 ["obsessed-title","obsessed-subtitle","obsessed-background","obsessed-color","obsessed-scale"].forEach(id=>$("#"+id)?.addEventListener("input",updateObsessedPreview));
 $("#obsessed-image")?.addEventListener("change",()=>{
@@ -172,7 +173,8 @@ $("#obsessed-form")?.addEventListener("submit",async e=>{
   latest.nowObsessed=latest.nowObsessed||{items:[]};latest.nowObsessed.items=latest.nowObsessed.items||[];
   const index=latest.nowObsessed.items.findIndex(x=>x.id===id);if(index>=0)latest.nowObsessed.items[index]=next;else latest.nowObsessed.items.push(next);
  });
- resetObsessedForm();
+ const savedMessage=$("#archive-status").textContent;
+ resetObsessedForm();$("#obsessed-status").textContent=savedMessage;
 });
 
 async function start(){if(!token)return;try{await request("/api/me");login.classList.add("hidden");app.classList.remove("hidden");const results=await Promise.allSettled([load(),loadArchive()]);if(results[0].status==="rejected")status.textContent="背景元素載入失敗："+results[0].reason.message;if(results[1].status==="rejected")$("#archive-status").textContent="網站設定載入失敗："+results[1].reason.message}catch(e){if(e.status===401){sessionStorage.removeItem("yooouwazzup-admin-token");token=null}$("#login-error").textContent=e.message;$("#login-error").classList.remove("hidden")}}
