@@ -125,6 +125,7 @@ function renderObsessedItems(){
  });
 }
 function editObsessed(id){
+ if(obsessedImageUrl){URL.revokeObjectURL(obsessedImageUrl);obsessedImageUrl=""}
  const item=(archive?.nowObsessed?.items||[]).find(x=>x.id===id);if(!item)return;
  obsessedEditId=id;obsessedImageCurrent=item.image||"";
  $("#obsessed-id").value=item.id;$("#obsessed-title").value=item.title||"";$("#obsessed-subtitle").value=item.subtitle||"";
