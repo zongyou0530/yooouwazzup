@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#090a0d">
   <title>This is Zongyou, welcome.</title>
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="styles.css?v=3.6.22">
+  <link rel="stylesheet" href="styles.css?v=3.6.23">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Noto+Serif+TC:wght@400;500;600;700&family=Special+Elite&display=swap" rel="stylesheet">
@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="vendor/ReflectiveCard.css?v=2.5.0">
   <link rel="stylesheet" href="vendor/FolderFloat.css?v=2.9.4">
   <link rel="stylesheet" href="vendor/DomeGallery.css?v=3.0.3">
+  <link rel="stylesheet" href="vendor/LiquidDrag.css?v=3.6.23">
   <link rel="stylesheet" href="vendor/Masonry.css?v=2.7.0">
   <link rel="stylesheet" href="typography.css?v=2.9.3">
   <link rel="stylesheet" href="../watchlist.css?v=3.1.4">
@@ -31,6 +32,13 @@
 
     <section id="home" class="home">
       <div class="home-content">
+        <section id="now-obsessed-stage" class="now-obsessed-stage" aria-labelledby="now-obsessed-heading" hidden>
+          <div class="now-obsessed-heading">
+            <span>RECENT INTERESTS</span>
+            <h2 id="now-obsessed-heading">NOW OBSESSED</h2>
+          </div>
+          <div id="now-obsessed-root" class="now-obsessed-root"></div>
+        </section>
         <div class="card-stage">
           <div id="reflective-card-root" class="reflective-card-root"></div>
         </div>
@@ -95,6 +103,6 @@
   <script defer src="vendor/react-dom.production.min.js"></script>
   <script defer src="vendor/babel.min.js"></script>
   <script defer src="vendor/matter.min.js"></script>
-  <script defer src="app.js?v=3.6.22"></script>
+  <script defer src="app.js?v=3.6.23"></script>
 </body>
 </html>
