@@ -262,5 +262,8 @@
     "duration": 1.1,
     "autoplay": true,
     "autoplayDelay": 4
+  },
+  "nowObsessed": {
+    "items": []
   }
 }
