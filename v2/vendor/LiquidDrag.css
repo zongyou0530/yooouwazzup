@@ -106,3 +106,21 @@
 
 /* The host controls the stage size; keep the original component's internal layout. */
 .now-obsessed-root .liquid-drag { aspect-ratio: auto; }
+
+/* Interactive degraded mode: never leave the fallback artwork inert if WebGL2 is blocked. */
+.liquid-drag__fallback {
+  transition: transform 220ms cubic-bezier(.2,.75,.25,1);
+  will-change: transform;
+}
+.liquid-drag__fallback[aria-hidden="true"] {
+  pointer-events: none;
+}
+@keyframes liquid-fallback-enter {
+  from { opacity: .45; filter: blur(5px); transform: translate3d(18px, 0, 0) scale(.985); }
+  to { opacity: 1; filter: blur(0); transform: translate3d(0, 0, 0) scale(1); }
+}
+.liquid-drag__fallback span,
+.liquid-drag__fallback img {
+  animation: liquid-fallback-enter 260ms cubic-bezier(.2,.75,.25,1) both;
+}
+.liquid-drag__arrow { z-index: 3; }
