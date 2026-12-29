@@ -264,6 +264,18 @@
     "autoplayDelay": 4
   },
   "nowObsessed": {
-    "items": []
+    "items": [
+      {
+        "id": "obsessed-d9434529",
+        "title": "JoJo's Bizarre Adventure",
+        "subtitle": "Golden Wind",
+        "description": "",
+        "background": "#ffe95c",
+        "color": "#ff006f",
+        "image": "assets/archive/cover-dd838bc5-202.png",
+        "imageScale": 1.5,
+        "visible": true
+      }
+    ]
   }
 }
