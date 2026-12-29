@@ -503,8 +503,11 @@ export default function LiquidDrag({
       if (!e.isPrimary || e.button !== 0 || !latest.current.draggable || count < 2 || e.target.closest('button'))
         return;
       const bounds = host.getBoundingClientRect();
-      host.setPointerCapture(e.pointerId);
+      try { host.setPointerCapture(e.pointerId); } catch (error) {
+        console.warn('[LiquidDrag] Pointer capture unavailable; continuing with local pointer events.', error);
+      }
       host.style.cursor = 'grabbing';
+      host.style.setProperty('--liquid-drag-x', '0px');
       host.focus({ preventScroll: true });
       drag = { id: e.pointerId, x: e.clientX, y: e.clientY, origin: position, time: e.timeStamp, speed: 0, bounds };
       tween = null;
@@ -523,6 +526,13 @@ export default function LiquidDrag({
       drag.time = e.timeStamp;
       pointerY = clamp((e.clientY - bounds.top) / bounds.height, 0, 1);
       target = next;
+      if (!renderer) {
+        const fallbackLayer = host.querySelector('.liquid-drag__fallback');
+        if (fallbackLayer) {
+          fallbackLayer.style.transition = 'none';
+          fallbackLayer.style.transform = `translate3d(${e.clientX - x}px, 0, 0) scale(.985)`;
+        }
+      }
       refresh();
     }
     function up(e) {
@@ -532,9 +542,11 @@ export default function LiquidDrag({
       if (e.type === 'pointerup' && moved < 8) {
         drag = null;
         host.style.cursor = latest.current.draggable ? 'grab' : '';
+        host.style.setProperty('--liquid-drag-x', '0px');
         latest.current.onItemClick?.(slides[selected], selected);
         return;
       }
+      if (!renderer) host.style.setProperty('--liquid-drag-x', '0px');
       const delta = target - origin;
       const flick = e.timeStamp - time < 100 && Math.abs(speed) > 0.55 && Math.abs(delta) > 0.025;
       const advance = e.type === 'pointerup' && (Math.abs(delta) > 0.15 || flick);
@@ -617,7 +629,7 @@ export default function LiquidDrag({
         style={{ visibility: fallback ? 'hidden' : 'visible' }}
       />
       {fallback && (
-        <div className="liquid-drag__fallback" aria-hidden="true">
+        <div key={index} className="liquid-drag__fallback" aria-hidden="true">
           <span
             style={{
               fontFamily,
