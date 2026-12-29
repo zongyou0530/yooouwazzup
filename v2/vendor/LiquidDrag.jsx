@@ -1,3 +1,9 @@
+/*
+ * LiquidDrag adapted from React Bits by David Haz.
+ * Source: https://github.com/DavidHDev/react-bits
+ * License: MIT + Commons Clause; see LiquidDrag-LICENSE.md.
+ * Local adaptation: click-to-open detail callback for NOW OBSESSED.
+ */
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import './LiquidDrag.css';
