@@ -1295,3 +1295,112 @@ body>.detail-modal:has(>.detail-panel.gallery-panel) .gallery-stage,body>.detail
   inset: -4px 0 !important;
   height: calc(100% + 8px) !important;
 }
+
+
+/* NOW OBSESSED — a single landscape canvas for the Liquid Drag sequence. */
+.now-obsessed-stage {
+  width: 100%;
+  margin: 0 auto 34px;
+  padding: 34px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.now-obsessed-heading {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  color: #9aa3ad;
+  font: 10px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: .2em;
+}
+.now-obsessed-heading h2 {
+  margin: 0;
+  color: #f1f2f4;
+  font: 500 clamp(17px, 2.2vw, 23px)/1.2 "Cormorant Garamond", "Noto Serif TC", serif;
+  letter-spacing: .11em;
+}
+.now-obsessed-root {
+  width: 100%;
+  height: clamp(260px, 50vw, 520px);
+  max-height: 560px;
+  overflow: hidden;
+  border-radius: 2px;
+  isolation: isolate;
+}
+.now-obsessed-root .liquid-drag {
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.now-obsessed-root .liquid-drag__arrow {
+  opacity: .72;
+}
+.now-obsessed-root .liquid-drag__arrow:hover {
+  opacity: 1;
+}
+.obsessed-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, .85fr);
+  gap: clamp(22px, 4vw, 42px);
+  align-items: center;
+  min-height: 420px;
+  color: #f4f5f7;
+}
+.obsessed-detail__visual {
+  min-height: 260px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: transparent;
+}
+.obsessed-detail__visual img {
+  display: block;
+  width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+  filter: drop-shadow(0 18px 24px #0004);
+}
+.obsessed-detail__copy { min-width: 0; }
+.obsessed-detail__eyebrow {
+  display: block;
+  margin-bottom: 18px;
+  font: 10px/1.5 ui-monospace, monospace;
+  letter-spacing: .2em;
+  opacity: .65;
+}
+.obsessed-detail__copy h1 {
+  margin: 0;
+  font: 500 clamp(30px, 5vw, 54px)/1.08 "Cormorant Garamond", "Noto Serif TC", serif;
+  letter-spacing: .015em;
+  overflow-wrap: anywhere;
+}
+.obsessed-detail__subtitle {
+  margin: 14px 0 0;
+  font: 500 12px/1.7 ui-monospace, monospace;
+  letter-spacing: .12em;
+  opacity: .72;
+}
+.obsessed-detail__description {
+  margin: 22px 0 0;
+  font: 400 14px/2 "Noto Serif TC", serif;
+  white-space: pre-wrap;
+}
+.detail-panel.obsessed-panel {
+  width: min(900px, 100%);
+  min-height: min(72vh, 680px);
+  background: #171923;
+}
+.detail-panel.obsessed-panel #modal-content { flex: 1; }
+@media (max-width: 700px) {
+  .now-obsessed-stage { padding-top: 22px; margin-bottom: 20px; gap: 12px; }
+  .now-obsessed-heading { align-items: flex-end; }
+  .now-obsessed-root { height: clamp(260px, 72vw, 390px); }
+  .obsessed-detail { grid-template-columns: 1fr; gap: 16px; min-height: 0; }
+  .obsessed-detail__visual { min-height: 220px; max-height: 300px; }
+  .obsessed-detail__visual img { max-height: 280px; }
+  .detail-panel.obsessed-panel { min-height: 78vh; }
+}
