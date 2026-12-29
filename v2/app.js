@@ -552,6 +552,7 @@
       });
       const article = document.createElement("article");
       article.className = "obsessed-detail";
+      article.style.color = item.color || "#f4f5f7";
       const visual = document.createElement("div");
       visual.className = "obsessed-detail__visual";
       const image = document.createElement("img");
